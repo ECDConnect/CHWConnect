@@ -1,0 +1,17 @@
+query GetInfantSummaryByPriority($visitId: String) {
+        infantSummaryByPriority(visitId: $visitId) {
+          areaName
+          order
+          color
+          summaryData {
+            comment
+            color
+            type
+          }
+          documentData {
+            comment
+            color
+            type
+          }
+        }
+      }

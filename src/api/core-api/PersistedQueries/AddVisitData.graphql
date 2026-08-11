@@ -1,0 +1,4 @@
+mutation AddVisitData($input: CMSVisitDataInputModelInput) {
+            addVisitData(input: $input) {
+            }
+        }

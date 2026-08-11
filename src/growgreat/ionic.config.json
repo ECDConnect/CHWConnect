@@ -1,0 +1,5 @@
+{
+  "name": "chwconnect",
+  "integrations": "capacitor",
+  "type": "react"
+}

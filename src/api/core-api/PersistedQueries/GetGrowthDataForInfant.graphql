@@ -1,0 +1,17 @@
+query GetGrowthDataForInfant($id: String) {
+          growthDataForInfant(id: $id) {
+            visitName
+            visitSection
+            question
+            questionAnswer
+            visit {
+              id
+              orderDate
+              plannedVisitDate
+              actualVisitDate
+              visitType {
+                name
+              }
+            }
+          }
+        }

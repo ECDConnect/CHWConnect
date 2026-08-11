@@ -1,0 +1,15 @@
+query getMotherStatusInfoForIds($motherUserIds: [UUID!]) {
+          motherStatusInfoForIds(motherUserIds: $motherUserIds) {
+            userId
+            visitInfo {
+              nextVisitDate
+              firstVisitCompleted
+            }
+            statusInfo {
+              icon
+              color
+              notes
+              subject
+            }
+          }
+        } 

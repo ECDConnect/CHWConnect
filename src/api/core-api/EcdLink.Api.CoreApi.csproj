@@ -1,0 +1,84 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+  
+  <PropertyGroup>
+	<TargetFramework>net10.0</TargetFramework>
+	<!-- Nullable filters through to Entity Framework 7 and makes DB field FKs required -->
+	<Nullable>disable</Nullable>
+    <ErrorOnDuplicatePublishOutputFiles>false</ErrorOnDuplicatePublishOutputFiles>
+    <UserSecretsId>7a63c909-149f-4843-bdc1-53b7bf3f4687</UserSecretsId>
+  </PropertyGroup>
+  
+  <ItemGroup>
+    <Compile Remove="Tenancy\TempScripts\**" />
+    <Content Remove="Tenancy\TempScripts\**" />
+    <EmbeddedResource Remove="Tenancy\TempScripts\**" />
+    <None Remove="Tenancy\TempScripts\**" />
+    <Compile Remove="Services\IntegrationService.cs" />
+    <Compile Remove="Services\Interfaces\IIntegrationService.cs" />
+    <None Remove="Middleware\" />
+    <None Remove="HtmlSanitizer" />
+    <None Remove="PersistedQueries\userById.graphql" />
+    <None Remove="SQLUpgradeScripts" />
+  </ItemGroup>
+  
+  <ItemGroup>
+	  <Content Include="PersistedQueries\**\*">
+		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </Content>
+	  <None Include="_Storage\**">
+		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+  </ItemGroup>
+ 
+  <ItemGroup>
+    
+    <PackageReference Include="DinkToPdf" Version="1.0.8" />
+    
+    <PackageReference Include="HotChocolate.Data.EntityFramework" Version="12.12.1" />
+    
+    <PackageReference Include="HtmlToPdfConverter.Core" Version="2.0.0" />
+    
+    <PackageReference Include="MailKit" Version="4.15.1" />
+    
+    <PackageReference Include="Microsoft.ApplicationInsights.AspNetCore" Version="2.23.0" />
+    
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Proxies" Version="10.0.5" />
+    
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.5">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.1" />
+    <PackageReference Include="HtmlSanitizer" Version="9.0.892" />
+  </ItemGroup>
+  
+  <ItemGroup>
+    <ProjectReference Include="..\ECDLink.AzureStorage\ECDLink.AzureStorage.csproj" />
+    <ProjectReference Include="..\ECDLink.FileStorage\ECDLink.FileStorage.csproj" />
+    <ProjectReference Include="..\ECDLink.PostgresTenancy\ECDLink.PostgresTenancy.csproj" />
+    <ProjectReference Include="..\ECDLink.Tenancy\ECDLink.Tenancy.csproj" />
+    <ProjectReference Include="..\Jobs\ECDLink.AutomatedJobs\ECDLink.AutomatedJobs.csproj" />
+    <ProjectReference Include="..\Libraries\Modules\DataAccess\ECDLink.ContentManagement\ECDLink.ContentManagement.csproj" />
+    <ProjectReference Include="..\Libraries\Modules\ECDLink.Abstractrions\ECDLink.Abstractrions.csproj" />
+    <ProjectReference Include="..\Jobs\ECDLink.BackgroundJobs\ECDLink.BackgroundJobs.csproj" />
+    <ProjectReference Include="..\Libraries\Modules\ECDLink.Core\ECDLink.Core.csproj" />
+    <ProjectReference Include="..\Libraries\Modules\ECDLink.DataAccessLayer\ECDLink.DataAccessLayer.csproj" />
+    <ProjectReference Include="..\Libraries\Modules\ECDLink.Development\ECDLink.Development.csproj" />
+    <ProjectReference Include="..\Libraries\Modules\ECDLink.GraphQL\ECDLink.EGraphQL.csproj" />
+    <ProjectReference Include="..\Libraries\Modules\ECDLink.Notifications\ECDLink.Notifications.csproj" />
+    <ProjectReference Include="..\Libraries\Modules\ECDLink.PDFGenerator\ECDLink.PDFGenerator.csproj" />
+    <ProjectReference Include="..\Libraries\Modules\ECDLink.Security\ECDLink.Security.csproj" />
+    <ProjectReference Include="..\Libraries\Modules\ECDLink.UrlShortner\ECDLink.UrlShortner.csproj" />
+    <ProjectReference Include="..\ECDLink.Moodle\ECDLink.Moodle.csproj" />
+  </ItemGroup>
+  
+  <ItemGroup>
+    <Folder Include="Middleware\" />
+    <Folder Include="_Storage\content-image\" />
+    <Folder Include="_Storage\config\" />
+    <Folder Include="_Storage\unknown\" />
+  </ItemGroup>
+  <ProjectExtensions><VisualStudio><UserProperties /></VisualStudio></ProjectExtensions>
+  
+</Project>

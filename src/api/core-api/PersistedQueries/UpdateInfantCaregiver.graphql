@@ -1,0 +1,5 @@
+mutation UpdateInfantCaregiver($infantId: String, $input: InfantModelInput) {
+          updateInfantCaregiver(infantId: $infantId, input: $input) {
+            id
+          }
+        }

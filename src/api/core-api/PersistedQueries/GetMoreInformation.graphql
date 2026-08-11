@@ -1,0 +1,33 @@
+query GetMoreInformation($section: String, $locale: String) {
+        moreInformation(section: $section, locale: $locale){
+          descriptionA
+          descriptionAColor
+          descriptionB
+          descriptionBColor
+          descriptionBIcon
+          descriptionC
+          descriptionCColor
+          descriptionD
+          descriptionDColor
+          descriptionDIcon
+          headerA
+          headerB
+          headerC
+          headerD
+          id
+          infoBoxDescription
+          infoBoxIcon
+          infoBoxTitle
+          section
+          showDividerA
+          showDividerB
+          showDividerC
+          type
+          visit
+          availableLanguages {
+            id
+            description
+            locale
+          }
+        }
+      } 

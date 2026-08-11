@@ -1,0 +1,9 @@
+mutation updateMotherContactDetails($input: MotherModelInput, $id: String) {
+          updateMotherContactDetails(input: $input, id: $id) {
+            id
+            whatsAppNumber
+            user {
+              phoneNumber
+            }
+          }
+        }

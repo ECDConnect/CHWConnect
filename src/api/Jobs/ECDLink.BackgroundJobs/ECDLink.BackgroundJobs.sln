@@ -1,0 +1,24 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.5.2.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ECDLink.BackgroundJobs", "ECDLink.BackgroundJobs.csproj", "{222C8ADD-D607-E2D3-614C-2DD930DECA85}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{222C8ADD-D607-E2D3-614C-2DD930DECA85}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{222C8ADD-D607-E2D3-614C-2DD930DECA85}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{222C8ADD-D607-E2D3-614C-2DD930DECA85}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{222C8ADD-D607-E2D3-614C-2DD930DECA85}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {5E2AD1EF-1456-4368-AC03-6B251EC974B5}
+	EndGlobalSection
+EndGlobal

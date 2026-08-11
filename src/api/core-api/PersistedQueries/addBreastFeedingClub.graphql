@@ -1,0 +1,12 @@
+mutation addBreastFeedingClub($input: AddBreastFeedingClubInputModelInput) {
+          addBreastFeedingClub(input: $input) {
+            id
+            meetingDate
+            clientsAttendedConfirmed
+            clients {
+              caregiverId
+              firstName
+              surname
+            }
+          }
+        }

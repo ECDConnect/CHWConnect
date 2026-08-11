@@ -1,0 +1,5 @@
+mutation addEventRecord($input: EventRecordModelInput) {
+          addEventRecord(input: $input) {
+              id
+          }
+        } 

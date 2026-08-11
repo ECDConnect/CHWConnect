@@ -1,0 +1,36 @@
+mutation addMother($input: MotherModelInput, $clientVisits: [MotherChildVisitModelInput]) {
+          addMother(input: $input, motherVisits: $clientVisits) {
+            id
+            user {
+              firstName
+              surname
+              dateOfBirth
+              id 
+              phoneNumber
+            }
+            expectedDateOfDelivery
+            siteAddressId
+            age
+              healthCareWorkerId
+            healthCareWorker {
+              id
+              user {
+                userName
+                surname
+              }
+            }       
+            siteAddress {
+              id
+              province {
+                id
+                description
+              }
+              name
+              addressLine1
+              addressLine2
+              addressLine3
+              postalCode
+              ward
+            }
+          }
+        }

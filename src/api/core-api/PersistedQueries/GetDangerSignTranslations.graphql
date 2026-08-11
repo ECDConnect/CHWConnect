@@ -1,0 +1,6 @@
+query GetDangerSignTranslations($section: String, $toTranslate: String) {
+          dangerSignTranslations(section: $section, toTranslate: $toTranslate){
+            language
+            translation
+          }
+        }

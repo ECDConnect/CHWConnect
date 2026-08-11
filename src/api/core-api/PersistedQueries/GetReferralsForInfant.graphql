@@ -1,0 +1,20 @@
+query GetReferralsForInfant($id: String, $visitId: String) {
+          referralsForInfant(id: $id, visitId: $visitId) {
+            id
+            comment
+            color
+            type
+            section
+            isCompleted
+            insertedDate
+            visitData {
+              id
+              visitName
+              visitSection
+              question
+              visit {
+                plannedVisitDate
+              }
+            }
+          }
+        }

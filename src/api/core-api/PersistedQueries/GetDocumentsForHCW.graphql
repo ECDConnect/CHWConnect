@@ -1,0 +1,22 @@
+query GetDocumentsForHCW($latestDocDate: DateTime) {
+        documentsForHCW (latestDocDate: $latestDocDate){
+          id
+          isActive
+          insertedDate
+          user {
+            id
+            firstName
+            surname
+          }
+          userId
+          reference
+          name
+          workflowStatusId
+          documentTypeId
+          documentType {
+              id
+              name
+              description
+          }
+        }
+      }

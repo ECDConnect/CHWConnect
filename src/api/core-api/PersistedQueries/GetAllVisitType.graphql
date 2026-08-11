@@ -1,0 +1,9 @@
+query GetAllVisitType($isActive: Boolean = true){
+          GetAllVisitType(where: { isActive: { eq: $isActive } }) {
+            id
+            name     
+            normalizedName
+            type
+            order 
+          }
+      }

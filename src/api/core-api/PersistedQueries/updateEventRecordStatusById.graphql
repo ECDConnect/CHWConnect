@@ -1,0 +1,5 @@
+mutation updateEventRecordStatusById($eventRecordId: UUID!, $isActive: Boolean! ) {
+          updateEventRecordStatusById(eventRecordId: $eventRecordId, isActive: $isActive) {
+              id
+          }
+        } 

@@ -1,0 +1,6 @@
+mutation AddVisitBackReferral($input: VisitBackReferralModelInput) {
+          addVisitBackReferral(input: $input) {
+            id,
+            comment
+          }
+        }

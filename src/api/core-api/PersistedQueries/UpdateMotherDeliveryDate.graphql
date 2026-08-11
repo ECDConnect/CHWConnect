@@ -1,0 +1,6 @@
+mutation UpdateMotherDeliveryDate($id: String, $expectedDateOfDelivery: DateTime, $motherVisits: [MotherChildVisitModelInput]) {
+          updateMotherDeliveryDate(id: $id, expectedDateOfDelivery: $expectedDateOfDelivery, clientVisits: $motherVisits) {
+              id
+              expectedDateOfDelivery
+          }
+        }

@@ -1,0 +1,6 @@
+{
+  "graphQlApi": "https://localhost:5001/graphql/",
+  "authApi": "https://localhost:5001",
+  "themeUrl": "https://localhost:5001/storage/theme/chwconnect.json",
+  "configUrl": "https://localhost:5001/storage/config/remote-config-gg.json"
+}

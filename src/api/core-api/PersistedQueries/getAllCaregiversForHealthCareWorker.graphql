@@ -1,0 +1,42 @@
+query getAllCaregiversForHealthCareWorker() {
+          allCaregiversForHealthCareWorker() {
+            id
+            phoneNumber
+            idNumber
+            firstName
+            surname
+            fullName  
+            siteAddressId          
+            siteAddress {
+              id
+              provinceId
+              province {
+                id
+                description
+              }
+              name
+              addressLine1
+              addressLine2
+              addressLine3
+              postalCode
+              ward
+              isActive
+            }
+            isMother
+            relationId
+            educationId
+            emergencyContactFirstName
+            emergencyContactSurname
+            emergencyContactPhoneNumber
+            additionalFirstName
+            additionalSurname
+            additionalPhoneNumber
+            joinReferencePanel
+            contribution
+            grants {
+              id
+              description
+            }
+            isActive
+          }
+        } 

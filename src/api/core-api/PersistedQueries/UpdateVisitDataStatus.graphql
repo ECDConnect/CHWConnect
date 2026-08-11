@@ -1,0 +1,5 @@
+mutation UpdateVisitDataStatus($input: VisitDataStatusReferralInput) {
+          updateVisitDataStatus(input: $input) {
+          
+          }
+        }

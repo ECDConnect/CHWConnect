@@ -1,0 +1,12 @@
+query getBreastFeedingClubs($clinicId: UUID!) {
+          breastFeedingClubs(clinicId: $clinicId) {
+            id
+            meetingDate
+            clientsAttendedConfirmed
+            clients {
+              caregiverId
+              firstName
+              surname
+            }
+          }
+        }

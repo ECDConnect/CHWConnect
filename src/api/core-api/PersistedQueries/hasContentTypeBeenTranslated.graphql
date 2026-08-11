@@ -1,0 +1,3 @@
+query hasContentTypeBeenTranslated($id: Int!, $localeId: UUID!) {
+          hasContentTypeBeenTranslated(id: $id, localeId: $localeId) 
+        }

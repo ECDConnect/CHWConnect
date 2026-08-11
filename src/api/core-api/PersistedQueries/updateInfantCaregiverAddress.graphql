@@ -1,0 +1,13 @@
+mutation updateInfantCaregiverAddress($input: InfantModelInput, $id: String) {
+          updateInfantCaregiverAddress(input: $input, id: $id) {
+            user {
+              dateOfBirth
+              firstName
+              genderId
+              id
+            }
+            id
+            weightAtBirth
+            lengthAtBirth
+          }
+        }

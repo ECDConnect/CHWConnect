@@ -1,0 +1,14 @@
+query GetVisitVideos($section: String, $locale: String, $title: String,) {
+          visitVideos(section: $section, locale: $locale, title: $title){
+            id
+            section
+            type
+            video
+            visit
+            availableLanguages {
+              id
+              description
+              locale
+            }
+          }
+        }

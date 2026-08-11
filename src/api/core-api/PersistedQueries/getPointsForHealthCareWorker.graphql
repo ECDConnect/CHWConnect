@@ -1,0 +1,12 @@
+query getPointsForHealthCareWorker($startDate: DateTime!, $endDate: DateTime) {
+        pointsForHealthCareWorker(startDate: $startDate, endDate: $endDate) {
+          pointsActivityId
+          month
+          year
+          pointsTotal
+          timesScored
+          activityName
+          todoDescription
+          maxMonthlyPoints
+        }
+      }

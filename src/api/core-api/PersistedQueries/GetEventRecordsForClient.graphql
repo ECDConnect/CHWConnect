@@ -1,0 +1,17 @@
+query GetEventRecordsForClient($clientId: UUID!) {          
+          eventRecordsForClient(clientId: $clientId) {            
+            eventRecordType {
+              id
+              name
+            }            
+            id            
+            infantId            
+            insertedDate            
+            isActive            
+            linkedVisitId            
+            motherId            
+            notes            
+            updatedBy            
+            updatedDate          
+          }        
+        } 

@@ -1,0 +1,32 @@
+{
+  "short_name": "CHW Connect",
+  "name": "CHW Connect",
+  "icons": [
+    { "src": "assets/icon/favicon.ico", "type": "image/x-icon", "sizes": "32x32" },
+    { "src": "assets/icon/icon-192.png", "type": "image/png", "sizes": "192x192" },
+    { "src": "assets/icon/icon-512.png", "type": "image/png", "sizes": "512x512" },
+    {
+      "src": "assets/icon/icon-192-maskable.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "maskable"
+    },
+    {
+      "src": "assets/icon/icon-512-maskable.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "maskable"
+    },
+    {
+      "src": "assets/chwconnect-og.png",
+      "type": "image/png",
+      "sizes": "1024x1024",
+      "purpose": "maskable"
+    }
+  ],
+  "id": "chwconnect_app",
+  "start_url": ".",
+  "display": "standalone",
+  "theme_color": "#f36f21",
+  "background_color": "#ffffff"
+}

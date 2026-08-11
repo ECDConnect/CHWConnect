@@ -1,0 +1,10 @@
+query GetReferralsForVisitId($visitId: String) {
+        referralsForVisitId(visitId: $visitId) {
+              id
+              comment
+              color
+          type
+              section
+              isCompleted
+        }
+      }

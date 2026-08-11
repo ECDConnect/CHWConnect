@@ -1,0 +1,18 @@
+mutation updateInfant($input: InfantModelInput, $id: String) {
+          updateInfant(input: $input, id: $id) {
+            clickedVisitTab
+            clickedProgressTab
+            clickedReferralsTab
+            clickedContactTab
+            user {
+              dateOfBirth
+              firstName
+              genderId
+              id
+            }
+            id
+            weightAtBirth
+            lengthAtBirth
+            completed24MonthVisits
+          }
+        }

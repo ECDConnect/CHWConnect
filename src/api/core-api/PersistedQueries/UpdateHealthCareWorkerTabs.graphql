@@ -1,0 +1,33 @@
+mutation UpdateHealthCareWorkerTabs($input: UpdateHealthCareWorkerTabsInputModelInput, $userId: String) {
+          updateHealthCareWorkerTabs(input: $input, userId: $userId) {
+            user {
+              id
+              email
+              isSouthAfricanCitizen
+              verifiedByHomeAffairs
+              dateOfBirth
+              idNumber
+              firstName
+              surname
+              contactPreference
+              genderId
+              phoneNumber
+              profileImageUrl
+            }          
+            id
+            isRegistered
+            languageId
+            clickedDashboardClientsTab
+            clickedDashboardClientsTabB
+            clickedDashboardVisitsTab
+            clickedDashboardHighlightsTab
+            clickedVisitTab
+            clickedProgressTab
+            clickedReferralsTab
+            clickedContactTab    
+            clinicId
+            welcomeMessage
+            shareContactInfo
+            isNewAtClinic
+          }
+        }

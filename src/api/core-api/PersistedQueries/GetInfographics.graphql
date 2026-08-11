@@ -1,0 +1,13 @@
+query GetInfographics($section: String, $locale: String) {
+          infographics(section: $section, locale: $locale){
+            id
+            section
+            type
+            imageA
+            availableLanguages {
+              id
+              description
+              locale
+            }
+          }
+        }

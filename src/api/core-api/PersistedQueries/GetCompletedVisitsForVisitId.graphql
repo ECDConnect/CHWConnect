@@ -1,0 +1,4 @@
+query GetCompletedVisitsForVisitId($visitId: String) {
+          completedVisitsForVisitId(visitId: $visitId) {
+          }
+        }

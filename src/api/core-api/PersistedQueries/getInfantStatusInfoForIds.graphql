@@ -1,0 +1,18 @@
+query getInfantStatusInfoForIds($infantUserIds: [UUID!]) {
+            infantStatusInfoForIds(infantUserIds: $infantUserIds) {
+              userId
+              visitInfo {
+                nextVisitDate
+                firstVisitCompleted
+                completed24MonthVisits
+                missedVisits
+                hasAnsweredNoToCSGReceiving
+              }
+              statusInfo {
+                icon
+                color
+                notes
+                subject
+              }
+            }
+          } 

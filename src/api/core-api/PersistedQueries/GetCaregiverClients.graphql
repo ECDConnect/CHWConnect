@@ -1,0 +1,30 @@
+query GetCaregiverClients($caregiverId: String) {
+          caregiverClients(caregiverId: $caregiverId) {
+              mother {
+                  id
+                  user {
+                    id
+                    firstName
+                  }
+                  statusInfo {
+                      subject
+                      icon
+                      color
+                      notes
+                  }
+              }
+              infants {
+                  id 
+                  user {
+                    id
+                    firstName
+                  }
+                  statusInfo {
+                      subject
+                      icon
+                      color
+                      notes
+                  }
+              }
+          }
+        }

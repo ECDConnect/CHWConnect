@@ -1,0 +1,325 @@
+import { useQuery } from '@apollo/client';
+import { PermissionEnum, usePanel, ClinicDto } from '@ecdlink/core';
+import debounce from 'lodash.debounce';
+import { GetAllProvince, GetDistrictsAndStats } from '@ecdlink/graphql';
+import { SearchDropDown, SearchDropDownOption, Typography } from '@ecdlink/ui';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ContentLoader } from '../../../../components/content-loader/content-loader';
+import UiTable from '../../../../components/ui-table';
+import { useUser } from '../../../../hooks/useUser';
+import {
+  ChevronDownIcon,
+  ChevronUpIcon,
+  SearchIcon,
+} from '@heroicons/react/solid';
+import { CreateEditDistrictPanel } from '../../components/create-district-panel/create-edit-district-panel';
+
+export default function DistrictsSubPage() {
+  const { hasPermission } = useUser();
+  const { data, refetch } = useQuery(GetDistrictsAndStats, {
+    fetchPolicy: 'cache-and-network',
+  });
+
+  const { data: provinceData } = useQuery(GetAllProvince, {
+    fetchPolicy: 'cache-and-network',
+  });
+
+  const [searchValue, setSearchValue] = useState('');
+  const [showFilter, setShowFilter] = useState(false);
+  const [provinces, setProvinces] = useState<SearchDropDownOption<string>[]>(
+    []
+  );
+  const [provincesFiltered, setProvincesFiltered] =
+    useState<SearchDropDownOption<string>[]>();
+
+  const clearFilters = () => {
+    setProvincesFiltered([]);
+  };
+
+  const [tableData, setTableData] = useState<any[]>([]);
+  const filteredProvinces = useMemo(
+    () => provincesFiltered?.map((item) => item?.id),
+    [provincesFiltered]
+  );
+
+  const provincesFilteredArray = useMemo(
+    () =>
+      data?.districtsAndStats?.filter((el) => {
+        return filteredProvinces?.some((sub) => {
+          return sub === el?.province?.id;
+        });
+      }),
+    [data?.districtsAndStats, filteredProvinces]
+  );
+
+  const numberOfFilters = useMemo(
+    () => filteredProvinces?.length,
+    [filteredProvinces?.length]
+  );
+
+  const renderFilterButtonText = useMemo(() => {
+    if (numberOfFilters) {
+      if (numberOfFilters === 1) {
+        return `${numberOfFilters} Filter`;
+      }
+      return `${numberOfFilters} Filters`;
+    }
+
+    return 'Filter';
+  }, [numberOfFilters]);
+
+  useEffect(() => {
+    if (data && data.districtsAndStats) {
+      const copyItems = data?.districtsAndStats?.map((item: ClinicDto) => ({
+        ...item,
+        id: `${item?.id}`,
+        isActive: item?.isActive,
+        name: item?.name,
+        _view: undefined,
+        _edit: undefined,
+        _url: undefined,
+      }));
+      setTableData(copyItems);
+    }
+  }, [data]);
+
+  useEffect(() => {
+    if (provinceData?.GetAllProvince?.length > 0) {
+      const provincesSorted = provinceData?.GetAllProvince?.slice()?.sort(
+        (a, b) =>
+          a.description < b.description
+            ? -1
+            : a.description > b.description
+            ? 1
+            : 0
+      );
+
+      setProvinces(
+        provincesSorted
+          ?.filter((prov) => prov?.description !== 'N/A')
+          ?.map((item) => {
+            return {
+              value: item?.id,
+              label: item?.description,
+              id: item?.id,
+            };
+          })
+      );
+    }
+  }, [provinceData?.GetAllProvince]);
+
+  useEffect(() => {
+    if (provincesFiltered?.length > 0) {
+      const districtsSorted = provincesFilteredArray
+        ?.slice()
+        ?.sort((a, b) =>
+          a.insertedDate > b.insertedDate
+            ? -1
+            : a.insertedDate < b.insertedDate
+            ? 1
+            : 0
+        );
+      setTableData(districtsSorted);
+    } else {
+      const districtsSorted = data?.districtsAndStats
+        ?.slice()
+        ?.sort((a, b) =>
+          a.insertedDate > b.insertedDate
+            ? -1
+            : a.insertedDate < b.insertedDate
+            ? 1
+            : 0
+        );
+      setTableData(districtsSorted);
+    }
+  }, [data?.districtsAndStats, provincesFiltered, provincesFilteredArray]);
+
+  const panel = usePanel();
+  const displayPanel = () => {
+    panel({
+      noPadding: true,
+      title: 'Add a District',
+      render: (onSubmit: any) => (
+        <CreateEditDistrictPanel
+          key={`districtPanelCreate`}
+          closeDialog={(districtCreated: boolean) => {
+            onSubmit();
+
+            if (districtCreated) {
+              refetch();
+            }
+          }}
+        />
+      ),
+    });
+  };
+
+  const displayEditPanel = (district) => {
+    panel({
+      noPadding: true,
+      title: 'Edit District',
+      render: (onSubmit: any) => (
+        <CreateEditDistrictPanel
+          key={`districthPanelEdit`}
+          closeDialog={(districtCreated: boolean) => {
+            onSubmit();
+            refetch();
+            if (districtCreated) {
+              refetch();
+            }
+          }}
+          isEdit={true}
+          district={district}
+        />
+      ),
+    });
+  };
+
+  const search = debounce((e: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchValue(e.target.value || '');
+  }, 150);
+
+  const filterByValue = useCallback((array, value) => {
+    return array.filter(
+      (data) =>
+        JSON.stringify(data).toLowerCase().indexOf(value.toLowerCase()) !== -1
+    );
+  }, []);
+
+  if (tableData) {
+    return (
+      <div>
+        <div className="flex flex-col">
+          <div className="pb-5 sm:flex sm:items-center sm:justify-between">
+            <div className="text-body w-8/12 sm:flex  sm:justify-around">
+              <div className="text-body w-8/12 flex-col sm:flex sm:justify-around">
+                <div className="relative w-full">
+                  <span className="absolute inset-y-1/2 left-3 mr-4 flex -translate-y-1/2 transform items-center">
+                    {searchValue === '' && (
+                      <SearchIcon className="h-5 w-5 text-black"></SearchIcon>
+                    )}
+                  </span>
+                  <input
+                    className="focus:outline-none sm:text-md block w-full rounded-md bg-white py-3 pl-10 pr-3 leading-5 text-gray-900 placeholder-gray-600 focus:border-white focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-white"
+                    placeholder="         Search by district name..."
+                    onChange={search}
+                  />
+                </div>
+                {showFilter && (
+                  <div className="mt-4 flex flex-row items-center justify-between sm:mt-6">
+                    <div className=" w-6/12">
+                      <SearchDropDown<string>
+                        displayMenuOverlay={true}
+                        menuItemClassName={
+                          'w-11/12 mx-8 overflow-y-scroll bg-adminPortalBg'
+                        }
+                        overlayTopOffset={'12'}
+                        options={provinces}
+                        selectedOptions={provincesFiltered}
+                        onChange={setProvincesFiltered}
+                        placeholder={'Province'}
+                        multiple={true}
+                        color={'secondary'}
+                      />
+                    </div>
+
+                    <div className="justify-self z-20 col-end-3">
+                      <button
+                        onClick={clearFilters}
+                        type="button"
+                        className="text-secondary hover:bg-secondary outline-none inline-flex w-full items-center rounded-md border border-transparent px-4 py-2 text-sm font-medium hover:text-white  "
+                      >
+                        Clear All
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div className="mx-2 w-3/12">
+                <span className="w-full text-lg font-medium leading-6 text-gray-900">
+                  <button
+                    onClick={() => setShowFilter(!showFilter)}
+                    id="dropdownHoverButton"
+                    className={`${
+                      numberOfFilters
+                        ? ' bg-secondary'
+                        : 'border-secondary border-2 bg-white'
+                    } focus:border-secondary focus:outline-none focus:ring-secondary dark:bg-secondary dark:hover:bg-grey-300 dark:focus:ring-secondary inline-flex items-center rounded-lg px-4 py-2.5 text-center text-sm font-medium ${
+                      numberOfFilters ? 'text-white' : 'text-textMid'
+                    } hover:bg-gray-300 focus:ring-2`}
+                    type="button"
+                  >
+                    <div className="flex items-center gap-1">
+                      <Typography
+                        className="truncate"
+                        type="help"
+                        color={numberOfFilters ? 'white' : 'textLight'}
+                        text={renderFilterButtonText}
+                      />
+                      {!showFilter ? (
+                        <span>
+                          <ChevronDownIcon
+                            className={`h-6 w-6 ${
+                              numberOfFilters ? 'text-white' : 'text-textLight'
+                            }`}
+                          />
+                        </span>
+                      ) : (
+                        <span>
+                          <ChevronUpIcon
+                            className={`h-6 w-6 ${
+                              numberOfFilters ? 'text-white' : 'text-textLight'
+                            }`}
+                          />
+                        </span>
+                      )}
+                    </div>
+                  </button>
+                </span>
+              </div>
+            </div>
+            <div className="mt-3 sm:mt-0 sm:ml-4">
+              {hasPermission(PermissionEnum.create_user) && (
+                <button
+                  onClick={displayPanel}
+                  type="button"
+                  className="bg-secondary hover:bg-uiLight focus:outline-none inline-flex items-center rounded-md border border-transparent px-4 py-2 text-sm font-medium text-white shadow-sm focus:ring-2 focus:ring-offset-2"
+                >
+                  + Add a district
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
+            <div className="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
+              <div className="overflow-hidden border-b border-gray-200 shadow sm:rounded-lg">
+                <UiTable
+                  columns={[
+                    { field: 'name', use: 'Name' },
+                    { field: 'subDistricts', use: 'Sub-districts' },
+                    { field: `province`, use: 'Province' },
+                    { field: 'insertedDate', use: 'Date added' },
+                  ]}
+                  rows={
+                    searchValue !== 'Search by title or content...'
+                      ? filterByValue(tableData, searchValue)
+                      : tableData
+                  }
+                  viewRow={
+                    hasPermission(PermissionEnum.update_user) &&
+                    displayEditPanel
+                  }
+                  noBulkSelection={true}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  } else {
+    return <ContentLoader />;
+  }
+}

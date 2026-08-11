@@ -1,0 +1,34 @@
+query GetMotherVisits($userId: String) {
+          motherVisits(id: $userId) {
+              actualVisitDate
+              plannedVisitDate
+              orderDate
+              dueDate
+              attended
+              isCancelled
+              startedDate
+              id
+              risk
+              comment
+              eventId
+              insertedDate
+              synced
+              clientId
+              visitAnswers {
+                id
+                visitId
+                visitName
+                visitSection
+                question
+                questionAnswer
+                synced
+              }
+              visitType{
+                id
+                order
+                normalizedName
+                description
+                name
+              }        
+          }
+        }

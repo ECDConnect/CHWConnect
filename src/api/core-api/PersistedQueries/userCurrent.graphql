@@ -1,0 +1,24 @@
+        query userCurrent {
+          userById(userId: "") {
+            id
+            userName
+            email
+            isSouthAfricanCitizen
+            verifiedByHomeAffairs
+            dateOfBirth
+            idNumber   
+            insertedDate         
+            firstName
+            surname
+            fullName
+            contactPreference
+            genderId
+            phoneNumber
+            profileImageUrl
+            languageId
+            roles {
+              id
+              name
+            }            
+          }
+        }

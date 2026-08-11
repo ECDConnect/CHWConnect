@@ -1,0 +1,18 @@
+query getLeagueById($leagueId: UUID!) {
+        leagueById(leagueId: $leagueId) {
+          id
+          name
+          startDate
+          endDate
+          leagueTypeId
+          leagueTypeName
+          clinics {
+            clinicId
+            clinicName
+            leagueRankingForYear
+            leagueRankingForQuarter
+            pointsTotalForYear
+            pointsTotalForQuarter
+          }
+        }
+      }

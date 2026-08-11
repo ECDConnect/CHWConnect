@@ -1,0 +1,17 @@
+query GetAllEventRecordTypesForType($type: String) {
+          allEventRecordTypesForType(type: $type) {
+            id
+            name
+            normalizedName
+            description
+            parentId
+            type
+            children {
+                id
+                name
+                normalizedName
+                description
+                type
+            }
+          }
+        }

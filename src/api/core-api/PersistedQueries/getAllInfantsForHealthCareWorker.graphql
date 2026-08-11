@@ -1,0 +1,83 @@
+query getAllInfantsForHealthCareWorker($visitType: String) {
+          allInfantsForHealthCareWorker(visitType: $visitType) {
+            id
+            clickedVisitTab
+            clickedProgressTab
+            clickedReferralsTab
+            clickedContactTab
+            insertedDate
+            genderId
+            synced
+            isNew
+            gender {
+              description
+            }
+            mother {
+              id
+              whatsAppNumber
+              user {
+                firstName
+                surname
+              }
+              siteAddress {
+                id
+                province {
+                  id
+                  description
+                }
+                name
+                addressLine1
+                addressLine2
+                addressLine3
+                postalCode
+                ward
+              }
+            }
+            caregiver {
+              id
+              firstName
+              surname
+              phoneNumber
+              whatsAppNumber
+              relation {
+                id
+                description
+              }
+              age
+              siteAddress {
+                id
+                province {
+                  id
+                  description
+                }
+                name
+                addressLine1
+                addressLine2
+                addressLine3
+                postalCode
+                ward
+              }
+            }
+            user {
+              dateOfBirth
+              firstName
+              genderId
+              id
+            }
+            statusInfo {
+              icon
+              color
+              notes
+              subject
+            }
+            weightAtBirth
+            lengthAtBirth
+            visitInfo {
+              completed24MonthVisits
+              nextVisitDate
+              firstVisitCompleted
+              missedVisits
+              hasAnsweredNoToCSGReceiving
+            }
+          }
+        }  

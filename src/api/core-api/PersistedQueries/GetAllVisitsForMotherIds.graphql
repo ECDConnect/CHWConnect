@@ -1,0 +1,34 @@
+query GetAllVisitsForMotherIds($motherUserIds: [UUID!]) {
+          allVisitsForMotherIds(motherUserIds: $motherUserIds) {
+            id
+            actualVisitDate
+            plannedVisitDate
+            orderDate
+            dueDate
+            attended
+            isCancelled
+            startedDate
+            risk
+            comment
+            eventId
+            insertedDate
+            clientId
+            visitAnswers {
+              id
+              visitId
+              visitName
+              visitSection
+              question
+              questionAnswer
+              synced
+              insertedDate
+            }
+            visitType{
+              id
+              normalizedName
+              description
+              name
+              order
+            }        
+          }
+        }

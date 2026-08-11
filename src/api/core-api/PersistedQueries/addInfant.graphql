@@ -1,0 +1,13 @@
+mutation addInfant($input: InfantModelInput, $clientVisits: [MotherChildVisitModelInput]) {
+          addInfant(input: $input, clientVisits: $clientVisits) {
+            user {
+              dateOfBirth
+              firstName
+              genderId
+              id
+            }
+            id
+            weightAtBirth
+            lengthAtBirth
+          }
+        }

@@ -1,0 +1,56 @@
+query getClinicById($clinicId: UUID!) {
+        clinicById(clinicId: $clinicId) {
+          id
+          name
+          phoneNumber
+          siteAddress {
+            name
+            addressLine1
+            addressLine2
+            addressLine3
+            postalCode
+            ward
+            provinceId
+            province {
+              description
+            }
+          }
+          league {
+            id
+            name
+            startDate
+            endDate
+            leagueTypeId
+            leagueTypeName
+          }
+          teamLeads {
+            id
+            firstName
+            surname
+            jobTitle
+            phoneNumber
+            whatsAppNumber
+            welcomeMessage
+          }
+          clinicMembers {
+            healthCareWorkerId
+            firstName
+            surname
+            phoneNumber
+            whatsAppNumber
+            profileImageUrl
+            welcomeMessage
+            shareContactInfo
+          }
+          points {
+            leagueRanking
+            pointsTotal
+            maxPointsTotal
+            points {
+              pointsCategoryId
+              pointsTotal
+              categoryName
+            }
+          }
+        }
+      }

@@ -1,0 +1,30 @@
+mutation createCaregiver($input: CaregiverInput) {
+          createCaregiver(input: $input) {
+            id
+            phoneNumber
+            idNumber
+            firstName
+            surname
+            siteAddressId          
+            siteAddress {
+              id
+              province {
+                id
+                description
+              }
+              name
+              addressLine1
+              addressLine2
+              addressLine3
+              postalCode
+              ward
+            }
+            relationId
+            contribution
+            grants {
+              id
+              description
+            }
+            isActive
+          }
+        }

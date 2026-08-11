@@ -1,0 +1,8 @@
+query GetHealthCareWorkerTeamStanding() {
+          healthCareWorkerTeamStanding() {
+            percentageMembersWithFewerPointsForCurrentMonth
+            percentageMembersWithFewerPointsForCurrentYear
+            percentageMembersWithMorePointsForCurrentMonth
+            percentageMembersWithMorePointsForCurrentYear
+          }
+        }

@@ -1,0 +1,24 @@
+query GetHealthPromotion($section: String, $locale: String, $title: String, ) {
+          healthPromotion(section: $section, locale: $locale, title: $title,){
+            description
+            descriptionListIcon
+            descriptionB
+            descriptionC
+            descriptionD
+            descriptionE
+            descriptionF
+            descriptionG
+            descriptionH
+            descriptionI
+            descriptionJ
+            id
+            section
+            type
+            visit
+            availableLanguages {
+              id
+              description
+              locale
+            }
+          }
+        }

@@ -1,0 +1,13 @@
+query openConsent($locale: String, $type: String) {
+          openConsent(locale: $locale,type:$type) {          
+            id
+            name
+            type
+            description
+            availableLanguages {
+              id
+              description
+              locale
+            }
+          }
+        }

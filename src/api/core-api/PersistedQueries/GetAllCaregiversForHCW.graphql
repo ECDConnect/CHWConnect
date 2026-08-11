@@ -1,0 +1,31 @@
+query GetAllCaregiversForHCW($recordsPerPage: Int, $pageNumber: Int) {        
+          allCaregiversForHCW(recordsPerPage: $recordsPerPage, pageNumber: $pageNumber) {              
+              id
+              firstName
+              surname
+              mother {
+                id 
+                user {
+                    firstName
+                }
+                statusInfo {
+                    subject
+                    icon
+                    color
+                    notes
+                }
+              }
+              infants {
+                id
+                user {
+                  firstName
+                }
+                statusInfo {
+                      subject
+                      icon
+                      color
+                      notes
+                  }
+              }
+          }
+        }

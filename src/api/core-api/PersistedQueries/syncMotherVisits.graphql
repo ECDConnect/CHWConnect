@@ -1,0 +1,4 @@
+mutation syncMotherVisits($clientVisits: [VisitSyncModelInput]) {
+          syncMotherVisits(clientVisits: $clientVisits) {
+          }
+        }

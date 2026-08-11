@@ -1,0 +1,22 @@
+query GetCompletedReferralsForMother($id: String, $visitId: String) {
+          completedReferralsForMother(id: $id, visitId: $visitId) {
+            id
+            comment
+            color
+            type
+            section
+            isCompleted
+            backReferralCompleted
+            referralDateCompleted
+            insertedDate
+            visitData {
+              visitName
+              visitSection
+              question
+            }
+            visitBackReferral {
+              id
+              comment
+            }
+          }
+        }

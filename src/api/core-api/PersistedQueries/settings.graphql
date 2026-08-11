@@ -1,0 +1,15 @@
+query {
+          settings {
+            Reporting{
+              ChildProgressReportMonths
+            }
+            Children {
+              ChildInitialObservationPeriod
+              ChildExpiryTime
+            }
+            Google {
+              GoogleAnalyticsTag
+              GoogleTagManager
+            }
+          }
+        }

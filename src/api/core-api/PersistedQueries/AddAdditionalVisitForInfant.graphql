@@ -1,0 +1,25 @@
+mutation AddAdditionalVisitForInfant($input: VisitModelInput) {
+          addAdditionalVisitForInfant(input: $input) {
+            insertedDate
+            actualVisitDate,
+            plannedVisitDate,
+            orderDate
+            attended,
+            id,
+            risk
+            comment
+            clientId
+            visitType{
+              id
+              order
+              normalizedName
+              description
+              insertedDate
+              isActive
+              name
+              type
+              updatedBy
+              updatedDate
+            }      
+          }
+        }

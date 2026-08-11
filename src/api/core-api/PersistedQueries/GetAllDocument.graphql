@@ -1,0 +1,24 @@
+query GetAllDocument($createdUserId: UUID) {
+          GetAllDocument (where: {
+            and: [{ 
+              createdUserId: {eq: $createdUserId}
+            }]
+          }) {
+            id
+            isActive
+            user {
+              firstName
+              surname
+            }
+            userId
+            reference
+            name
+            workflowStatusId            
+            documentTypeId
+            documentType {
+              id
+              name
+              description
+            }
+          }
+        }   

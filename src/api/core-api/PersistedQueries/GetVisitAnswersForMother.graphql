@@ -1,0 +1,11 @@
+query GetVisitAnswersForMother($visitId: String, $visitName: String, $visitSection: String) {
+        visitAnswersForMother(visitId: $visitId, visitName: $visitName, visitSection: $visitSection) {
+          id
+          question
+          questionAnswer
+          visitName
+          visitSection
+          visitId
+          insertedDate        
+        }
+      }

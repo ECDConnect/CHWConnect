@@ -1,0 +1,24 @@
+query GetDangerSigns($section: String, $locale: String) {
+          dangerSigns(section: $section, locale: $locale){
+            id
+            section
+            type {
+              id
+              name
+            }
+            dangerSignA
+            dangerSignB
+            dangerSignC
+            dangerSignD
+            dangerSignE
+            dangerSignF
+            dangerSignG
+            dangerSignH
+            dangerSignI
+            availableLanguages {
+              id
+              description
+              locale
+            }
+          }
+        }

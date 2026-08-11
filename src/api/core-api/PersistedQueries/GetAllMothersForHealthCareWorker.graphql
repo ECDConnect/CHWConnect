@@ -1,0 +1,51 @@
+query GetAllMothersForHealthCareWorker($visitType: String) {
+          allMothersForHealthCareWorker(visitType: $visitType) {
+            id
+            userId
+            clickedVisitTab
+            clickedProgressTab
+            clickedReferralsTab
+            clickedContactTab
+            linkedCaregiverId
+            synced
+            isNew
+            visitInfo {
+              nextVisitDate
+              firstVisitCompleted
+            }
+            statusInfo {
+              icon
+              color
+              notes
+              subject
+            }
+            user {
+              id
+              firstName
+              surname
+              phoneNumber
+            }
+            age
+            insertedDate
+            expectedDateOfDelivery
+            whatsAppNumber
+            siteAddress {
+              id
+              province {
+                id
+                description
+              }
+              name
+              addressLine1
+              addressLine2
+              addressLine3
+              postalCode
+              ward
+            }
+            eventRecord {
+              id
+              eventRecordTypeName
+              insertedDate
+            }
+          }
+        }

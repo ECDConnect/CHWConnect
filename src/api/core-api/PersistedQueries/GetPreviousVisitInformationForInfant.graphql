@@ -1,0 +1,30 @@
+query GetPreviousVisitInformationForInfant($visitId: String) {
+          previousVisitInformationForInfant(visitId: $visitId) {
+            visitId
+            score
+            scoreColor
+            scoreComment
+            growComment
+            growCommentColor
+            weight
+            weightColor
+            weightComment
+            length
+            lengthColor
+            lengthComment
+            muac
+            muacColor
+            muacComment
+            visitDataStatus {
+              insertedDate
+              id
+              comment
+              color
+              type
+              section
+              visitData {
+                visitName
+              }
+            }
+          }
+        }

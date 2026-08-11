@@ -1,0 +1,362 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { LocalStorageKeys, AuthUser, MessageLogDto } from '@ecdlink/core';
+import { MailIcon, SearchIcon } from '@heroicons/react/solid';
+import debounce from 'lodash.debounce';
+
+import { GetAllMessageLogsForAdmin, GetTenantContext } from '@ecdlink/graphql';
+import { useQuery, useLazyQuery } from '@apollo/client';
+import {
+  SearchDropDown,
+  SearchDropDownOption,
+  Dropdown,
+  LoadingSpinner,
+} from '@ecdlink/ui';
+import { format } from 'date-fns';
+import NavigationTable from '../../../components/navigation-table';
+import { useHistory } from 'react-router';
+import { MessageRoleDto, ggRoles, ssRoles } from './message';
+import { TenantType } from '../../../utils/constants';
+import ReactDatePicker from 'react-datepicker';
+
+export default function MessageList() {
+  const history = useHistory();
+
+  const [tableData, setTableData] = useState<any[]>([]);
+  const [authenticatedUser, setAuthenticatedUser] = useState<AuthUser>();
+  const [searchValue, setSearchValue] = useState('');
+  const [roleData, setRoleData] = useState<MessageRoleDto[]>([]);
+  const [showFilter, setShowFilter] = useState(false);
+  const [statusFilter, setStatusFilter] = useState('');
+  const [selectedRoles, setSelectedRoles] = useState<MessageRoleDto[]>([]);
+  const user = localStorage.getItem(LocalStorageKeys.user);
+  const [selectedPageSize] = useState<number>(null);
+
+  const [filterDateAdded, setFilterDateAdded] = useState(false);
+  const [startDate, setStartDate] = useState(null);
+  const [endDate, setEndDate] = useState(null);
+  const now = new Date();
+  const onChange = (dates) => {
+    const [start, end] = dates;
+    setStartDate(start);
+    setEndDate(end);
+  };
+
+  const dateDropdownValue = useMemo(
+    () =>
+      startDate && endDate
+        ? `${format(startDate, 'd MMM yy')} - ${format(endDate, 'd MMM yy')}`
+        : '',
+    [endDate, startDate]
+  );
+
+  const handleSetDateFilter = useCallback(() => {
+    setFilterDateAdded(!filterDateAdded);
+  }, [filterDateAdded]);
+
+  useEffect(() => {
+    if (endDate) {
+      handleSetDateFilter();
+    }
+  }, [endDate]);
+
+  useEffect(() => {
+    if (user) {
+      setAuthenticatedUser(JSON.parse(user));
+    }
+  }, [user]);
+
+  const { data: tenantData } = useQuery(GetTenantContext, {
+    fetchPolicy: 'cache-and-network',
+  });
+
+  const [getAllMessageLogsForAdmin, { data: messages, loading }] = useLazyQuery(
+    GetAllMessageLogsForAdmin,
+    {
+      fetchPolicy: 'cache-and-network',
+      variables: {
+        userId: authenticatedUser?.id,
+        roleIds: selectedRoles.map(({ id }) => id),
+        status: statusFilter,
+        startDate: showFilter ? startDate : null,
+        endDate: showFilter ? endDate : null,
+      },
+    }
+  );
+
+  useEffect(() => {
+    if (!messages) {
+      getAllMessageLogsForAdmin();
+    }
+  }, [messages, getAllMessageLogsForAdmin]);
+
+  const getMessageFormattedDateString = (
+    messageDate: string | null | undefined
+  ): string => {
+    if (!messageDate) return '';
+    const date = new Date(messageDate);
+    return format(date, 'yyyy-MM-dd HH:mm');
+  };
+
+  const getMessageStatus = (messageDate: string | null | undefined): string => {
+    if (!messageDate) return '';
+    const date = new Date(messageDate);
+    return date > now ? 'Scheduled' : 'Sent';
+  };
+
+  useEffect(() => {
+    if (tenantData) {
+      if (
+        tenantData &&
+        tenantData.tenantContext &&
+        tenantData.tenantContext.tenantType === TenantType.ChwConnect
+      ) {
+        setRoleData(ggRoles);
+      } else {
+        setRoleData(ssRoles);
+      }
+    }
+    if (messages) {
+      const copyItems = messages.allMessageLogsForAdmin.map(
+        (item: MessageLogDto, index: number) => ({
+          ...item,
+          message: item.message,
+          subject: item.subject,
+          messageDate: getMessageFormattedDateString(
+            item.messageDate as any as string
+          ),
+          status: getMessageStatus(item.messageDate as any as string),
+          id: index.toString(),
+        })
+      );
+      setTableData(copyItems);
+    }
+  }, [tenantData, messages]);
+
+  const displayMessagePanel = (message: MessageLogDto) => {
+    localStorage.setItem('selectedMessage', JSON.stringify(message));
+
+    history.push({
+      pathname: '/messaging/view-message',
+      state: {
+        component: 'messaging',
+      },
+    });
+  };
+
+  const search = debounce((e: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchValue(e.target.value || '');
+  }, 350);
+
+  const clearFilters = () => {
+    setSelectedRoles([]);
+    setStatusFilter('');
+    setEndDate(null);
+    setStartDate(null);
+    getAllMessageLogsForAdmin();
+  };
+
+  const onRoleFilterItemsChanges = (value: SearchDropDownOption<any>[]) => {
+    setSelectedRoles(value.map((x) => x.value));
+    getAllMessageLogsForAdmin();
+  };
+
+  if (loading) {
+    return (
+      <LoadingSpinner
+        size="medium"
+        spinnerColor="infoMain"
+        backgroundColor="uiBg"
+        className="my-4"
+      />
+    );
+  }
+
+  return (
+    <div className="bg-white">
+      <div className="m-5 flex flex-col">
+        <div className=" pb-5 sm:flex sm:items-center sm:justify-between">
+          <div className="text-body w-full sm:flex  ">
+            <div className="text-body w-full flex-col sm:flex sm:justify-around">
+              <div className="relative w-full">
+                <span className="absolute inset-y-1/2 left-3 mr-4 flex -translate-y-1/2 transform items-center">
+                  {searchValue === '' && (
+                    <SearchIcon className="h-5 w-5 text-black"></SearchIcon>
+                  )}
+                </span>
+                <input
+                  className="bg-uiBg focus:outline-none sm:text-md block w-full rounded-md py-3 pl-10 pr-3 leading-5 text-gray-900 placeholder-gray-600 focus:border-white focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-white"
+                  placeholder="      Search by message text..."
+                  onChange={search}
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-0  flex w-10/12 flex-row sm:mt-0  sm:ml-4">
+            <div className="pr-2 ">
+              <span className=" text-lg font-medium leading-6 text-gray-900">
+                <button
+                  onClick={() => setShowFilter(!showFilter)}
+                  id="dropdownHoverButton"
+                  className="bg-secondary focus:border-secondary focus:outline-none focus:ring-secondary dark:bg-secondary dark:hover:bg-grey-300 dark:focus:ring-secondary inline-flex items-center rounded-lg px-4 py-2.5 text-center text-sm font-medium text-white hover:bg-gray-300 focus:ring-2"
+                  type="button"
+                >
+                  Filter
+                  <svg
+                    className="ml-2 h-4 w-4"
+                    aria-hidden="true"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth="2"
+                      d="M19 9l-7 7-7-7"
+                    ></path>
+                  </svg>
+                </button>
+              </span>
+            </div>
+
+            <div className="flex w-full flex-row ">
+              <button
+                onClick={() => displayMessagePanel(null)}
+                type="button"
+                className="bg-secondary hover:bg-uiMid focus:outline-none inline-flex rounded-md border border-transparent px-4 py-2.5 text-sm font-medium text-white shadow-sm focus:ring-2 focus:ring-offset-2"
+              >
+                <MailIcon className="mr-4 h-5 w-5"></MailIcon> Send a new
+                message
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {showFilter && (
+          <div className="mb-3 flex w-full flex-row flex-wrap items-center">
+            <div className="mr-2 flex items-center gap-2">
+              <SearchDropDown<any>
+                displayMenuOverlay
+                overlayTopOffset={`1`}
+                menuItemClassName={
+                  'w-11/12 mx-8 mt-10 overflow-y-scroll bg-adminPortalBg'
+                }
+                options={
+                  roleData.map((x) => {
+                    return {
+                      id: x.id ?? '',
+                      value: x,
+                      label: x.label,
+                      disabled: false,
+                    };
+                  }) || []
+                }
+                onChange={(value) => onRoleFilterItemsChanges(value)}
+                placeholder={'Role'}
+                pluralSelectionText={'Roles'}
+                color={'secondary'}
+                multiple
+                selectedOptions={selectedRoles.map((x) => {
+                  return {
+                    id: x.id ?? '',
+                    value: x,
+                    label: x.label,
+                  };
+                })}
+                info={{
+                  name: `Filter by: Role`,
+                }}
+              />
+              <div className="flex w-full flex-row flex-wrap items-center">
+                <Dropdown
+                  fillType="filled"
+                  textColor="white"
+                  fillColor="secondary"
+                  placeholder="Status"
+                  labelColor="white"
+                  selectedValue={statusFilter}
+                  list={[
+                    { label: 'Scheduled', value: 'scheduled' },
+                    { label: 'Sent', value: 'sent' },
+                  ]}
+                  onChange={(item) => {
+                    setStatusFilter(item);
+                    getAllMessageLogsForAdmin();
+                  }}
+                  className="w-full"
+                />
+              </div>
+              {!filterDateAdded && (
+                <div onClick={() => setFilterDateAdded(!filterDateAdded)}>
+                  <Dropdown
+                    fillType="filled"
+                    textColor={'textLight'}
+                    fillColor={endDate ? 'secondary' : 'white'}
+                    placeholder={dateDropdownValue || 'Date'}
+                    labelColor={endDate ? 'white' : 'textLight'}
+                    list={[]}
+                    onChange={(item) => {}}
+                    className="w-56 text-sm text-white"
+                  />
+                </div>
+              )}
+
+              {filterDateAdded && (
+                <ReactDatePicker
+                  selected={startDate}
+                  onChange={onChange}
+                  startDate={startDate}
+                  endDate={endDate}
+                  selectsRange={true}
+                  inline
+                  shouldCloseOnSelect={true}
+                />
+              )}
+            </div>
+
+            <div className=" flex-end flex">
+              <button
+                onClick={clearFilters}
+                type="button"
+                className="text-secondary hover:bg-secondary outline-none inline-flex w-full items-center rounded-md border border-transparent px-4 py-2 text-sm font-medium hover:text-white "
+              >
+                Clear All
+              </button>
+            </div>
+          </div>
+        )}
+
+        <div className="-my-2 mb-5 overflow-x-auto sm:-mx-6 lg:-mx-8">
+          <div className="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
+            <div className="overflow-hidden border-b border-gray-200 shadow sm:rounded-lg">
+              <NavigationTable
+                columns={[
+                  { field: 'message', use: 'Message text' },
+                  {
+                    field: 'roleNames',
+                    use: 'Send to (roles)',
+                    type: 'roleNames',
+                  },
+                  { field: 'status', use: 'Status', type: 'messageStatus' },
+                  { field: 'messageDate', use: 'Scheduled date' },
+                ]}
+                showSearch={false}
+                showSelect={false}
+                rows={tableData}
+                viewRow={displayMessagePanel}
+                searchInput={searchValue}
+                options={{
+                  per_page: selectedPageSize,
+                  rows: tableData?.length,
+                }}
+                component={'messaging'}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

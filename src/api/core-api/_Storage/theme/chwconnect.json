@@ -1,0 +1,45 @@
+{
+  "version": 34,
+  "colors": {
+    "primary": "#F47C24",
+    "primaryAccent1": "#F8B07C",
+    "primaryAccent2": "#FFDFC7",
+    "secondary": "#26ACAF",
+    "secondaryAccent1": "#A8DEDF",
+    "secondaryAccent2": "#D4EEEF",
+    "tertiary": "#FAAB35",
+    "tertiaryAccent1": "#FCCF8C",
+    "tertiaryAccent2": "#FEEED7",
+    "textDark": "#231F20",
+    "textMid": "#5A5A5A",
+    "textLight": "#9D9D9D",
+    "uiMidDark": "#F47C24",
+    "uiMid": "#F8B07C",
+    "uiLight": "#FFDFC7",
+    "uiBg": "#FEF1E8",
+    "modalBg": "#F47C24",
+    "errorMain": "#ED1414",
+    "errorDark": "#D20000",
+    "errorBg": "#FFEEF6",
+    "alertMain": "#FF5C00",
+    "alertDark": "#E43802",
+    "alertBg": "#FFEEE4",
+    "successMain": "#83BB26",
+    "successDark": "#5A8F02",
+    "successBg": "#E6F1D4",
+    "infoMain": "#1D67D5",
+    "infoDark": "#1752AB",
+    "infoBb": "#EBF3FF"
+  },
+  "fonts": {
+    "fontUrl": "Quicksand, sans-serif",
+    "mainHeadingOverrideFontUrl": "Inter, sans-serif"
+  },
+  "images": {
+    "graphicOverlayUrl": "https://localhost:5001/storage/theme/chwconnect-overlay.png",
+    "logoUrl": "https://localhost:5001/storage/theme/chwconnect-logo.png",
+    "faviconUrl": "https://localhost:5001/storage/theme/chwconnect-favicon.ico",
+    "portalLoginLogoUrl": "https://localhost:5001/storage/theme/chwconnect-logo.png",
+    "portalLoginBackgroundUrl": "https://localhost:5001/storage/theme/chwconnect-portalloginbackground.png"
+  }
+}

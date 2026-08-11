@@ -1,0 +1,8 @@
+query GetHealthCareWorkerPointsTodoItems() {
+          healthCareWorkerPointsTodoItems() {
+            message
+            points
+            count
+            percentageComplete
+          }
+        }
