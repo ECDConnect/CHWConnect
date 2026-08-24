@@ -10,6 +10,9 @@ CHW Connect provides a complete digital ecosystem consisting of:
 
 Built with an offline-first approach, CHW Connect is designed for use in low-connectivity environments and supports organizations delivering maternal, child, and community healthcare programs at scale.
 
+## Contact
+Email: [help@ecdconnect.co.za](mailto:help@ecdconnect.co.za)
+
 ## Core Tech Stack Summary
 
 -   **Frontend PWA**: React, Redux, TypeScript
