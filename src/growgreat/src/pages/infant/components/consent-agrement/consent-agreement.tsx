@@ -9,7 +9,7 @@ import {
   FormInput,
 } from '@ecdlink/ui';
 import { useForm, useFormState } from 'react-hook-form';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   EditConsentAgreementProps,
   yesNoOptions,
@@ -21,30 +21,35 @@ import {
 import Article from '@/components/article/article';
 import { ContentConsentTypeEnum } from '@ecdlink/core';
 
-export const ConsentAgreement: React.FC<EditConsentAgreementProps> = ({
+export const ConsentAgreement: React.FC<
+  React.PropsWithChildren<EditConsentAgreementProps>
+> = ({
   onSubmit,
   multipleChildren,
   setMultipleChildren,
+  hasConsent,
+  numberOfChildren,
 }) => {
   const {
     getValues: getConsentFormValues,
-    // formState: consentFormState,
     setValue: setConsentFormValue,
     register: consentFormRegister,
-    // reset: resetConsentFormValue,
     control: consentFormControl,
     clearErrors,
   } = useForm<PregnantConsentModel>({
     resolver: yupResolver(pregnantConsentModelSchema),
     mode: 'onBlur',
-    // defaultValues: playgroup,
+    defaultValues: {
+      hasConsent: !!hasConsent,
+      numberOfChildren: numberOfChildren,
+    },
     reValidateMode: 'onChange',
   });
   const [contentConsentTypeEnum, setContentConsentTypeEnum] =
     useState<ContentConsentTypeEnum>(ContentConsentTypeEnum.PhotoPermissions);
   const [presentArticle, setPresentArticle] = useState<boolean>(false);
-  const [accept, setAccept] = useState(false);
-  const [children, setChildren] = useState(0);
+  const [accept, setAccept] = useState(!!hasConsent);
+  const [children, setChildren] = useState(numberOfChildren || 0);
 
   const { errors } = useFormState({
     control: consentFormControl,
@@ -53,6 +58,17 @@ export const ConsentAgreement: React.FC<EditConsentAgreementProps> = ({
   const handleConsentAccept = () => {
     setConsentFormValue('hasConsent', !accept);
   };
+
+  useEffect(() => {
+    if (hasConsent) {
+      setConsentFormValue('hasConsent', true);
+      setAccept(true);
+    }
+    if (numberOfChildren) {
+      setConsentFormValue('numberOfChildren', numberOfChildren);
+      setChildren(numberOfChildren);
+    }
+  }, [hasConsent, numberOfChildren, setConsentFormValue]);
 
   const displayArticle = (key: ContentConsentTypeEnum, title: string) => {
     setContentConsentTypeEnum(key);
@@ -81,6 +97,7 @@ export const ConsentAgreement: React.FC<EditConsentAgreementProps> = ({
       <div className="mt-2">
         <ButtonGroup<boolean>
           options={yesNoOptions}
+          selectedOptions={multipleChildren}
           onOptionSelected={(value: boolean | boolean[]) => {
             clearErrors();
             setMultipleChildren(value as boolean);
@@ -132,6 +149,7 @@ export const ConsentAgreement: React.FC<EditConsentAgreementProps> = ({
         <div className="flex items-center gap-2">
           <input
             type="checkbox"
+            checked={accept}
             className={accept ? 'bg-secondary' : 'bg-uiBg'}
             onChange={() => {
               setAccept(!accept);

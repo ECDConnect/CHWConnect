@@ -8,7 +8,9 @@ export interface ActionListItemProps {
   item: ActionListDataItem;
 }
 
-export const ActionListItem: React.FC<ActionListItemProps> = ({ item }) => {
+export const ActionListItem: React.FC<
+  React.PropsWithChildren<ActionListItemProps>
+> = ({ item }) => {
   const getIcon = (iconType: string) => {
     return renderIcon(iconType, styles.actionIcon);
   };

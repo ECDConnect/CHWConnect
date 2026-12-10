@@ -12,7 +12,9 @@ import * as styles from '@/pages/mom/pregnant-register/pregnant-register.styles'
 import momImage from '@/assets/momImage.png';
 import { PregnantProfileRouteState } from '../pregnant-profile/index.types';
 
-export const PregnantRegister: React.FC = () => {
+export const PregnantRegister: React.FC<
+  React.PropsWithChildren<unknown>
+> = () => {
   const { isOnline } = useOnlineStatus();
   const history = useHistory();
   const { theme } = useTheme();
@@ -41,7 +43,7 @@ export const PregnantRegister: React.FC = () => {
           className="w-ful z-50 pt-6"
         />
 
-        <div className="text-textMid bg-uiBg mt-7  flex  w-full flex-wrap justify-center rounded-2xl py-6 px-4 shadow-xl">
+        <div className="bg-uiBg text-textMid mt-7  flex  w-full flex-wrap justify-center rounded-2xl px-4 py-6 shadow-xl">
           <div className="bg-tertiary flex h-24 w-24 items-center justify-center rounded-full">
             <img src={momImage} alt="momImage" className="h-26 w-29" />
           </div>

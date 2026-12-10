@@ -57,7 +57,7 @@ const fileIconStyle = 'text-successMain';
 const themeIconStyle = 'mx-auto h-12 w-12 text-pink-700';
 const errorIconStyle = 'text-errorMain';
 
-const FormFileInput: React.FC<FormFileInputProps> = ({
+const FormFileInput: React.FC<React.PropsWithChildren<FormFileInputProps>> = ({
   label,
   nameProp,
   acceptedFormats,
@@ -422,7 +422,7 @@ const FormFileInput: React.FC<FormFileInputProps> = ({
                         )}
                       />
                     )}
-                    <div className="bg-secondary hover:bg-uiMid focus:outline-none my-4 inline-flex items-center rounded-md border border-transparent px-4 py-2 text-sm font-medium text-white shadow-sm focus:ring-2 focus:ring-offset-2">
+                    <div className="bg-secondary hover:bg-uiMid my-4 inline-flex items-center rounded-md border border-transparent px-4 py-2 text-sm font-medium text-white shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2">
                       <DesktopComputerIcon className="mr-4 h-5 w-5" />
                       {file || contentUrl ? (
                         <Typography
@@ -455,7 +455,7 @@ const FormFileInput: React.FC<FormFileInputProps> = ({
                 ) : (
                   <>
                     <PhotographIcon className={themeIconStyle} />
-                    <div className="bg-secondary hover:bg-uiMid focus:outline-none my-4 inline-flex items-center rounded-md border border-transparent px-4 py-2 text-sm font-medium text-white shadow-sm focus:ring-2 focus:ring-offset-2">
+                    <div className="bg-secondary hover:bg-uiMid my-4 inline-flex items-center rounded-md border border-transparent px-4 py-2 text-sm font-medium text-white shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2">
                       <SearchCircleIcon className="mr-4 h-5 w-5">
                         {' '}
                       </SearchCircleIcon>
@@ -483,7 +483,7 @@ const FormFileInput: React.FC<FormFileInputProps> = ({
 
       {contentUrl && !fileName && !isSubcategoryInput && (
         <Alert
-          className="mt-5 mb-3"
+          className="mb-3 mt-5"
           message="Wrong file type. Please try again."
           type="error"
         />
@@ -513,7 +513,7 @@ const FormFileInput: React.FC<FormFileInputProps> = ({
             text={'Search for an icon'}
           />
 
-          <div className="w-dvw">
+          <div>
             <div className="flex h-80 flex-wrap justify-center overflow-y-auto">
               <div className="mt-8 grid w-9/12 grid-cols-6 justify-center gap-x-3 gap-y-3">
                 {!!themesIcons?.length &&

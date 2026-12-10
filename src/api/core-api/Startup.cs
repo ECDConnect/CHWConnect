@@ -44,6 +44,7 @@ using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using System;
 using System.Data;
@@ -194,6 +195,9 @@ namespace EcdLink.Api.CoreApi
             services.AddTransient<IReferralService, ReferralService>();
             services.AddTransient<ILeagueService, LeagueService>();
             services.AddTransient<ITeamLeadService, TeamLeadService>();
+            services.Configure<GrafanaJwtOptions>(Configuration.GetSection(GrafanaJwtOptions.SectionName));
+            services.AddSingleton<IGrafanaJwtService, GrafanaJwtService>();
+            services.AddHostedService<GrafanaJwtInitializer>();
 
 
             // Notification tasks (All will be run daily)
@@ -253,6 +257,18 @@ namespace EcdLink.Api.CoreApi
             else
             {
                 app.UseHsts();
+            }
+
+            // TESTING AID ONLY - see GetHealthCareWorkerByUserId. When enabled, health care worker
+            // invitation links are returned over the API. This is gated purely by configuration and
+            // is deliberately not blocked by environment name, so log loudly wherever it is switched
+            // on: this warning is the signal to alert on if it ever appears in Production.
+            if (Configuration.GetValue<bool>("Security:ExposeInvitationLinkForTesting"))
+            {
+                logger.LogWarning(
+                    "SECURITY: Security:ExposeInvitationLinkForTesting is ENABLED in environment '{EnvironmentName}'. " +
+                    "Health care worker invitation links are exposed via the API. This must never be enabled in Production.",
+                    env.EnvironmentName);
             }
 
             ConfigureResponseHeaders(app);

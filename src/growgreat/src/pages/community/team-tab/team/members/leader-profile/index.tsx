@@ -11,7 +11,7 @@ import {
   StatusChip,
   Typography,
 } from '@ecdlink/ui';
-import { useWindowSize } from '@reach/window-size';
+import { useWindowSize } from 'react-use';
 import { useSelector } from 'react-redux';
 import { useHistory, useLocation, useParams } from 'react-router';
 import { LeaderProfileRouteParams, LeaderProfileRouteState } from './types';

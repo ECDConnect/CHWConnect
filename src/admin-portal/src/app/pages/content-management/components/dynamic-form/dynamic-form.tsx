@@ -44,7 +44,7 @@ export interface DynamicFormProps {
 
 const contentWrapper = '';
 
-const DynamicForm: React.FC<DynamicFormProps> = ({
+const DynamicForm: React.FC<React.PropsWithChildren<DynamicFormProps>> = ({
   template,
   handleform,
   setValue,
@@ -282,7 +282,7 @@ const DynamicForm: React.FC<DynamicFormProps> = ({
               <div key={propName} className={contentWrapper}>
                 <div className="sm:col-span-12">
                   <Alert
-                    className="mt-2 mb-4 rounded-md"
+                    className="mb-4 mt-2 rounded-md"
                     message={`To edit this field, go to the English version.`}
                     type="warning"
                   />
@@ -468,7 +468,7 @@ const DynamicForm: React.FC<DynamicFormProps> = ({
   };
 
   return (
-    <div className="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-1">
+    <div className="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-1">
       {fields}
     </div>
   );

@@ -2,12 +2,9 @@ import { Button, Typography } from '@ecdlink/ui';
 import * as styles from './notification-header-card.styles';
 import { NotificationHeaderCardProps } from './notification-header-card.types';
 
-export const NotificationHeaderCard: React.FC<NotificationHeaderCardProps> = ({
-  header,
-  message,
-  actionText,
-  onActioned,
-}) => {
+export const NotificationHeaderCard: React.FC<
+  React.PropsWithChildren<NotificationHeaderCardProps>
+> = ({ header, message, actionText, onActioned }) => {
   return (
     <div className={styles.wrapper}>
       <div className={styles.content}>

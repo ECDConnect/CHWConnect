@@ -50,7 +50,7 @@ export const ClinicVisitsStep = ({
   );
 
   const onOptionSelected = useCallback(
-    (value) => {
+    (value: any) => {
       setAnswer(value);
       setQuestions &&
         setQuestions([

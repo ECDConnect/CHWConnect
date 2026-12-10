@@ -16,11 +16,14 @@ import { useApolloClient, useQuery } from '@apollo/client';
 import { PortalLeagueDto, useDialog, usePanel } from '@ecdlink/core';
 import { Clinic, GetAllPortalClinics, GetLeagues } from '@ecdlink/graphql';
 import { format } from 'date-fns';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { LeagueDetailsRouteState } from './league-details/types';
 import { LeagueSeasonRouteState } from '../types';
 import { AssignClinicsToALeague } from './components/assign-clinics-to-a-league';
-import { checkIfIsNextSeasonManagement } from '../../utils';
+import {
+  checkIfIsNextSeasonManagement,
+  getLatestActiveLeagueSeason,
+} from '../../utils';
 
 export const LeaguePerformance = () => {
   const [allowRefetch, setAllowRefetch] = useState(false);
@@ -33,14 +36,14 @@ export const LeaguePerformance = () => {
 
   const { state } = useLocation<LeagueSeasonRouteState>();
 
-  useEffect(() => {
-    if (!state) {
-      history.replace(ROUTES.CLINICS.LEAGUES.ROOT);
-    }
-  }, [history, state]);
+  // Default to the currently active season when navigated without route state
+  // (e.g. deep link / refresh / notification).
+  const latestActiveSeason = getLatestActiveLeagueSeason();
+  const seasonStartDate = state?.startDate ?? latestActiveSeason.startDate;
+  const seasonEndDate = state?.endDate ?? latestActiveSeason.endDate;
 
-  const leagueStartDate = new Date(state.startDate);
-  const stateEndDate = new Date(state.endDate);
+  const leagueStartDate = new Date(seasonStartDate);
+  const stateEndDate = new Date(seasonEndDate);
   const leagueEndDate = new Date(
     stateEndDate.getFullYear(),
     stateEndDate.getMonth() + 1,
@@ -56,19 +59,6 @@ export const LeaguePerformance = () => {
   const displayAlertRef = useRef(false);
 
   const apolloClient = useApolloClient();
-
-  const today = new Date();
-  const currentYear = today.getFullYear();
-  const lastYear = currentYear - 1;
-
-  // // Oct ${lastYear}
-  // const startDatePreviousSeason = new Date(lastYear, 9, 1)
-  //   .toISOString()
-  //   .replace('Z', '');
-  // // Jul ${currentYear}
-  // const endDatePreviousSeason = new Date(currentYear, 6, 31)
-  //   .toISOString()
-  //   .replace('Z', '');
 
   const startDatePreviousSeason = new Date(
     leagueStartDate.getFullYear(),
@@ -138,7 +128,7 @@ export const LeaguePerformance = () => {
       url: ROUTES.CLINICS.LEAGUES.ROOT,
     },
     {
-      name: `${state?.startDate ?? ''} - ${state?.endDate ?? ''} Leagues`,
+      name: `${seasonStartDate} - ${seasonEndDate} Leagues`,
       url: '',
     },
   ];
@@ -223,7 +213,7 @@ export const LeaguePerformance = () => {
   }, [leaguesData?.leagues]);
 
   const onCancelAssignToLeague = useCallback(
-    (onClose) => {
+    (onClose: any) => {
       if (!displayAlertRef.current) {
         displayAlertRef.current = false;
         return onClose();
@@ -299,7 +289,7 @@ export const LeaguePerformance = () => {
       <Breadcrumb paths={paths} />
       <Typography
         type="h1"
-        text={`${state?.startDate ?? ''} to ${state?.endDate ?? ''} Leagues`}
+        text={`${seasonStartDate} to ${seasonEndDate} Leagues`}
         color="textMid"
         className="my-8"
       />
@@ -367,6 +357,8 @@ export const LeaguePerformance = () => {
               ),
               {
                 ...state,
+                startDate: seasonStartDate,
+                endDate: seasonEndDate,
                 leagueName: row.name,
               } as LeagueDetailsRouteState
             )

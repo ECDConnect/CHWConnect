@@ -1,7 +1,6 @@
 import {
   EducationLevelDto,
   GenderDto,
-  HolidayDto,
   LanguageDto,
   ProvinceDto,
   RaceDto,
@@ -19,7 +18,6 @@ export type StaticDataState = {
   races: RaceDto[] | undefined;
   educationLevels: EducationLevelDto[] | undefined;
   provinces: ProvinceDto[] | undefined;
-  holidays: HolidayDto[] | undefined;
   reasonForLeaving: ReasonForLeavingDto[] | undefined;
   documentTypes: DocumentTypeDto[] | undefined;
   WorkflowStatuses: WorkflowStatusDto[] | undefined;

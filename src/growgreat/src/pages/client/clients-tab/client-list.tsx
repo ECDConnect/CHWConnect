@@ -34,7 +34,7 @@ import { getInfants } from '@/store/infant/infant.selectors';
 import { motherSelectors, motherThunkActions } from '@/store/mother';
 import PregnantIcon from '@/assets/svg/pregnant';
 import InfantIcon from '@/assets/svg/infant';
-import { ReactComponent as BinocularsIcon } from '@/assets/binocularsIcon.svg';
+import BinocularsIcon from '@/assets/binocularsIcon.svg?react';
 import { useAppDispatch } from '@/store';
 import SearchHeader from '@/components/search-header/search-header';
 import { infantThunkActions } from '@/store/infant';
@@ -58,6 +58,7 @@ import { MotherActions } from '@/store/mother/mother.actions';
 import { InfantActions } from '@/store/infant/infant.actions';
 import { clientSteps } from './walkthrough/steps';
 import { multipleClientsSteps } from './walkthrough/steps_multiple_clients';
+import { DUMMY_CLIENTS } from './walkthrough/clients-dummy';
 import { useWalkthroughContext } from '@/context/walkthrougContext';
 import { RootState } from '@/store/types';
 
@@ -160,7 +161,9 @@ export const useClientProfileDialog = () => {
   return profileDialog;
 };
 
-export const ClientList: React.FC<ComponentBaseProps> = () => {
+export const ClientList: React.FC<
+  React.PropsWithChildren<ComponentBaseProps>
+> = () => {
   const { isLoading: isLoadingMothers } = useThunkFetchCall(
     'mothers',
     MotherActions.GET_MOTHERS
@@ -175,16 +178,6 @@ export const ClientList: React.FC<ComponentBaseProps> = () => {
     useState(false);
 
   const { setState, state } = useWalkthroughContext();
-
-  const nextWalkthroughStep = () => {
-    if (state.tourActive) {
-      if (state?.stepIndex === 0) {
-        setState({ stepIndex: 1 });
-      } else if (state?.stepIndex === 1) {
-        setState({ stepIndex: 2 });
-      }
-    }
-  };
 
   const { isOnline } = useOnlineStatus();
 
@@ -201,6 +194,39 @@ export const ClientList: React.FC<ComponentBaseProps> = () => {
   const allMothersRaw = useSelector(
     (state: RootState) => state.mothers.mothers
   );
+
+  // Walkthrough always uses multi-client script + dummy list (not real caseload).
+  const isMultiClientsTour = state.tourActive;
+
+  const advanceWalkthroughStep = useCallback(
+    (nextStepIndex: number) => {
+      if (!state.tourActive) return;
+      setState({ run: true, tourActive: true, stepIndex: nextStepIndex });
+    },
+    [setState, state.tourActive]
+  );
+
+  /** Stable dummy rows for the clients walkthrough (never real user data). */
+  const walkthroughListItems = useMemo((): UserAlertListDataItem[] => {
+    return DUMMY_CLIENTS.map((client) => ({
+      id: client.id,
+      title: client.title,
+      subTitle: client.subTitle,
+      switchTextStyles: true,
+      alertSeverity: client.alertSeverity,
+      alertSeverityNoneIcon:
+        client.subTitle === 'New client' ? 'CheckCircleIcon' : 'CalendarIcon',
+      alertSeverityNoneColor:
+        client.subTitle === 'New client' ? 'successDark' : 'black',
+      avatarColor: getAvatarColor('chwconnect') || '',
+      svgIcon: client.kind === 'mother' ? PregnantIcon : InfantIcon,
+      noClick: true,
+      extraData: {
+        kind: client.kind,
+        under6Months: false,
+      },
+    }));
+  }, []);
 
   // use this to show multiple children view
   const infantsByCaregiver = useSelector((state: RootState) =>
@@ -258,6 +284,34 @@ export const ClientList: React.FC<ComponentBaseProps> = () => {
   const [sortBy, setSortBy] = useState<SearchDropDownOption<SortBy>[]>([]);
 
   const filteredList = useMemo(() => {
+    // Tour always shows dummy clients so QA is independent of real caseload.
+    if (state.tourActive) {
+      let list = [...walkthroughListItems];
+
+      if (clientType[0]?.value === clientTypeOptions[0].value) {
+        list = list.filter(
+          (item) =>
+            (item.extraData as { kind?: string } | undefined)?.kind === 'mother'
+        );
+      } else if (clientType[0]?.value === clientTypeOptions[1].value) {
+        list = list.filter(
+          (item) =>
+            (item.extraData as { kind?: string } | undefined)?.kind === 'infant'
+        );
+      }
+
+      if (search.trim()) {
+        const q = search.toLowerCase();
+        list = list.filter((item) =>
+          String(item.title ?? '')
+            .toLowerCase()
+            .includes(q)
+        );
+      }
+
+      return list;
+    }
+
     let list = [...mothersListItems, ...infantsListItems];
 
     list = filterByClientType(
@@ -270,10 +324,6 @@ export const ClientList: React.FC<ComponentBaseProps> = () => {
     list = filterBySort(list, sortBy);
     list = searchList(list, search);
 
-    if (state.tourActive && state.stepIndex === 0) {
-      setState({ stepIndex: 0 });
-    }
-
     return list;
   }, [
     age,
@@ -281,16 +331,17 @@ export const ClientList: React.FC<ComponentBaseProps> = () => {
     infantsListItems,
     mothersListItems,
     search,
-    setState,
     sortBy,
-    state.stepIndex,
     state.tourActive,
+    walkthroughListItems,
   ]);
 
   const isEmptyState = useMemo(
     () =>
-      (!infants || infants.length === 0) && (!mothers || mothers.length === 0),
-    [infants, mothers]
+      !state.tourActive &&
+      (!infants || infants.length === 0) &&
+      (!mothers || mothers.length === 0),
+    [infants, mothers, state.tourActive]
   );
 
   useLayoutEffect(() => {
@@ -434,22 +485,37 @@ export const ClientList: React.FC<ComponentBaseProps> = () => {
   };
 
   const goToClientFolders = () => {
-    if (state.tourActive) {
-      setState({ stepIndex: 5 });
-    } else {
-      showCompleteProfileBlockingDialog();
+    // Multi tour final interactive step: advance to the closing "great job" step.
+    if (isMultiClientsTour && state.stepIndex === 4) {
+      advanceWalkthroughStep(5);
+      return;
     }
+
+    if (state.tourActive) {
+      return;
+    }
+
+    showCompleteProfileBlockingDialog();
   };
 
-  const onClientTypeChange = useCallback((value) => {
+  const onClientTypeChange = useCallback((value: any) => {
     setAge([]);
     setClientType(value);
   }, []);
 
-  const getAllMomsForWalkthrough = useCallback(() => {
+  const onMultiTourClientTypeClick = useCallback(() => {
+    // Step 0: open the fake client-type menu by advancing to step 1
+    if (state.stepIndex === 0) {
+      advanceWalkthroughStep(1);
+    }
+  }, [advanceWalkthroughStep, state.stepIndex]);
+
+  const onMultiTourPregnantMomClick = useCallback(() => {
     setAge([]);
     setClientType([clientTypeOptions[0]]);
-  }, []);
+    // Step 1: filter to pregnant moms and show the filtered list step
+    advanceWalkthroughStep(2);
+  }, [advanceWalkthroughStep]);
 
   useEffect(() => {
     if (!isOnline) return;
@@ -506,12 +572,17 @@ export const ClientList: React.FC<ComponentBaseProps> = () => {
     }
   }, []);
 
-  if (
-    isLoadingMothers || // mothers list
-    isLoadingInfants || // infants list
-    isLoadingMotherStatusInfo || // mother info update
-    isLoadingInfantStatusInfo // infant info update
-  ) {
+  // During a walkthrough start we must keep tour targets in the DOM.
+  // Don't replace the whole list with a spinner if we already have clients
+  // (status-info refresh can still run in the background).
+  const showBlockingLoader =
+    !state.tourActive &&
+    (isLoadingMothers ||
+      isLoadingInfants ||
+      isLoadingMotherStatusInfo ||
+      isLoadingInfantStatusInfo);
+
+  if (showBlockingLoader) {
     return (
       <LoadingSpinner
         size="medium"
@@ -524,140 +595,152 @@ export const ClientList: React.FC<ComponentBaseProps> = () => {
 
   return (
     <div className={styles.overlay}>
-      <SearchHeader<UserAlertListDataItem>
-        id={getStringFromClassNameOrId(multipleClientsSteps[3].target)}
-        searchItems={filteredList}
-        onSearchChange={setSearch}
-        isTextSearchActive={searchTextActive}
-        onBack={() => setSearchTextActive(false)}
-        onSearchButtonClick={() => setSearchTextActive(true)}
-        className="flex gap-2 overflow-auto"
-      >
-        <div
-          id={getStringFromClassNameOrId(multipleClientsSteps[0].target)}
-          style={{
-            marginTop: state.tourActive && state.stepIndex === 0 ? 210 : 0,
-          }}
+      {/*
+        Walkthrough search step targets this wrapper (not the tiny search icon).
+        That way placement:"bottom" sits under the whole filter row, and floater
+        has room below instead of flipping above the icon.
+      */}
+      <div id={getStringFromClassNameOrId(multipleClientsSteps[3].target)}>
+        <SearchHeader<UserAlertListDataItem>
+          searchItems={filteredList}
+          onSearchChange={setSearch}
+          isTextSearchActive={searchTextActive}
+          onBack={() => setSearchTextActive(false)}
+          onSearchButtonClick={() => setSearchTextActive(true)}
+          className="flex gap-2 overflow-auto"
         >
-          {state.tourActive ? (
-            <button
-              onClick={nextWalkthroughStep}
-              className=" active:bg-secondary border-uiBg right-0 mt-1 flex origin-top-right flex-row items-center justify-between truncate rounded-md border-2 bg-white py-2 pl-4 pr-1 leading-5"
-              id="headlessui-menu-button-5"
-              type="button"
-              aria-haspopup="menu"
-              aria-expanded="false"
-              data-headlessui-state=""
-            >
-              <p className=" font-h1 text-textLight text-sm font-normal ">
-                Client type
-              </p>
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 20 20"
-                fill="currentColor"
-                aria-hidden="true"
-                className="text-primary ml-1 mr-2 h-6 w-6"
+          <div
+            id={getStringFromClassNameOrId(multipleClientsSteps[0].target)}
+            style={{
+              // Room for the step-0 tooltip above the Client type filter
+              marginTop:
+                isMultiClientsTour && state.run && state.stepIndex === 0
+                  ? 220
+                  : 0,
+            }}
+          >
+            {isMultiClientsTour ? (
+              <button
+                onClick={onMultiTourClientTypeClick}
+                className=" border-uiBg active:bg-secondary right-0 mt-1 flex origin-top-right flex-row items-center justify-between truncate rounded-md border-2 bg-white py-2 pl-4 pr-1 leading-5"
+                type="button"
+                aria-haspopup="menu"
+                aria-expanded={state.stepIndex === 1}
               >
-                <path
-                  fillRule="evenodd"
-                  d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
-                  clipRule="evenodd"
-                ></path>
-              </svg>
-            </button>
-          ) : (
+                <p className=" font-h1 text-textLight text-sm font-normal ">
+                  Client type
+                </p>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                  aria-hidden="true"
+                  className="text-primary ml-1 mr-2 h-6 w-6"
+                >
+                  <path
+                    fillRule="evenodd"
+                    d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+                    clipRule="evenodd"
+                  ></path>
+                </svg>
+              </button>
+            ) : (
+              <SearchDropDown<string>
+                displayMenuOverlay={true}
+                menuItemClassName={'w-11/12 left-4 '}
+                overlayTopOffset={'120'}
+                options={clientTypeOptions}
+                selectedOptions={clientType}
+                onChange={onClientTypeChange}
+                placeholder={'Client type'}
+                color={'secondary'}
+                info={{
+                  name: `Filter by: Client type`,
+                }}
+              />
+            )}
+          </div>
+          {clientType[0]?.value !== clientTypeOptions[0].value && (
             <SearchDropDown<string>
               displayMenuOverlay={true}
               menuItemClassName={'w-11/12 left-4 '}
               overlayTopOffset={'120'}
-              options={clientTypeOptions}
-              selectedOptions={clientType}
-              onChange={onClientTypeChange}
-              placeholder={'Client type'}
+              options={ageOptions}
+              selectedOptions={age}
+              onChange={setAge}
+              placeholder={'Age'}
               color={'secondary'}
               info={{
-                name: `Filter by: Client type`,
+                name: `Filter by: Age`,
               }}
             />
           )}
-        </div>
-        {clientType[0]?.value !== clientTypeOptions[0].value && (
-          <SearchDropDown<string>
+          <SearchDropDown<SortBy>
             displayMenuOverlay={true}
             menuItemClassName={'w-11/12 left-4 '}
             overlayTopOffset={'120'}
-            options={ageOptions}
-            selectedOptions={age}
-            onChange={setAge}
-            placeholder={'Age'}
+            options={sortOptions}
+            selectedOptions={sortBy}
+            onChange={setSortBy}
+            placeholder={'Sort by'}
             color={'secondary'}
             info={{
-              name: `Filter by: Age`,
+              name: `Sort by:`,
             }}
           />
-        )}
-        <SearchDropDown<SortBy>
-          displayMenuOverlay={true}
-          menuItemClassName={'w-11/12 left-4 '}
-          overlayTopOffset={'120'}
-          options={sortOptions}
-          selectedOptions={sortBy}
-          onChange={setSortBy}
-          placeholder={'Sort by'}
-          color={'secondary'}
-          info={{
-            name: `Sort by:`,
-          }}
-        />
-      </SearchHeader>
-
-      <div
-        style={{
-          display: state.tourActive && state.stepIndex === 1 ? 'block' : 'none',
-        }}
-        onClick={nextWalkthroughStep}
-      >
-        <p className="border-color-uiLight block border border-t-0 border-r-0 border-l-0 border-dashed pt-4">
-          Filter by: Client type
-        </p>
-        <div
-          className="flex p-2"
-          id={getStringFromClassNameOrId(multipleClientsSteps[1].target)}
-          onClick={getAllMomsForWalkthrough}
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 20 20"
-            fill="currentColor"
-            aria-hidden="true"
-            className="text-uiLight ml-1 mr-2 h-6 w-6"
-          >
-            <path
-              fillRule="evenodd"
-              d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-              clipRule="evenodd"
-            ></path>
-          </svg>
-          Pregnant mom
-        </div>
-        <div className="flex p-2">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 20 20"
-            fill="currentColor"
-            aria-hidden="true"
-            className="text-uiLight ml-1 mr-2 h-6 w-6"
-          >
-            <path
-              fillRule="evenodd"
-              d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-              clipRule="evenodd"
-            ></path>
-          </svg>
-          Child
-        </div>
+        </SearchHeader>
       </div>
+
+      {isMultiClientsTour && state.stepIndex === 1 && (
+        <div>
+          <p className="border-color-uiLight block border border-l-0 border-r-0 border-t-0 border-dashed pt-4">
+            Filter by: Client type
+          </p>
+          <div
+            className="flex p-2"
+            id={getStringFromClassNameOrId(multipleClientsSteps[1].target)}
+            onClick={onMultiTourPregnantMomClick}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                onMultiTourPregnantMomClick();
+              }
+            }}
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+              aria-hidden="true"
+              className="text-uiLight ml-1 mr-2 h-6 w-6"
+            >
+              <path
+                fillRule="evenodd"
+                d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                clipRule="evenodd"
+              ></path>
+            </svg>
+            Pregnant mom
+          </div>
+          <div className="flex p-2">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+              aria-hidden="true"
+              className="text-uiLight ml-1 mr-2 h-6 w-6"
+            >
+              <path
+                fillRule="evenodd"
+                d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                clipRule="evenodd"
+              ></path>
+            </svg>
+            Child
+          </div>
+        </div>
+      )}
       <div className={styles.content}>
         {!filteredList.length && (
           <IconInformationIndicator
@@ -677,9 +760,7 @@ export const ClientList: React.FC<ComponentBaseProps> = () => {
           <div id={getStringFromClassNameOrId(clientSteps[1].target)}>
             <StackedList
               className={styles.stackedList}
-              listItems={
-                state.tourActive ? filteredList.slice(0, 4) : filteredList || []
-              }
+              listItems={filteredList || []}
               type={'UserAlertList'}
             />
           </div>

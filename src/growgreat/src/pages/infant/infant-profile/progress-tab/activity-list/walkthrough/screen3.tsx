@@ -1,10 +1,10 @@
 import { SuccessCard } from '@/components/success-card/success-card';
 import { Label, TipCard } from '../../../components';
 import CareForMomImage from '../../activity-list/forms/assets/careForMom.png';
-import { ReactComponent as CelebrateIcon } from '@/assets/celebrateIcon.svg';
+import CelebrateIcon from '@/assets/celebrateIcon.svg?react';
 import { Step } from '.';
 import { classNames, Divider } from '@ecdlink/ui';
-import { useWindowSize } from '@reach/window-size';
+import { useWindowSize } from 'react-use';
 
 export const Screen3 = ({
   caregiverName,

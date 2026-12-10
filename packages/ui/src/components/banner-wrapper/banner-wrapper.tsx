@@ -42,7 +42,9 @@ export interface BannerWrapperProps extends ComponentBaseProps {
   helpId?: string;
 }
 
-export const BannerWrapper: React.FC<BannerWrapperProps> = ({
+export const BannerWrapper: React.FC<
+  React.PropsWithChildren<BannerWrapperProps>
+> = ({
   title,
   subTitle,
   avatar,
@@ -171,12 +173,12 @@ export const BannerWrapper: React.FC<BannerWrapperProps> = ({
       </div>
       {displayOffline && (
         <StatusChip
-          className={styles.backgroundWrapperOfflineBadge(renderBorder)}
+          className={styles.backgroundWrapperOfflineBadge(size)}
           padding={'px-1 py-0'}
           textColour="alertMain"
-          borderColour="uiMidDark"
+          borderColour="white"
           textType="small"
-          backgroundColour="uiMidDark"
+          backgroundColour="white"
           text={'offline'}
         />
       )}

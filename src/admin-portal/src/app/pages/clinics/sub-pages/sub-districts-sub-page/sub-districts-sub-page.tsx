@@ -247,7 +247,7 @@ export default function SubDistrictsSubPage() {
     setSearchValue(e.target.value || '');
   }, 150);
 
-  const filterByValue = useCallback((array, value) => {
+  const filterByValue = useCallback((array: any, value: any) => {
     return array.filter(
       (data) =>
         JSON.stringify(data).toLowerCase().indexOf(value.toLowerCase()) !== -1
@@ -268,7 +268,7 @@ export default function SubDistrictsSubPage() {
                     )}
                   </span>
                   <input
-                    className="focus:outline-none sm:text-md block w-full rounded-md bg-white py-3 pl-10 pr-3 leading-5 text-gray-900 placeholder-gray-600 focus:border-white focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-white"
+                    className="sm:text-md block w-full rounded-md bg-white py-3 pl-10 pr-3 leading-5 text-gray-900 placeholder-gray-600 focus:border-white focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-white"
                     placeholder="         Search by sub-district name..."
                     onChange={search}
                   />
@@ -276,14 +276,12 @@ export default function SubDistrictsSubPage() {
                 {showFilter && (
                   <div className="mt-4 flex flex-row items-center justify-between sm:mt-6">
                     <div className="flex gap-2">
-                      <div className=" w-6/12">
+                      <div className="relative w-72">
                         <SearchDropDown<string>
-                          displayMenuOverlay={true}
-                          className={'overflowx-scroll mr-1 truncate'}
+                          className={'w-full truncate'}
                           menuItemClassName={
-                            'w-11/12 mx-8 overflow-y-scroll bg-adminPortalBg'
+                            'focus:outline-none absolute left-0 z-30 mt-1 max-h-72 w-72 max-w-sm overflow-y-auto overflow-x-hidden whitespace-normal rounded-md border border-gray-200 bg-white shadow-lg'
                           }
-                          overlayTopOffset={'12'}
                           options={districts}
                           selectedOptions={districtsFiltered}
                           onChange={setdistrictsFiltered}
@@ -293,14 +291,12 @@ export default function SubDistrictsSubPage() {
                         />
                       </div>
 
-                      <div className=" w-6/12">
+                      <div className="relative w-72">
                         <SearchDropDown<string>
-                          displayMenuOverlay={true}
-                          className={'mr-1'}
+                          className={'w-full'}
                           menuItemClassName={
-                            'w-11/12 mx-8 overflow-y-scroll bg-adminPortalBg'
+                            'focus:outline-none absolute left-0 z-30 mt-1 max-h-72 w-72 max-w-sm overflow-y-auto overflow-x-hidden whitespace-normal rounded-md border border-gray-200 bg-white shadow-lg'
                           }
-                          overlayTopOffset={'12'}
                           options={provinces}
                           selectedOptions={provincesFiltered}
                           onChange={setProvincesFiltered}
@@ -315,7 +311,7 @@ export default function SubDistrictsSubPage() {
                       <button
                         onClick={clearFilters}
                         type="button"
-                        className="text-secondary hover:bg-secondary outline-none inline-flex w-full items-center rounded-md border border-transparent px-4 py-2 text-sm font-medium hover:text-white  "
+                        className="text-secondary hover:bg-secondary inline-flex w-full items-center rounded-md border border-transparent px-4 py-2 text-sm font-medium outline-none hover:text-white  "
                       >
                         Clear All
                       </button>
@@ -333,7 +329,7 @@ export default function SubDistrictsSubPage() {
                       numberOfFilters
                         ? ' bg-secondary'
                         : 'border-secondary border-2 bg-white'
-                    } focus:border-secondary focus:outline-none focus:ring-secondary dark:bg-secondary dark:hover:bg-grey-300 dark:focus:ring-secondary inline-flex items-center rounded-lg px-4 py-2.5 text-center text-sm font-medium ${
+                    } dark:hover:bg-grey-300 focus:border-secondary focus:ring-secondary dark:bg-secondary dark:focus:ring-secondary inline-flex items-center rounded-lg px-4 py-2.5 text-center text-sm font-medium focus:outline-none ${
                       numberOfFilters ? 'text-white' : 'text-textMid'
                     } hover:bg-gray-300 focus:ring-2`}
                     type="button"
@@ -367,12 +363,12 @@ export default function SubDistrictsSubPage() {
                 </span>
               </div>
             </div>
-            <div className="mt-3 sm:mt-0 sm:ml-4">
+            <div className="mt-3 sm:ml-4 sm:mt-0">
               {hasPermission(PermissionEnum.create_user) && (
                 <button
                   onClick={displayPanel}
                   type="button"
-                  className="bg-secondary hover:bg-uiLight focus:outline-none inline-flex items-center rounded-md border border-transparent px-4 py-2 text-sm font-medium text-white shadow-sm focus:ring-2 focus:ring-offset-2"
+                  className="bg-secondary hover:bg-uiLight inline-flex items-center rounded-md border border-transparent px-4 py-2 text-sm font-medium text-white shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2"
                 >
                   + Add a sub-district
                 </button>

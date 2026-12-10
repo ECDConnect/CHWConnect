@@ -5,7 +5,7 @@ import AntenatalCareSvg from '@/assets/antenatalCare.svg';
 import { DynamicFormProps } from '../../dynamic-form';
 import { useEffect } from 'react';
 import { MoreInformation } from '../../components/more-information';
-import { ReactComponent as Polly } from '@/assets/momImageSvg.svg';
+import Polly from '@/assets/momImageSvg.svg?react';
 
 export const AntenatalCare = ({
   infant,

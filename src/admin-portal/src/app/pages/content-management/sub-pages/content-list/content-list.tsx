@@ -110,15 +110,29 @@ export default function ContentList({
   const [filterDateAdded, setFilterDateAdded] = useState(false);
   const [startDate, setStartDate] = useState(null);
   const [endDate, setEndDate] = useState(null);
+  const [pendingStartDate, setPendingStartDate] = useState(null);
+  const [pendingEndDate, setPendingEndDate] = useState(null);
 
   const onChange = (dates) => {
     const [start, end] = dates;
-    setStartDate(start);
-    setEndDate(end);
+    setPendingStartDate(start);
+    setPendingEndDate(end);
+  };
 
-    if (start && end) {
-      setFilterDateAdded((prevState) => !prevState);
-    }
+  const openDatePicker = () => {
+    setPendingStartDate(startDate);
+    setPendingEndDate(endDate);
+    setFilterDateAdded(true);
+  };
+
+  const applyDateFilter = () => {
+    setStartDate(pendingStartDate);
+    setEndDate(pendingEndDate);
+    setFilterDateAdded(false);
+  };
+
+  const cancelDateFilter = () => {
+    setFilterDateAdded(false);
   };
 
   const dateDropdownValue = useMemo(
@@ -129,7 +143,7 @@ export default function ContentList({
     [endDate, startDate]
   );
 
-  const filterByValue = useCallback((array, value) => {
+  const filterByValue = useCallback((array: any, value: any) => {
     return array?.filter(
       (data) =>
         JSON.stringify(data).toLowerCase().indexOf(value.toLowerCase()) !== -1
@@ -540,7 +554,7 @@ export default function ContentList({
       <div
         className={
           `${chipColor(type)}` +
-          ' m-1 rounded-full py-1 px-3 text-xs text-white'
+          ' m-1 rounded-full px-3 py-1 text-xs text-white'
         }
       >
         {type}
@@ -670,6 +684,8 @@ export default function ContentList({
   const clearFilters = () => {
     setStartDate('');
     setEndDate('');
+    setPendingStartDate(null);
+    setPendingEndDate(null);
     setTypeFilter([]);
     setLanguageFilter([]);
   };
@@ -692,7 +708,7 @@ export default function ContentList({
               </span>
               <input
                 id="search-input"
-                className="text-textMid focus:outline-none w-full rounded-md bg-transparent py-2 pl-11 focus:ring-2 focus:ring-offset-2"
+                className="text-textMid w-full rounded-md bg-transparent py-2 pl-11 focus:outline-none focus:ring-2 focus:ring-offset-2"
                 placeholder={searchText}
                 onChange={onSearch}
               />
@@ -710,13 +726,13 @@ export default function ContentList({
                       viewSelectedRow();
                   }}
                   type="button"
-                  className="bg-secondary hover:bg-uiMid focus:outline-none inline-flex w-full items-center rounded-md border border-transparent px-4 py-2.5 text-sm font-medium text-white shadow-sm focus:ring-2 focus:ring-offset-2 lg:w-auto"
+                  className="bg-secondary hover:bg-uiMid inline-flex w-full items-center rounded-md border border-transparent px-4 py-2.5 text-sm font-medium text-white shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 lg:w-auto"
                 >
                   <PlusIcon width="22px" className="pl-1" />
                   Add {camelCaseToSentanceCase(buttonText)}
                 </button>
               )}
-            <div className="mt-0  flex w-10/12 justify-between sm:mt-0  sm:ml-4">
+            <div className="mt-0  flex w-10/12 justify-between sm:ml-4  sm:mt-0">
               {(selectedTab === 2 || selectedTab === 3) && (
                 <div className="pr-2 ">
                   <span className=" text-lg font-medium leading-6 text-gray-900">
@@ -727,7 +743,7 @@ export default function ContentList({
                         numberOfFilters
                           ? ' bg-secondary'
                           : 'border-secondary border-2 bg-white'
-                      } focus:border-secondary focus:outline-none focus:ring-secondary dark:bg-secondary dark:hover:bg-grey-300 dark:focus:ring-secondary inline-flex items-center rounded-lg px-4 py-2.5 text-center text-sm font-medium ${
+                      } dark:hover:bg-grey-300 focus:border-secondary focus:ring-secondary dark:bg-secondary dark:focus:ring-secondary inline-flex items-center rounded-lg px-4 py-2.5 text-center text-sm font-medium focus:outline-none ${
                         numberOfFilters ? 'text-white' : 'text-textMid'
                       } hover:bg-gray-300 focus:ring-2`}
                       type="button"
@@ -770,11 +786,8 @@ export default function ContentList({
           <div className="pb-5 sm:flex sm:items-center sm:justify-between"></div>
           {showFilter && (
             <div className="mb-4 grid auto-cols-min grid-cols-5 items-center">
-              {!filterDateAdded && (
-                <div
-                  onClick={() => setFilterDateAdded(!filterDateAdded)}
-                  className="mr-1"
-                >
+              <div className="relative mr-1">
+                <div onClick={openDatePicker}>
                   <Dropdown
                     fillType="filled"
                     textColor={'textLight'}
@@ -786,29 +799,45 @@ export default function ContentList({
                     className="w-full text-sm text-white"
                   />
                 </div>
-              )}
-
-              {filterDateAdded && (
-                <div>
-                  <ReactDatePicker
-                    selected={startDate}
-                    onChange={onChange}
-                    startDate={startDate}
-                    endDate={endDate}
-                    selectsRange={true}
-                    inline
-                    shouldCloseOnSelect={true}
-                  />
-                </div>
-              )}
-              <div className="mr-2 flex items-center gap-2">
+                {filterDateAdded && (
+                  <div className="border-uiLight absolute left-0 top-full z-20 mt-2 rounded-md border bg-white p-3 shadow-lg">
+                    <ReactDatePicker
+                      selected={pendingStartDate}
+                      onChange={onChange}
+                      startDate={pendingStartDate}
+                      endDate={pendingEndDate}
+                      selectsRange={true}
+                      inline
+                      monthsShown={2}
+                      calendarClassName="content-list-date-range-picker"
+                    >
+                      <div className="flex justify-end gap-2 p-2">
+                        <button
+                          onClick={cancelDateFilter}
+                          type="button"
+                          className="text-textMid inline-flex items-center rounded-md border border-transparent px-4 py-2 text-sm font-medium outline-none hover:bg-gray-100"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          onClick={applyDateFilter}
+                          disabled={!pendingStartDate || !pendingEndDate}
+                          type="button"
+                          className="bg-secondary hover:bg-uiMid inline-flex items-center rounded-md border border-transparent px-4 py-2 text-sm font-medium text-white outline-none disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          Apply
+                        </button>
+                      </div>
+                    </ReactDatePicker>
+                  </div>
+                )}
+              </div>
+              <div className="relative mr-2 flex items-center gap-2">
                 <SearchDropDown<string>
-                  displayMenuOverlay={true}
-                  className={'mr-1 w-full'}
+                  className={'w-full'}
                   menuItemClassName={
-                    'w-11/12 left-4 h-60 overflow-y-scroll bg-adminPortalBg'
+                    'absolute left-0 right-0 z-30 mt-1 max-h-72 overflow-y-auto border border-gray-200 shadow-lg'
                   }
-                  overlayTopOffset={'3'}
                   options={sortByNatalTypeOptions}
                   selectedOptions={typeFilter}
                   onChange={setTypeFilter}
@@ -822,14 +851,12 @@ export default function ContentList({
                 />
               </div>
 
-              <div className="mr-2 flex items-center gap-2">
+              <div className="relative mr-2 flex items-center gap-2">
                 <SearchDropDown<string>
-                  displayMenuOverlay={true}
-                  className={'mr-1 w-full'}
+                  className={'w-full'}
                   menuItemClassName={
-                    'w-11/12 left-4 h-60 overflow-y-scroll bg-adminPortalBg'
+                    'absolute left-0 right-0 z-30 mt-1 max-h-72 overflow-y-auto border border-gray-200 shadow-lg'
                   }
-                  overlayTopOffset={'3'}
                   options={sortByLanguageOptions}
                   selectedOptions={languageFilter}
                   onChange={setLanguageFilter}
@@ -847,7 +874,7 @@ export default function ContentList({
                 <button
                   onClick={clearFilters}
                   type="button"
-                  className="text-secondary hover:bg-secondary outline-none inline-flex w-full items-center rounded-md border border-transparent px-4 py-2 text-sm font-medium hover:text-white "
+                  className="text-secondary hover:bg-secondary inline-flex w-full items-center rounded-md border border-transparent px-4 py-2 text-sm font-medium outline-none hover:text-white "
                 >
                   Clear All
                 </button>

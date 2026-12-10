@@ -12,9 +12,9 @@ interface TeamMeetingsRootProps {
   isFromTeamMeetings: boolean;
 }
 
-export const TeamMeetingsRoot: React.FC<TeamMeetingsRootProps> = ({
-  isFromTeamMeetings,
-}) => {
+export const TeamMeetingsRoot: React.FC<
+  React.PropsWithChildren<TeamMeetingsRootProps>
+> = ({ isFromTeamMeetings }) => {
   const { data, loading } = useQuery(GetAllPortalClinics, {
     fetchPolicy: 'cache-and-network',
   });

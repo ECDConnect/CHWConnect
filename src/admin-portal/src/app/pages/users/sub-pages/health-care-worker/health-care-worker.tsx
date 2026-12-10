@@ -16,6 +16,7 @@ import {
   GetSubDistrictsAndStats,
   sentInviteToMultipleUsers,
   deleteMultipleUsers,
+  getHealthCareWorkerCount,
 } from '@ecdlink/graphql';
 import {
   ActionModal,
@@ -37,13 +38,12 @@ import HealthCareWorkerPanelCreate from './components/health-care-worker-panel-c
 import { useHistory, useLocation } from 'react-router';
 import { ConenctUsage } from '../team-leads/team-leads.types';
 import { Status } from '../application-admins/applications-admins.types';
-import { format } from 'date-fns';
+import { endOfDay, format, startOfDay } from 'date-fns';
 import {
   AppVisitActivity,
   HcwRouteState,
   HealthCareWorkerRouteState,
 } from './health-care-worker.types';
-import { filterByValue } from '../../../../utils/string-utils/string-utils';
 import ROUTES from '../../../../routes/app.routes-constants';
 import { TableRefMethods } from '@ecdlink/ui/lib/components/table/types';
 import { useUserRole } from '../../../../hooks/useUserRole';
@@ -90,10 +90,14 @@ export default function HealthCareWorkers() {
   const [sendInviteToApplication] = useMutation(SendInviteToApplication);
   const panel = usePanel();
   const [searchValue, setSearchValue] = useState('');
+  const [selectedPage, setSelectedPage] = useState<number>(1);
+  const pageSize = 20;
 
-  const [filterDateAdded, setFilterDateAdded] = useState(false);
+  const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
   const [startDate, setStartDate] = useState(null);
   const [endDate, setEndDate] = useState(null);
+  const [pendingStartDate, setPendingStartDate] = useState(null);
+  const [pendingEndDate, setPendingEndDate] = useState(null);
   const [handleAddUser, setHandleAddUser] = useState(false);
   const location = useLocation<HcwRouteState>();
   const [selectedCHWs, setSelectedCHWs] = useState<Irow[]>([]);
@@ -135,19 +139,25 @@ export default function HealthCareWorkers() {
 
   const onChange = (dates) => {
     const [start, end] = dates;
-    setStartDate(start);
-    setEndDate(end);
+    setPendingStartDate(start);
+    setPendingEndDate(end);
   };
 
-  const handleSetDateFilter = useCallback(() => {
-    setFilterDateAdded(!filterDateAdded);
-  }, [filterDateAdded]);
+  const openDatePicker = () => {
+    setPendingStartDate(startDate);
+    setPendingEndDate(endDate);
+    setIsDatePickerOpen(true);
+  };
 
-  useEffect(() => {
-    if (endDate) {
-      handleSetDateFilter();
-    }
-  }, [endDate]);
+  const applyDateFilter = () => {
+    setStartDate(pendingStartDate);
+    setEndDate(pendingEndDate);
+    setIsDatePickerOpen(false);
+  };
+
+  const cancelDateFilter = () => {
+    setIsDatePickerOpen(false);
+  };
 
   const [provinces, setProvinces] = useState<SearchDropDownOption<string>[]>(
     []
@@ -222,17 +232,27 @@ export default function HealthCareWorkers() {
     });
   };
 
+  const isActiveFilter = useMemo(() => {
+    if (statusFilter?.length === 1) {
+      return statusFilter[0]?.value === Status?.ACTIVE;
+    }
+    return null;
+  }, [statusFilter]);
+
   const queryVariables = useMemo(
     () => ({
-      search: '',
+      search: searchValue,
       clinicSearch: filteredClinics,
       provinceSearch: filteredProvinces,
       subDistrictSearch: filteredSubDistricts,
       visitSearch: filteredAppActivity,
       connectUsageSearch: filteredConnectUsage,
+      insertedDateFrom: startDate ? startOfDay(startDate).toISOString() : null,
+      insertedDateTo: endDate ? endOfDay(endDate).toISOString() : null,
+      isActive: isActiveFilter,
       pagingInput: {
-        pageNumber: 1,
-        pageSize: null,
+        pageNumber: selectedPage,
+        pageSize,
       },
       order: [
         {
@@ -241,11 +261,16 @@ export default function HealthCareWorkers() {
       ],
     }),
     [
+      searchValue,
       filteredAppActivity,
       filteredClinics,
       filteredConnectUsage,
       filteredProvinces,
       filteredSubDistricts,
+      startDate,
+      endDate,
+      isActiveFilter,
+      selectedPage,
     ]
   );
 
@@ -253,6 +278,39 @@ export default function HealthCareWorkers() {
     variables: queryVariables,
     fetchPolicy: 'network-only',
   });
+
+  const { data: countData } = useQuery(getHealthCareWorkerCount, {
+    variables: {
+      search: searchValue,
+      clinicSearch: filteredClinics,
+      provinceSearch: filteredProvinces,
+      subDistrictSearch: filteredSubDistricts,
+      visitSearch: filteredAppActivity,
+      connectUsageSearch: filteredConnectUsage,
+      insertedDateFrom: startDate ? startOfDay(startDate).toISOString() : null,
+      insertedDateTo: endDate ? endOfDay(endDate).toISOString() : null,
+      isActive: isActiveFilter,
+    },
+    fetchPolicy: 'network-only',
+  });
+  const totalRows: number = countData?.countHealthCareWorkers ?? 0;
+
+  // Reset to page 1 whenever a filter (anything other than the page itself) changes, so the
+  // user doesn't land on a now out-of-range page with stale/empty results.
+  useEffect(() => {
+    setSelectedPage(1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    searchValue,
+    filteredAppActivity,
+    filteredClinics,
+    filteredConnectUsage,
+    filteredProvinces,
+    filteredSubDistricts,
+    startDate,
+    endDate,
+    isActiveFilter,
+  ]);
 
   useEffect(() => {
     history.replace({
@@ -311,9 +369,13 @@ export default function HealthCareWorkers() {
     return 'No entries found';
   }, [isFilterActive, isTeamLead]);
 
-  const search = debounce((e: React.ChangeEvent<HTMLInputElement>) => {
-    setSearchValue(e.target.value || '');
-  }, 150);
+  const search = useMemo(
+    () =>
+      debounce((e: React.ChangeEvent<HTMLInputElement>) => {
+        setSearchValue(e.target.value || '');
+      }, 400),
+    []
+  );
 
   const mapUserTableItem = (item: any) => {
     return {
@@ -335,55 +397,9 @@ export default function HealthCareWorkers() {
         (item: HealthCareWorkerDto) => mapUserTableItem(item)
       );
 
-      const filteredByDateData = copyItems?.filter((d) => {
-        return (
-          new Date(d?.insertedDate).getTime() >=
-            new Date(startDate)?.getTime() &&
-          new Date(d?.insertedDate).getTime() <= new Date(endDate)?.getTime()
-        );
-      });
-
-      if (startDate && endDate) {
-        if (statusFilter?.length === 1) {
-          if (statusFilter.some((e) => e.value === Status?.ACTIVE)) {
-            const filterByStatusActive = filteredByDateData?.filter(
-              (item) => item?.isActive
-            );
-            setTableData(filterByStatusActive);
-            return;
-          } else {
-            const filterByStatusInactive = filteredByDateData?.filter(
-              (item) => !item?.isActive
-            );
-            setTableData(filterByStatusInactive);
-            return;
-          }
-        }
-        setTableData(filteredByDateData);
-        return;
-      }
-
-      if (statusFilter) {
-        if (statusFilter?.length === 1) {
-          if (statusFilter.some((e) => e.value === Status?.ACTIVE)) {
-            const filterByStatusActive = copyItems?.filter(
-              (item) => item?.isActive
-            );
-            setTableData(filterByStatusActive);
-            return;
-          } else {
-            const filterByStatusInactive = copyItems?.filter(
-              (item) => !item?.isActive
-            );
-            setTableData(filterByStatusInactive);
-            return;
-          }
-        }
-      }
-
       setTableData(copyItems);
     }
-  }, [data, endDate, startDate, statusFilter]);
+  }, [data]);
 
   const displayPanel = () => {
     panel({
@@ -411,6 +427,9 @@ export default function HealthCareWorkers() {
     setClinicsFiltered([]);
     setStartDate('');
     setEndDate('');
+    setPendingStartDate(null);
+    setPendingEndDate(null);
+    setIsDatePickerOpen(false);
     setAppActivityFilter([]);
     setSubDistrictsFiltered([]);
   };
@@ -520,30 +539,28 @@ export default function HealthCareWorkers() {
   ];
 
   const rows: Irow[] =
-    (!!searchValue ? filterByValue(tableData, searchValue) : tableData)?.map(
-      (item) => ({
-        ...item,
-        key: item?.id,
-        displayColumnIdPassportEmail:
-          item?.user?.userName ?? item?.idNumber ?? item?.user?.email ?? '-',
-        fullName: `${item?.user?.firstName} ${item?.user?.surname}`,
-        connectUsageComponent: item?.user?.connectUsage
-          ? columnColor(item.user.connectUsage)
-          : '-',
-        insertedDateFormatted: item?.user?.insertedDate
-          ? format(new Date(item?.user?.insertedDate), 'dd/MM/yyyy')
-          : '-',
-        isActiveComponent: (
-          <p
-            className={
-              item?.user?.isActive ? 'text-successMain' : 'text-errorMain'
-            }
-          >
-            {item?.user?.isActive ? 'Active' : 'Inactive'}
-          </p>
-        ),
-      })
-    ) ?? [];
+    tableData?.map((item) => ({
+      ...item,
+      key: item?.id,
+      displayColumnIdPassportEmail:
+        item?.user?.userName ?? item?.idNumber ?? item?.user?.email ?? '-',
+      fullName: `${item?.user?.firstName} ${item?.user?.surname}`,
+      connectUsageComponent: item?.user?.connectUsage
+        ? columnColor(item.user.connectUsage)
+        : '-',
+      insertedDateFormatted: item?.user?.insertedDate
+        ? format(new Date(item?.user?.insertedDate), 'dd/MM/yyyy')
+        : '-',
+      isActiveComponent: (
+        <p
+          className={
+            item?.user?.isActive ? 'text-successMain' : 'text-errorMain'
+          }
+        >
+          {item?.user?.isActive ? 'Active' : 'Inactive'}
+        </p>
+      ),
+    })) ?? [];
 
   // INFO: Functions from src/admin-portal/src/app/pages/users/sub-pages/health-care-worker/components/ui-table
   const inviteUsers = useCallback(() => {
@@ -689,6 +706,10 @@ export default function HealthCareWorkers() {
             rows={rows}
             watchMode
             columns={columns}
+            totalRows={totalRows}
+            currentPage={selectedPage}
+            rowsPerPage={pageSize}
+            onChangePage={(page) => setSelectedPage(Math.max(page, 1))}
             onClearFilters={clearFilters}
             onChangeSelectedRows={setSelectedCHWs}
             onClickRow={viewSelectedRow}
@@ -763,12 +784,40 @@ export default function HealthCareWorkers() {
                 showChevronIcon: true,
                 chevronIconColour: !!startDate ? 'white' : 'primary',
                 hideCalendarIcon: true,
-                selected: startDate,
+                selected: pendingStartDate,
                 onChange,
-                startDate,
-                endDate,
+                startDate: pendingStartDate,
+                endDate: pendingEndDate,
                 selectsRange: true,
-                shouldCloseOnSelect: true,
+                open: isDatePickerOpen,
+                onInputClick: openDatePicker,
+                onClickOutside: cancelDateFilter,
+                shouldCloseOnSelect: false,
+                monthsShown: 2,
+                calendarClassName: 'health-care-worker-date-range-picker',
+                children: (
+                  <>
+                    <div className="w-full"></div>
+                    {/* Add this first div to align buttons correctly */}
+                    <div className="flex justify-end gap-2 p-2">
+                      <button
+                        onClick={cancelDateFilter}
+                        type="button"
+                        className="text-textMid inline-flex items-center rounded-md border border-transparent px-4 py-2 text-sm font-medium outline-none hover:bg-gray-100"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        onClick={applyDateFilter}
+                        disabled={!pendingStartDate || !pendingEndDate}
+                        type="button"
+                        className="bg-secondary hover:bg-uiMid inline-flex items-center rounded-md border border-transparent px-4 py-2 text-sm font-medium text-white outline-none disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        Apply
+                      </button>
+                    </div>
+                  </>
+                ),
               },
               {
                 type: 'search-dropdown',

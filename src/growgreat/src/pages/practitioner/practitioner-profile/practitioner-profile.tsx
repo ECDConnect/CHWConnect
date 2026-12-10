@@ -20,7 +20,9 @@ import { analyticsActions } from '@/store/analytics';
 import ROUTES from '@/routes/routes';
 import Loader from '@/components/loader/loader';
 
-export const PractitionerProfile: React.FC = () => {
+export const PractitionerProfile: React.FC<
+  React.PropsWithChildren<unknown>
+> = () => {
   const { resetAuth } = useStoreSetup();
   const user = useSelector(userSelectors.getUser);
 
@@ -68,7 +70,7 @@ export const PractitionerProfile: React.FC = () => {
       },
       {
         title: 'Account',
-        subTitle: 'Login, password, contact details',
+        subTitle: 'Password',
         menuIcon: 'ShieldCheckIcon',
         menuIconClassName: 'text-white bg-primary',
         iconBackgroundColor: 'primary',

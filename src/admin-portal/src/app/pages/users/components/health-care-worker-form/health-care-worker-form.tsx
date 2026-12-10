@@ -12,12 +12,9 @@ export interface HealthCareWorkerFormProps {
   clinicId: string;
 }
 
-const HealthCareWorkerForm: React.FC<HealthCareWorkerFormProps> = ({
-  formKey,
-  errors,
-  register,
-  clinicId,
-}) => {
+const HealthCareWorkerForm: React.FC<
+  React.PropsWithChildren<HealthCareWorkerFormProps>
+> = ({ formKey, errors, register, clinicId }) => {
   const { data: clinicsData } = useQuery(GetAllPortalClinics, {
     fetchPolicy: 'cache-and-network',
   });
@@ -25,7 +22,7 @@ const HealthCareWorkerForm: React.FC<HealthCareWorkerFormProps> = ({
   return (
     <form key={formKey} className="space-y-8 divide-y divide-gray-200">
       <div className="space-y-8 divide-y divide-gray-200">
-        <div className="grid grid-cols-1 gap-y-6 gap-x-4 ">
+        <div className="grid grid-cols-1 gap-x-4 gap-y-6 ">
           <div className="flex flex-row sm:col-span-3">
             <div className="w-full pr-4 sm:col-span-3">
               <Typography text={'Clinic *'} type={'body'} color={'textMid'} />

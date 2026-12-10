@@ -5,9 +5,9 @@ import {
   Divider,
   Typography,
 } from '@ecdlink/ui';
-import { ReactComponent as Polly } from '@/assets/momImageSvg.svg';
-import { ReactComponent as PollyNeutral } from '@/assets/pollyNeutral.svg';
-import { ReactComponent as PollyImpressed } from '@/assets/pollyImpressed.svg';
+import Polly from '@/assets/momImageSvg.svg?react';
+import PollyNeutral from '@/assets/pollyNeutral.svg?react';
+import PollyImpressed from '@/assets/pollyImpressed.svg?react';
 import { Header, TipCard } from '@/pages/infant/infant-profile/components';
 import P1 from '@/assets/pillar/p1.svg';
 import { DynamicFormProps } from '../../../../dynamic-form';

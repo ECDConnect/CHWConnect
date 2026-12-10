@@ -9,7 +9,7 @@ import {
 } from '@ecdlink/ui';
 import { useSelector } from 'react-redux';
 import { useHistory, useLocation } from 'react-router';
-import { useWindowSize } from '@reach/window-size';
+import { useWindowSize } from 'react-use';
 import { getLogo } from '@/utils/common/svg.utils';
 import { LogoSvgs } from '@/utils/common/svg.utils';
 import { useCallback, useEffect, useState } from 'react';
@@ -28,7 +28,7 @@ export interface Address {
   types: string[];
 }
 
-export const ContactTab: React.FC = () => {
+export const ContactTab: React.FC<React.PropsWithChildren<unknown>> = () => {
   const location = useLocation();
   const { height } = useWindowSize();
   const history = useHistory();
@@ -114,7 +114,7 @@ export const ContactTab: React.FC = () => {
   };
 
   const navigate = useCallback(
-    (location) => () => {
+    (location: any) => () => {
       history.push(location);
     },
     [history]

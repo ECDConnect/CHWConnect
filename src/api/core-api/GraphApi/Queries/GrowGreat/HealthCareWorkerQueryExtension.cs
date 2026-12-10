@@ -8,6 +8,7 @@ using ECDLink.Abstractrions.GraphQL.Attributes;
 using ECDLink.Abstractrions.GraphQL.Enums;
 using ECDLink.Abstractrions.Services;
 using ECDLink.Core.Services.Interfaces;
+using ECDLink.Core.SystemSettings.SystemOptions;
 using ECDLink.DataAccessLayer.Entities;
 using ECDLink.DataAccessLayer.Entities.Clinics;
 using ECDLink.DataAccessLayer.Entities.Documents;
@@ -20,11 +21,13 @@ using ECDLink.EGraphQL.Authorization;
 using ECDLink.Security;
 using ECDLink.Security.Extensions;
 using ECDLink.Tenancy.Context;
+using ECDLink.UrlShortner.Managers;
 using HotChocolate;
 using HotChocolate.Data;
 using HotChocolate.Types;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -48,14 +51,17 @@ namespace EcdLink.Api.CoreApi.GraphApi.Queries.CHWConnect
             List<string> clinicSearch = null,
             List<Guid> subDistrictSearch = null,
             List<string> visitSearch = null,
-            List<string> connectUsageSearch = null)
+            List<string> connectUsageSearch = null,
+            DateTime? insertedDateFrom = null,
+            DateTime? insertedDateTo = null,
+            bool? isActive = null)
         {
             if (cancellationToken.IsCancellationRequested)
             {
                 return null;
             }
 
-            var healthCareWorkers = healthCareWorkerManager.GetAllHealthCareWorkers(search, provinceSearch, subDistrictSearch, clinicSearch, visitSearch, connectUsageSearch);
+            var healthCareWorkers = healthCareWorkerManager.GetAllHealthCareWorkers(search, provinceSearch, subDistrictSearch, clinicSearch, visitSearch, connectUsageSearch, insertedDateFrom, insertedDateTo, isActive);
 
             // paging
             if (pagingInput == null || pagingInput.PageSize == null)
@@ -67,39 +73,24 @@ namespace EcdLink.Api.CoreApi.GraphApi.Queries.CHWConnect
         }
        
         [Permission(PermissionGroups.HEALTHCAREWORKER, GraphActionEnum.View)]
-        [UseFiltering]
         public int GetCountHealthCareWorkers(
-            [Service] IHttpContextAccessor contextAccessor,
-            IGenericRepositoryFactory repoFactory,
-            PagedQueryInput pagingInput = null,
+            [Service] HealthCareWorkerManager healthCareWorkerManager,
             string search = null,
-            string provinceSearch = null,
-            string clinicSearch = null)
+            List<Guid> provinceSearch = null,
+            List<string> clinicSearch = null,
+            List<Guid> subDistrictSearch = null,
+            List<string> visitSearch = null,
+            List<string> connectUsageSearch = null,
+            DateTime? insertedDateFrom = null,
+            DateTime? insertedDateTo = null,
+            bool? isActive = null)
         {
-            var uId = contextAccessor.HttpContext.GetUser().Id;
-            var healthCareWorkerRepo = repoFactory.CreateGenericRepository<HealthCareWorker>(userContext: uId);
-            var healthCareWorkers = healthCareWorkerRepo.GetAll(pagingInput);
-
-            if (!string.IsNullOrWhiteSpace(search))
-            {
-                healthCareWorkers = healthCareWorkers
-                    .Where(h => EF.Functions.ILike(h.User.FullName, $"%{search}%")
-                    || EF.Functions.ILike(h.User.IdNumber, $"%{search}%")
-                    || EF.Functions.ILike(h.User.PhoneNumber, $"%{search}%")
-                    || EF.Functions.ILike(h.User.Email, $"%{search}%"));
-            }
-
-            if (!string.IsNullOrWhiteSpace(provinceSearch))
-            {
-                healthCareWorkers = healthCareWorkers.Where(h => EF.Functions.ILike(h.Clinic.SiteAddress.Province.Description, $"%{provinceSearch}%"));
-            }
-
-            if (!string.IsNullOrWhiteSpace(clinicSearch))
-            {
-                healthCareWorkers = healthCareWorkers.Where(h => EF.Functions.ILike(h.Clinic.Name, $"%{clinicSearch}%"));
-            }
-
-            return healthCareWorkers.Count();
+            // Delegates to the exact same filter pipeline as GetAllHealthCareWorkers (which is never
+            // paged internally - paging is applied by the resolver above, after this) so the reported
+            // total always matches what the paginated list can actually page through.
+            return healthCareWorkerManager
+                .GetAllHealthCareWorkers(search, provinceSearch, subDistrictSearch, clinicSearch, visitSearch, connectUsageSearch, insertedDateFrom, insertedDateTo, isActive)
+                .Count;
         }
 
         // Used by portal - userId is valid here
@@ -107,6 +98,9 @@ namespace EcdLink.Api.CoreApi.GraphApi.Queries.CHWConnect
         public HealthCareWorkerModel GetHealthCareWorkerByUserId(
             [Service] IHttpContextAccessor contextAccessor,
             [Service] ApplicationUserManager userManager,
+            [Service] IConfiguration configuration,
+            [Service] ShortUrlManager shortUrlManager,
+            [Service] ISystemSetting<UrlShortnerOptions> urlShortnerOptions,
             IGenericRepositoryFactory repoFactory,
             Guid? userId=null)
         {
@@ -146,7 +140,23 @@ namespace EcdLink.Api.CoreApi.GraphApi.Queries.CHWConnect
                 .OrderByDescending(x => x.InsertedDate)
                 .FirstOrDefault();
  
-            return new HealthCareWorkerModel(healthCareWorker, invitation != null ? invitation.InsertedDate : null);
+            var healthCareWorkerModel = new HealthCareWorkerModel(healthCareWorker, invitation != null ? invitation.InsertedDate : null);
+
+            // TESTING AID ONLY. Populated only when "Security:ExposeInvitationLinkForTesting" is
+            // explicitly enabled for the environment; it defaults to false in appsettings.json, so an
+            // environment has to opt in deliberately. This must never be enabled in Production - the
+            // API logs a warning on startup wherever it is on, so a mistake is visible in the logs.
+            // Deliberately NOT keyed off ASPNETCORE_ENVIRONMENT: that variable selects framework
+            // behaviour (developer exception page, GraphQL playground) and environments such as
+            // Staging legitimately run as "Production" while still needing this testing aid.
+            if (configuration.GetValue<bool>("Security:ExposeInvitationLinkForTesting") && invitation != null)
+            {
+                // Same short link that was sent via SMS (see TemplateFilters.ShortenUrl / ShortUrlManager.GetUrlToken)
+                // rather than the raw pre-shortened URL, so testers can use the identical link.
+                healthCareWorkerModel.InvitationLink = $"{urlShortnerOptions.Value.RedirectUrl}/{shortUrlManager.GetUrlChunk(invitation.Id)}";
+            }
+
+            return healthCareWorkerModel;
         }
 
         // used by portal where data is fetched for a hcw user
@@ -181,7 +191,7 @@ namespace EcdLink.Api.CoreApi.GraphApi.Queries.CHWConnect
             var healthCareWorkerUserId = communityHealthWorker == null ? Guid.Parse(userId) : communityHealthWorker.UserId.Value;
 
             //if (healthCareWorkerUserId is null)
-            //    throw new QueryException("User does not exist.");
+            //    throw new GraphQLException("User does not exist.");
 
             HCWSummary summary = new HCWSummary();
 
@@ -293,13 +303,14 @@ namespace EcdLink.Api.CoreApi.GraphApi.Queries.CHWConnect
                     "Clinic ID"
                 }
             };
-            var templateHeaderSheet = $"Community Health Worker Template";
+            // Excel worksheet names are capped at 31 characters.
+            var templateHeaderSheet = $"Community Health Worker";
 
             var clinicNameSheet = $"Clinic Names";
             var clinicRepo = repoFactory.CreateGenericRepository<Clinic>(userContext: uId);
-            var clinicNames = clinicRepo.GetAll().Where(c => c.TenantId == TenantExecutionContext.Tenant.Id).Select(c => new List<string> { c.Name, c.Id.ToString(), "" }).ToList();
+            var clinicNames = await clinicRepo.GetAll().Where(c => c.IsActive).Select(c => new List<string> { c.Name, c.Id.ToString(), "" }).ToListAsync();
 
-            var fileName = templateHeaderSheet.Replace(" ", "_");
+            var fileName = $"Community_Health_Worker_Template";
             var spreadSheets = new Dictionary<string, List<List<string>>>() {
                 { templateHeaderSheet, templateHeaders },
                 { fieldDefinitionSheet, fieldDefinitionList },
@@ -319,7 +330,27 @@ namespace EcdLink.Api.CoreApi.GraphApi.Queries.CHWConnect
         {
             var uId = contextAccessor.HttpContext.GetUser().Id;
             var points = pointsEngineService.GetSummaryUserPoints(uId, startDate, endDate);
-            return points.Select(x => new PointsActivityModel(x)).ToList();
+            var models = points.Select(x => new PointsActivityModel(x)).ToList();
+
+            // The pregnant-client screening activities are shown as "100%" for a month only when
+            // every one of them scored 0 times that month - meaning the CHW had no clients to
+            // screen and is up to date by default. If any of them was scored the group keeps its
+            // raw counts instead.
+            var screeningActivityIds = PointsActivityModel.PregnantClientScreeningActivityIds;
+            foreach (var monthGroup in models
+                .Where(m => screeningActivityIds.Contains(m.PointsActivityId))
+                .GroupBy(m => new { m.Year, m.Month }))
+            {
+                if (monthGroup.All(m => m.TimesScored == 0))
+                {
+                    foreach (var model in monthGroup)
+                    {
+                        model.CompletionPercentage = 100;
+                    }
+                }
+            }
+
+            return models;
         }
 
 
@@ -366,6 +397,14 @@ namespace EcdLink.Api.CoreApi.GraphApi.Queries.CHWConnect
             int year)
         {
             return healthCareWorkerManager.GetHealthCareWorkersOptedOutOfMonthlyMeetings(month, year);
+        }
+
+        [Permission(PermissionGroups.HEALTHCAREWORKER, GraphActionEnum.View)]
+        public PortalUsersHCWModel GetPortalHealthCareWorkersById(
+            [Service] HealthCareWorkerManager healthCareWorkerManager,
+            Guid healthCareWorkerId)
+        {
+            return healthCareWorkerManager.GetPortalHealthCareWorkerById(healthCareWorkerId);
         }
 
     }

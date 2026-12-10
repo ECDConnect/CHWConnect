@@ -34,10 +34,9 @@ import { UserActions } from '@/store/user/user.actions';
 import { useDialog, useSnackbar } from '@ecdlink/core';
 import { InformationCircleIcon } from '@heroicons/react/solid';
 
-export const EditCellPhoneNumber: React.FC<EditCellPhoneNUmberProps> = ({
-  setEditiCellPhoneNumber,
-  user,
-}) => {
+export const EditCellPhoneNumber: React.FC<
+  React.PropsWithChildren<EditCellPhoneNUmberProps>
+> = ({ setEditiCellPhoneNumber, user }) => {
   const { isOnline } = useOnlineStatus();
   const appDispatch = useAppDispatch();
 

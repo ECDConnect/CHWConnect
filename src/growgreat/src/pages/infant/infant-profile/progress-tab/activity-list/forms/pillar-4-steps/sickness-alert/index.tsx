@@ -4,7 +4,7 @@ import P4 from '@/assets/pillar/p4.svg';
 import { DynamicFormProps } from '../../dynamic-form';
 import { useEffect, useMemo } from 'react';
 import { activitiesColours } from '../../../activities-list';
-import { ReactComponent as PollyShock } from '@/assets/pollyShock.svg';
+import PollyShock from '@/assets/pollyShock.svg?react';
 
 export const SicknessAlertStep = ({
   infant,

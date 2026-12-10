@@ -14,9 +14,9 @@ import { CommunityActions } from '@/store/community/community.actions';
 import { NoCommunityFound } from '@/pages/community/0-components/no-community-found';
 import { MemberProfileRouteState } from '@/pages/community/team-tab/team/members/member-profile/types';
 
-export const ClinicDetails: React.FC<ClinicDetailsProps> = ({
-  setClinicDetails,
-}) => {
+export const ClinicDetails: React.FC<
+  React.PropsWithChildren<ClinicDetailsProps>
+> = ({ setClinicDetails }) => {
   const { isOnline } = useOnlineStatus();
 
   const { showMessage } = useSnackbar();

@@ -40,7 +40,13 @@ export default function UiTable({
   onBulkActionCallback,
   languages,
   noBulkSelection,
+  totalRows,
+  currentPage = 1,
+  pageSize = 20,
+  onPageChange,
 }: UiTableProps) {
+  const isServerPaginated = totalRows !== undefined;
+  const totalPages = Math.ceil((totalRows ?? rows?.length ?? 0) / pageSize);
   const [inviteRows, setInviteRows] = useState<boolean>(false);
   const { setNotification } = useNotifications();
 
@@ -304,7 +310,7 @@ export default function UiTable({
     const checkboxCell = (
       <input
         type="checkbox"
-        className="form-checkbox text-primary border-gray-30 focus:border-secondary focus:outline h-5 w-5 rounded "
+        className="form-checkbox text-primary border-gray-30 focus:border-secondary h-5 w-5 rounded focus:outline "
         checked={selectedRows.includes(row.id)}
         onChange={(event) => handleRowSelect(event, row)}
       />
@@ -471,7 +477,9 @@ export default function UiTable({
               key={`teamLeads_` + item?.id + Math.random()}
               className={' text-textMid m-1 rounded-full py-1 text-xs'}
             >
-              {`${item?.teamLead?.user?.firstName}, `}
+              {index === display_value?.length - 1
+                ? `${item?.teamLead?.user?.firstName}`
+                : `${item?.teamLead?.user?.firstName}, `}
             </div>
           ))}
         </div>
@@ -552,7 +560,7 @@ export default function UiTable({
                 key={`role_` + item?.id}
                 className={
                   `${chipColor(item[column.displayProperty])}` +
-                  ' m-1 rounded-full py-1 px-3 text-xs text-white'
+                  ' m-1 rounded-full px-3 py-1 text-xs text-white'
                 }
               >
                 {item[column?.displayProperty] === 'Community Health Worker'
@@ -709,7 +717,7 @@ export default function UiTable({
   return (
     <div className="table-top w-full overflow-hidden rounded-lg shadow-lg">
       {selectedRows?.length >= 1 && (
-        <div className="bg-infoMain flex w-full flex-row items-center justify-between py-2 px-4">
+        <div className="bg-infoMain flex w-full flex-row items-center justify-between px-4 py-2">
           <div className="w-4/12">
             <p className="text-md text-white">
               {selectedRows?.length} Selected
@@ -748,10 +756,12 @@ export default function UiTable({
               'truncate w-20 px-6 pt-2 pb-2 text-sm font-medium text-gray-900 border-b border-gray-100',
           },
           footer: options.footer || {
-            main: `${rows.length < 10 ? 'hidden' : ''} mt-8 mx-5 table-footer`,
+            main: `${
+              isServerPaginated || rows.length < 10 ? 'hidden' : ''
+            } mt-8 mx-5 table-footer`,
             statistics: {
               main: `${
-                rows.length < 10 ? 'hidden' : ''
+                isServerPaginated || rows.length < 10 ? 'hidden' : ''
               } text-gray-600 table-stats md:w-auto md:flex-row`,
               bold_numbers: `text-gray-900 font-bold`,
             },
@@ -760,11 +770,36 @@ export default function UiTable({
         }}
         columns={makeColumns()}
         rows={makeRows()}
-        per_page={20}
+        per_page={isServerPaginated ? Math.max(rows.length, 1) : 20}
         no_content_text="-"
         striped={false}
         bordered
       />
+      {isServerPaginated && totalPages > 1 && (
+        <div className="table-footer mx-5 mb-5 mt-8 flex items-center justify-between">
+          <p className="text-gray-600">
+            Page {currentPage} of {totalPages}
+          </p>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              className="border-secondary text-secondary rounded-md border px-4 py-2 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50"
+              disabled={currentPage <= 1}
+              onClick={() => onPageChange?.(currentPage - 1)}
+            >
+              Previous
+            </button>
+            <button
+              type="button"
+              className="border-secondary text-secondary rounded-md border px-4 py-2 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50"
+              disabled={currentPage >= totalPages}
+              onClick={() => onPageChange?.(currentPage + 1)}
+            >
+              Next
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

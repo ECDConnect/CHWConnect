@@ -51,9 +51,9 @@ interface WalkthroughProviderProps {
   children: ReactNode;
 }
 
-export const WalkthroughHookProvider: React.FC<WalkthroughProviderProps> = ({
-  children,
-}) => {
+export const WalkthroughHookProvider: React.FC<
+  React.PropsWithChildren<WalkthroughProviderProps>
+> = ({ children }) => {
   const [state, dispatch] = useReducer(reducer, {
     isTourActive: false,
     stepIndex: 0,

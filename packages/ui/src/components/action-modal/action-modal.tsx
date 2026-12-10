@@ -32,7 +32,9 @@ export interface ActionModalProps extends ComponentBaseProps {
   alertType?: AlertType;
 }
 
-export const ActionModal: React.FC<ActionModalProps> = ({
+export const ActionModal: React.FC<
+  React.PropsWithChildren<ActionModalProps>
+> = ({
   icon = '',
   iconColor = 'errorMain',
   iconBorderColor = 'white',
@@ -128,7 +130,7 @@ export const ActionModal: React.FC<ActionModalProps> = ({
         })}
       {hasAlert && alertMessage && (
         <Alert
-          className={'mt-5 mb-3'}
+          className={'mb-3 mt-5'}
           message={alertMessage || ''}
           type={(alertType as AlertType) || 'error'}
         />

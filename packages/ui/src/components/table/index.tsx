@@ -26,6 +26,8 @@ export const Table = forwardRef<TableRefMethods, TableProps>(
       rows,
       columns,
       rowsPerPage = 10,
+      totalRows,
+      currentPage: controlledPage,
       search,
       actionButton,
       bulkActions,
@@ -40,7 +42,13 @@ export const Table = forwardRef<TableRefMethods, TableProps>(
     },
     ref
   ) => {
-    const [currentPage, setCurrentPage] = useState<number>(1);
+    const [currentPage, setCurrentPage] = useState<number>(controlledPage ?? 1);
+
+    useEffect(() => {
+      if (controlledPage !== undefined) {
+        setCurrentPage(controlledPage);
+      }
+    }, [controlledPage]);
 
     const [selectedRows, setSelectedRows] = useState<Irow[]>([]);
     const [openFilters, setOpenFilters] = useState<boolean>(false);
@@ -54,7 +62,10 @@ export const Table = forwardRef<TableRefMethods, TableProps>(
       },
     }));
 
-    const totalPages = Math.ceil(rows?.length / rowsPerPage);
+    // When `totalRows` is passed, `rows` is assumed to be just the current server-fetched
+    // page (the caller re-fetches on `onChangePage`) rather than the full result set.
+    const isServerPaginated = totalRows !== undefined;
+    const totalPages = Math.ceil((totalRows ?? rows?.length) / rowsPerPage);
 
     const selectedFilters = filters?.filter((filter) => {
       if (filter?.type === 'date-picker') {
@@ -312,21 +323,22 @@ export const Table = forwardRef<TableRefMethods, TableProps>(
                     return (
                       <DatePicker
                         key={`filter-${index}`}
-                        className="w-56"
+                        className="w-48"
                         {...filterProps}
                       />
                     );
                   }
 
                   return (
-                    <SearchDropDown<string>
-                      isFullWidth={false}
-                      key={`filter-${index}`}
-                      bgColor="adminPortalBg"
-                      color="secondary"
-                      displayMenuOverlay
-                      {...(filterProps as SearchDropDownProps<string>)}
-                    />
+                    <div className="relative w-48" key={`filter-${index}`}>
+                      <SearchDropDown<string>
+                        bgColor="adminPortalBg"
+                        color="secondary"
+                        {...(filterProps as SearchDropDownProps<string>)}
+                        className="w-full"
+                        menuItemClassName="focus:outline-none absolute left-0 z-30 mt-1 max-h-72 w-64 max-w-sm overflow-y-auto overflow-x-hidden whitespace-normal rounded-md border border-gray-200 bg-white shadow-lg"
+                      />
+                    </div>
                   );
                 })}
               </div>
@@ -342,7 +354,7 @@ export const Table = forwardRef<TableRefMethods, TableProps>(
           )}
         </div>
         {!!selectedRows?.length && (
-          <div className="bg-infoMain flex w-full flex-row items-center justify-between py-2 px-4">
+          <div className="bg-infoMain flex w-full flex-row items-center justify-between px-4 py-2">
             <p className="text-md w-4/12 text-white">
               {selectedRows?.length} Selected
             </p>
@@ -364,20 +376,63 @@ export const Table = forwardRef<TableRefMethods, TableProps>(
         {loading?.isLoading ? (
           <LoadingSpinner {...loading} />
         ) : (
-          <ReactTailwindTable
-            ref={tableRef}
-            key={tableKey}
-            striped={false}
-            show_search={false}
-            should_export={false}
-            bordered
-            columns={mergedColumns}
-            rows={mergedRows}
-            styling={getStyles({ rows, rowsPerPage })}
-            per_page={rowsPerPage}
-            row_render={customRowElements}
-            no_content_text={noContentText}
-          />
+          <>
+            <ReactTailwindTable
+              ref={tableRef}
+              key={tableKey}
+              striped={false}
+              show_search={false}
+              should_export={false}
+              bordered
+              columns={mergedColumns}
+              rows={mergedRows}
+              styling={getStyles({
+                rows,
+                rowsPerPage,
+                hideFooter: isServerPaginated,
+              })}
+              per_page={
+                isServerPaginated ? Math.max(rows?.length, 1) : rowsPerPage
+              }
+              row_render={customRowElements}
+              no_content_text={noContentText}
+            />
+            {isServerPaginated && totalPages > 1 && (
+              <div className="table-footer mx-5 mt-8 flex items-center justify-between">
+                <p className="text-gray-600">
+                  Page {currentPage} of {totalPages}
+                </p>
+                <div className="flex items-center gap-2">
+                  <Button
+                    type="outlined"
+                    color="secondary"
+                    className="rounded-md px-4 py-2"
+                    disabled={currentPage <= 1}
+                    onClick={() => {
+                      const value = currentPage - 1;
+                      setCurrentPage(value);
+                      onChangePage?.(value);
+                    }}
+                  >
+                    Previous
+                  </Button>
+                  <Button
+                    type="outlined"
+                    color="secondary"
+                    className="rounded-md px-4 py-2"
+                    disabled={currentPage >= totalPages}
+                    onClick={() => {
+                      const value = currentPage + 1;
+                      setCurrentPage(value);
+                      onChangePage?.(value);
+                    }}
+                  >
+                    Next
+                  </Button>
+                </div>
+              </div>
+            )}
+          </>
         )}
       </>
     );

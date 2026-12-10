@@ -41,6 +41,10 @@ export const alertColor = (type: AlertType, style: AlertVariant) => {
       return `text-errorDark ${
         style !== 'flat' && 'border-errorDark'
       } bg-errorBg`;
+    case 'accent':
+      return `text-secondary ${
+        style !== 'flat' && 'border-secondary'
+      } bg-secondaryAccent2`;
     default:
       return `text-infoDark ${style !== 'flat' && 'border-infoDark'} bg-infoBb`;
   }
@@ -60,6 +64,8 @@ export const alertTextColor = (type: AlertType, variant?: AlertVariant) => {
       return 'alertDark';
     case 'error':
       return 'errorDark';
+    case 'accent':
+      return 'secondary';
     default:
       return 'infoDark';
   }
@@ -87,6 +93,8 @@ export const alertIconColor = (type: string, variant?: AlertVariant) => {
       return `text-alertMain `;
     case 'error':
       return `text-errorMain `;
+    case 'accent':
+      return `text-secondary `;
     default:
       return ``;
   }
@@ -109,6 +117,8 @@ export const alertIcon = (
       return getIcon('ExclamationIcon', 'warning');
     case 'error':
       return getIcon('XCircleIcon', 'error');
+    case 'accent':
+      return getIcon('InformationCircleIcon', 'accent');
     default:
       return getIcon('information-circle', 'info');
   }

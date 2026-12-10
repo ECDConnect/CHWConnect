@@ -28,6 +28,31 @@ export const Referrals = () => {
   const startDate = format(startDateRange, 'yyyy-MM-dd');
   const endDate = format(endDateRange ?? startDateRange, 'yyyy-MM-dd');
 
+  const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
+  const [pendingDateRange, setPendingDateRange] = useState([
+    initialBefore30Days,
+    today,
+  ]);
+  const [pendingStartDate, pendingEndDate] = pendingDateRange;
+
+  const onChangeDate = (dates) => {
+    setPendingDateRange(dates);
+  };
+
+  const openDatePicker = () => {
+    setPendingDateRange(dateRange);
+    setIsDatePickerOpen(true);
+  };
+
+  const applyDateFilter = () => {
+    setDateRange(pendingDateRange);
+    setIsDatePickerOpen(false);
+  };
+
+  const cancelDateFilter = () => {
+    setIsDatePickerOpen(false);
+  };
+
   const [search, setSearch] = useState<string>('');
   const [selectedClinic, setSelectedClinic] =
     useState<SearchDropDownOption<string>[]>();
@@ -101,6 +126,8 @@ export const Referrals = () => {
     setSearch('');
     setSelectedClinic([]);
     setDateRange([initialBefore30Days, today]);
+    setPendingDateRange([initialBefore30Days, today]);
+    setIsDatePickerOpen(false);
   };
 
   useLayoutEffect(() => {
@@ -148,20 +175,50 @@ export const Referrals = () => {
             },
             {
               dateFormat: 'd MMM yyyy',
-              className: 'w-64 border-2 mt-1',
+              className: 'w-64 h-11 mt-1 border-2 border-transparent',
               colour: 'secondary',
               textColour: 'white',
               showChevronIcon: true,
+              chevronIconColour: 'white',
               hideCalendarIcon: true,
               isFullWidth: false,
+              placeholderText: 'Date range',
               type: 'date-picker',
               selectsRange: true,
-              startDate: startDateRange,
-              endDate: endDateRange,
+              selected: pendingStartDate,
+              startDate: pendingStartDate,
+              endDate: pendingEndDate,
               minDate,
               maxDate: today,
-              onChange: (date) => setDateRange(date),
-              onFocus: (e) => e.target.blur(),
+              onChange: onChangeDate,
+              open: isDatePickerOpen,
+              onInputClick: openDatePicker,
+              onClickOutside: cancelDateFilter,
+              shouldCloseOnSelect: false,
+              monthsShown: 2,
+              calendarClassName: 'referrals-date-range-picker',
+              children: (
+                <>
+                  <div className="w-full"></div>
+                  <div className="flex justify-end gap-2 p-2">
+                    <button
+                      onClick={cancelDateFilter}
+                      type="button"
+                      className="text-textMid inline-flex items-center rounded-md border border-transparent px-4 py-2 text-sm font-medium outline-none hover:bg-gray-100"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      onClick={applyDateFilter}
+                      disabled={!pendingStartDate || !pendingEndDate}
+                      type="button"
+                      className="bg-secondary hover:bg-uiMid inline-flex items-center rounded-md border border-transparent px-4 py-2 text-sm font-medium text-white outline-none disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      Apply
+                    </button>
+                  </div>
+                </>
+              ),
             },
           ]}
           onClearFilters={onClearFilters}

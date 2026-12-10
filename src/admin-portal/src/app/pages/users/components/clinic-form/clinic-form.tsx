@@ -7,7 +7,7 @@ export interface ClinicFormProps {
   register: UseFormRegister<any>;
 }
 
-const ClinicForm: React.FC<ClinicFormProps> = ({
+const ClinicForm: React.FC<React.PropsWithChildren<ClinicFormProps>> = ({
   formKey,
   errors,
   register,
@@ -15,7 +15,7 @@ const ClinicForm: React.FC<ClinicFormProps> = ({
   return (
     <form key={formKey} className="space-y-8 divide-y divide-gray-200">
       <div className="space-y-8 divide-y divide-gray-200">
-        <div className="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
+        <div className="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-6">
           <div className="sm:col-span-3">
             <FormField
               label={'Clinic name *'}

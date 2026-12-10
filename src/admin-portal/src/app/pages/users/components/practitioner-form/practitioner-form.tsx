@@ -11,11 +11,9 @@ export interface PractitionerFormProps {
   register: UseFormRegister<any>;
 }
 
-const PractitionerForm: React.FC<PractitionerFormProps> = ({
-  formKey,
-  errors,
-  register,
-}) => {
+const PractitionerForm: React.FC<
+  React.PropsWithChildren<PractitionerFormProps>
+> = ({ formKey, errors, register }) => {
   const { data: coachData } = useQuery(GetAllCoach, {
     fetchPolicy: 'cache-and-network',
   });
@@ -25,7 +23,7 @@ const PractitionerForm: React.FC<PractitionerFormProps> = ({
   return (
     <form key={formKey} className="space-y-8 divide-y divide-gray-200">
       <div className="space-y-8 divide-y divide-gray-200">
-        <div className="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
+        <div className="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-6">
           <div className="sm:col-span-3">
             <FormField
               label={'Attendance Register Link'}

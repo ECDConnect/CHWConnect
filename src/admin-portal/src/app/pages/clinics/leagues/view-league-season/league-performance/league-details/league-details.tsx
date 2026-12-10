@@ -7,7 +7,7 @@ import {
   StatusChip,
   Typography,
 } from '@ecdlink/ui';
-import { ReactComponent as Badge } from '@ecdlink/ui/src/assets/badge/badge_neutral.svg';
+import Badge from '@ecdlink/ui/src/assets/badge/badge_neutral.svg?react';
 
 import ROUTES from '../../../../../../routes/app.routes-constants';
 import { PortalLeagueDto, getCommunityQuarterDescription } from '@ecdlink/core';

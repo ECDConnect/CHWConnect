@@ -40,7 +40,7 @@ export const MaternalDistressScreeningStep = ({
   ];
 
   const onOptionSelected = useCallback(
-    (value, index) => {
+    (value: any, index: any) => {
       const currentQuestion = questions[index];
 
       const updatedQuestions = questions.map((question) => {
@@ -126,7 +126,7 @@ export const MaternalDistressScreeningStep = ({
             ]}
             customIcon={
               <div className="rounded-full">
-                {renderIcon('ExclamationIcon', 'text-errorMain w-10 h-10')}
+                {renderIcon('ExclamationIcon', 'text-errorDark w-10 h-10')}
               </div>
             }
           />

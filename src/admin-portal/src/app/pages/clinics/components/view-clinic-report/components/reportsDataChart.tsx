@@ -18,7 +18,9 @@ interface ReportsDataCharProps {
   targetRanking: number;
 }
 
-export const ReportsDataChart: React.FC<ReportsDataCharProps> = ({
+export const ReportsDataChart: React.FC<
+  React.PropsWithChildren<ReportsDataCharProps>
+> = ({
   clinic,
   targetPerc,
   targetPercColor,
@@ -153,7 +155,7 @@ export const ReportsDataChart: React.FC<ReportsDataCharProps> = ({
 
   return (
     <div className="mt-8 flex w-6/12 flex-col justify-center rounded-2xl bg-white p-4">
-      <div className="mt-4 ml-4 flex items-center gap-2 ">
+      <div className="ml-4 mt-4 flex items-center gap-2 ">
         <div className="bg-primaryGG flex h-12 w-12 items-center justify-center rounded-full">
           <img src={icon} alt="pregnant" />
         </div>

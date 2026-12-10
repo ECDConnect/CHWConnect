@@ -7,11 +7,11 @@ interface HalthCareWorkerHighlightsProps {
 }
 
 export const HealthCareWorkerHighlights: React.FC<
-  HalthCareWorkerHighlightsProps
+  React.PropsWithChildren<HalthCareWorkerHighlightsProps>
 > = ({ summaryData }) => {
   return (
-    <div className="border-l-successMain  border-successMain mb-6 rounded-2xl border-2 border-l-8  bg-white">
-      <div className="h-full py-6 px-4 sm:px-6 lg:px-8">
+    <div className="border-successMain  border-l-successMain mb-6 rounded-2xl border-2 border-l-8  bg-white">
+      <div className="h-full px-4 py-6 sm:px-6 lg:px-8">
         {/* Start main area*/}
         <div className="flex flex-row items-center gap-2">
           <StarIcon

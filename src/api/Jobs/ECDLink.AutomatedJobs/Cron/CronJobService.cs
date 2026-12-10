@@ -120,7 +120,9 @@ namespace ECDLink.AutomatedJobs.Cron
                                     }
                                     else
                                     {
-                                        DoTenantsWork(cancellationToken);
+                                        // Must await: previously fire-and-forget async void disposed the
+                                        // DI scope while DbContext queries were still running.
+                                        await DoTenantsWork(cancellationToken);
                                     }
                                     _logger.LogInformation("CronJobs: {0} Work End", _name);
                                 }
@@ -186,7 +188,7 @@ namespace ECDLink.AutomatedJobs.Cron
         }
             
 
-        private async void DoTenantsWork(CancellationToken cancellationToken)
+        private async Task DoTenantsWork(CancellationToken cancellationToken)
         {
             if (this._tenants != null && this._tenants.Count == 0) return;
 

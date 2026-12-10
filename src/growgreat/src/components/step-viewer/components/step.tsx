@@ -7,6 +7,8 @@ export interface StepProps extends ComponentBaseProps {
   children: React.ReactNode;
 }
 
-export const Step: React.FC<StepProps> = ({ children }) => {
+export const Step: React.FC<React.PropsWithChildren<StepProps>> = ({
+  children,
+}) => {
   return <>{children}</>;
 };

@@ -1,7 +1,7 @@
 import { Divider } from '@ecdlink/ui';
 import CareForMomImage from '../../assets/careForMom.png';
 import { SuccessCard } from '@/components/success-card/success-card';
-import { ReactComponent as CelebrateIcon } from '@/assets/celebrateIcon.svg';
+import CelebrateIcon from '@/assets/celebrateIcon.svg?react';
 import {
   Label,
   Header,
@@ -24,6 +24,11 @@ export const CareForMomStep = ({
   }, [setEnableButton]);
 
   const infantCaregiver = infant?.caregiver || infant?.mother?.user;
+  const isMotherLastSixMonths =
+    infant?.caregiver?.isMother && infant?.caregiver?.insertedDate
+      ? new Date(infant.caregiver.insertedDate) >
+        new Date(new Date().setMonth(new Date().getMonth() - 6))
+      : false;
 
   return (
     <>
@@ -43,13 +48,15 @@ export const CareForMomStep = ({
           onClick={() => setIsTip && setIsTip(true)}
         />
 
-        <SuccessCard
-          customIcon={<CelebrateIcon className="h-14	w-14" />}
-          text={`Congratulations to ${infantCaregiver?.firstName || ''}!`}
-          textColour="successDark"
-          subTextColours="textDark"
-          color="successBg"
-        />
+        {isMotherLastSixMonths && (
+          <SuccessCard
+            customIcon={<CelebrateIcon className="h-14	w-14" />}
+            text={`Congratulations to ${infantCaregiver?.firstName || ''}!`}
+            textColour="successDark"
+            subTextColours="textDark"
+            color="successBg"
+          />
+        )}
         <Divider dividerType="dashed" />
         <Label
           text={`Ask ${infantCaregiver?.firstName || ''} how they are feeling.`}

@@ -9,6 +9,10 @@ import { PictureIcon, FlipArrowIcon } from './icons';
 
 type FileEventTarget = EventTarget & { files: FileList };
 
+type WebcamChildren = NonNullable<
+  React.ComponentProps<typeof Webcam>['children']
+>;
+
 type VideoInput = {
   deviceId: string;
   label: string;
@@ -113,37 +117,42 @@ export const Camera = ({ onGetPhoto, onClose }: CameraProps) => {
             screenshotFormat="image/jpeg"
             videoConstraints={videoConstraints}
           >
-            {({ getScreenshot }) => (
-              <div className="flex w-full items-center justify-evenly">
-                <input
-                  id="actual-btn"
-                  type="file"
-                  onChange={handleImageUpload}
-                  accept="image/*"
-                  hidden
-                />
-                <label
-                  htmlFor="actual-btn"
-                  className="relative flex items-center"
-                >
-                  <span className="z-1 absolute h-8 w-10 rounded-md bg-white" />
-                  <PictureIcon />
-                </label>
-                <button
-                  onClick={() => {
-                    const imageSrc = getScreenshot();
-                    setPreview(imageSrc);
-                  }}
-                  className="h-24 w-24 rounded-full border-8 bg-white"
-                />
-                <button
-                  className="flex h-10 w-10 items-center justify-center rounded-xl bg-white"
-                  onClick={onSwitchCamera}
-                >
-                  <FlipArrowIcon />
-                </button>
-              </div>
-            )}
+            {/* react-webcam types children as HTMLProps' ReactNode intersected
+                with its render prop; React 18 types no longer treat a function
+                as a ReactNode, so the render prop needs an explicit assertion. */}
+            {
+              (({ getScreenshot }) => (
+                <div className="flex w-full items-center justify-evenly">
+                  <input
+                    id="actual-btn"
+                    type="file"
+                    onChange={handleImageUpload}
+                    accept="image/*"
+                    hidden
+                  />
+                  <label
+                    htmlFor="actual-btn"
+                    className="relative flex items-center"
+                  >
+                    <span className="z-1 absolute h-8 w-10 rounded-md bg-white" />
+                    <PictureIcon />
+                  </label>
+                  <button
+                    onClick={() => {
+                      const imageSrc = getScreenshot();
+                      setPreview(imageSrc);
+                    }}
+                    className="h-24 w-24 rounded-full border-8 bg-white"
+                  />
+                  <button
+                    className="flex h-10 w-10 items-center justify-center rounded-xl bg-white"
+                    onClick={onSwitchCamera}
+                  >
+                    <FlipArrowIcon />
+                  </button>
+                </div>
+              )) as WebcamChildren
+            }
           </Webcam>
         )}
         {preview && (

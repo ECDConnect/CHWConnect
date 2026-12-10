@@ -8,6 +8,9 @@ export const GetAllHealthCareWorker = gql`
     $subDistrictSearch: [UUID!]
     $visitSearch: [String]
     $connectUsageSearch: [String]
+    $insertedDateFrom: DateTime
+    $insertedDateTo: DateTime
+    $isActive: Boolean
     $pagingInput: PagedQueryInput
     $order: [PortalUsersHCWModelSortInput!]
   ) {
@@ -18,6 +21,9 @@ export const GetAllHealthCareWorker = gql`
       subDistrictSearch: $subDistrictSearch
       visitSearch: $visitSearch
       connectUsageSearch: $connectUsageSearch
+      insertedDateFrom: $insertedDateFrom
+      insertedDateTo: $insertedDateTo
+      isActive: $isActive
       pagingInput: $pagingInput
       order: $order
     ) {
@@ -61,6 +67,7 @@ export const GetHealthCareWorkerByUserId = gql`
       isRegistered
       connectUsage
       connectUsageColor
+      invitationLink
       user {
         id
         isActive

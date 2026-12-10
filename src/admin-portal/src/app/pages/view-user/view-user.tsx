@@ -71,7 +71,7 @@ const showNotification = (
 ) => {
   return (
     <Alert
-      className="mx-20 mt-5 mb-3 rounded-md"
+      className="mx-20 mb-3 mt-5 rounded-md"
       message={message}
       type={type}
       customIcon={icon}
@@ -191,13 +191,18 @@ export function ViewUser(props: any) {
       userId:
         props.location.state.userId ??
         props.location.state.healthCareWorkerId ??
+        // teamLeadId is the team lead's own user id (see NoMeetingReportSubmittedForClinicNotificationTask),
+        // so it's a valid fallback here when navigating in from a notification.
+        props.location.state.teamLeadId ??
         userId,
     },
     fetchPolicy: 'cache-and-network',
   });
-  const teamLeadId = isTeamLead
-    ? userData?.userById?.id
-    : props?.location?.state?.teamLeadId;
+  // Prefer the id we already know from navigation state over userData?.userById?.id, which only
+  // resolves after GetUserById completes and would otherwise just echo back whatever (possibly
+  // wrong) user that query returned.
+  const teamLeadId =
+    props?.location?.state?.teamLeadId ?? userData?.userById?.id;
 
   const userOptOut1 =
     healthCareWorkersOptedOutOfMonthlyMeeting1?.healthCareWorkersOptedOutOfMonthlyMeeting?.find(
@@ -451,7 +456,7 @@ export function ViewUser(props: any) {
           'success',
           <ThumbUpIcon className="h-10 w-10"></ThumbUpIcon>
         )}
-      <div className="mt-9 mb-7 flex gap-7">
+      <div className="mb-7 mt-9 flex gap-7">
         <ProfileAvatar
           canChangeImage={false}
           dataUrl={
@@ -486,7 +491,7 @@ export function ViewUser(props: any) {
                 i.name === RoleSystemNameEnum.CHW
                   ? 'bg-primary'
                   : 'bg-tertiary',
-                ' m-1 my-2 flex flex-row justify-center rounded-full py-1  px-3 text-xs text-white'
+                ' m-1 my-2 flex flex-row justify-center rounded-full px-3  py-1 text-xs text-white'
               )}
             >
               <p className="text-16">
@@ -502,22 +507,30 @@ export function ViewUser(props: any) {
         userData?.userById ?? chwData?.healthCareWorkerByUserId?.user
       ) && (
         <Alert
-          className="mt-5 mb-3"
+          className="mb-3 mt-5"
           message={`This user has been deactivated and cannot access ${data?.tenantContext.applicationName} App`}
           type="error"
         />
       )}
       {userOptOut1 && (
         <Alert
-          className="mt-5 mb-3"
+          className="mb-3 mt-5"
           title={`${userData?.userById?.firstName} opted out of GGG in ${previousMonthName}`}
           type="warning"
         />
       )}
       {userOptOut2 && (
         <Alert
-          className="mt-5 mb-3"
+          className="mb-3 mt-5"
           title={`${userData?.userById?.firstName} opted out of GGG in ${currentMonthName}`}
+          type="warning"
+        />
+      )}
+      {chwData?.healthCareWorkerByUserId?.invitationLink && (
+        <Alert
+          className="mb-3 mt-5"
+          title="Testing only — invitation link"
+          message={chwData.healthCareWorkerByUserId.invitationLink}
           type="warning"
         />
       )}
@@ -626,6 +639,7 @@ export function ViewUser(props: any) {
                   userData={userData?.userById}
                   chwData={chwData?.healthCareWorkerByUserId}
                   refetchUserData={refetchUserData}
+                  refetchCHW={refetchCHW}
                 />
               )}
               <DeactivateUser

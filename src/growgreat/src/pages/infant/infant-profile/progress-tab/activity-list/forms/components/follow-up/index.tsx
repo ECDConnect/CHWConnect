@@ -32,11 +32,11 @@ import P2 from '@/assets/pillar/p2.svg';
 import P3 from '@/assets/pillar/p3.svg';
 import P4 from '@/assets/pillar/p4.svg';
 import P5 from '@/assets/pillar/p5.svg';
-import { ReactComponent as PollyHappy } from '@/assets/pollyHappy.svg';
-import { ReactComponent as PollyInformational } from '@/assets/pollyInformational.svg';
-import { ReactComponent as PollyShock } from '@/assets/pollyShock.svg';
+import PollyHappy from '@/assets/pollyHappy.svg?react';
+import PollyInformational from '@/assets/pollyInformational.svg?react';
+import PollyShock from '@/assets/pollyShock.svg?react';
 import PrintBanner from '@/assets/printBanner.png';
-import { ReactComponent as Home } from '@/assets/home.svg';
+import Home from '@/assets/home.svg?react';
 
 import { activitiesColours, activitiesTypes } from '../../../activities-list';
 // import { InfoCard, Item } from './info-card';
@@ -415,7 +415,7 @@ export const FollowUp = ({
               />
             );
           })}
-          <Divider dividerType="dashed" className="mt-4 mb-8" />
+          <Divider dividerType="dashed" className="mb-8 mt-4" />
 
           {!!groupedData &&
             Object.keys(groupedData).map((item, index) => {
@@ -519,7 +519,7 @@ export const FollowUp = ({
                                         </div>
                                         <Typography
                                           type="markdown"
-                                          className="text-textDark [&_p]:!mt-0 [&_p]:!mb-0 w-full"
+                                          className="text-textDark w-full [&_p]:!mb-0 [&_p]:!mt-0"
                                           text={item}
                                         />
                                       </div>
@@ -560,7 +560,7 @@ export const FollowUp = ({
                                         </div>
                                         <Typography
                                           type="markdown"
-                                          className="text-textDark [&_p]:!mt-0 [&_p]:!mb-0 w-full"
+                                          className="text-textDark w-full [&_p]:!mb-0 [&_p]:!mt-0"
                                           text={item}
                                         />
                                       </div>
@@ -601,7 +601,7 @@ export const FollowUp = ({
                                         </div>
                                         <Typography
                                           type="markdown"
-                                          className="text-textDark [&_p]:!mt-0 [&_p]:!mb-0 w-full"
+                                          className="text-textDark w-full [&_p]:!mb-0 [&_p]:!mt-0"
                                           text={item}
                                         />
                                       </div>
@@ -637,7 +637,7 @@ export const FollowUp = ({
                                       >
                                         <Typography
                                           type="markdown"
-                                          className="text-textDark [&_p]:!mt-0 [&_p]:!mb-0 w-full"
+                                          className="text-textDark w-full [&_p]:!mb-0 [&_p]:!mt-0"
                                           text={item}
                                         />
                                       </div>
@@ -669,7 +669,7 @@ export const FollowUp = ({
                                       <div className="flex gap-2" key={indexb}>
                                         <Typography
                                           type="markdown"
-                                          className="text-textDark [&_p]:!mt-0 [&_p]:!mb-0 w-full"
+                                          className="text-textDark w-full [&_p]:!mb-0 [&_p]:!mt-0"
                                           text={item}
                                         />
                                       </div>

@@ -14,7 +14,7 @@ import { AuthProvider } from './hooks/useAuth';
 
 const history = createBrowserHistory();
 
-const ConfigWrapper: React.FC = () => {
+const ConfigWrapper: React.FC<React.PropsWithChildren<unknown>> = () => {
   const { loading } = useConfig();
 
   if (!loading) {

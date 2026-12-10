@@ -11,12 +11,11 @@
   <ItemGroup>
     <PackageReference Include="Azure.Storage.Blobs" Version="12.27.0" />
    <PackageReference Include="Microsoft.ApplicationInsights.AspNetCore" Version="2.23.0" />
-    <PackageReference Include="HotChocolate.PersistedQueries.FileSystem" Version="12.12.1" />
+    <PackageReference Include="HotChocolate.PersistedOperations.FileSystem" Version="16.7.3" />
     <PackageReference Include="Microsoft.NETCore.Targets" Version="3.0.0" PrivateAssets="all" />
-    <PackageReference Include="HotChocolate.AspNetCore" Version="12.12.1" />
-    <PackageReference Include="HotChocolate.AspNetCore.Authorization" Version="12.12.1" />
-	<PackageReference Include="HotChocolate.Data.EntityFramework" Version="12.12.1" />
-    <PackageReference Include="HotChocolate.PersistedQueries.FileSystem" Version="12.12.1" />
+    <PackageReference Include="HotChocolate.AspNetCore" Version="16.7.3" />
+    <PackageReference Include="HotChocolate.AspNetCore.Authorization" Version="16.7.3" />
+	<PackageReference Include="HotChocolate.Data.EntityFramework" Version="16.7.3" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\..\ECDLink.AzureStorage\ECDLink.AzureStorage.csproj" />

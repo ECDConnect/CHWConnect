@@ -167,7 +167,7 @@ export function SearchDropDown<T>({
 
   const renderSearchInput = useMemo(
     () => (
-      <div className="relative">
+      <div className="sticky top-0 z-10 border-b border-gray-200 bg-white p-2">
         <input
           id="search-input"
           placeholder="Search..."
@@ -180,7 +180,7 @@ export function SearchDropDown<T>({
           type="text"
           onChange={(event) => setSearch(event.target.value)}
           onFocus={onToggleMenu}
-          className="w-full"
+          className="w-full rounded-md border border-gray-300 px-3 py-2 text-xs text-gray-900 placeholder-gray-600 focus:outline-none"
         />
       </div>
     ),
@@ -212,6 +212,7 @@ export function SearchDropDown<T>({
             >
               <Typography
                 type={'help'}
+                fontSize={'12'}
                 color={
                   open || !hasSelectedValue() || !touched
                     ? 'textLight'
@@ -258,6 +259,7 @@ export function SearchDropDown<T>({
                       {info.name && (
                         <Typography
                           type="body"
+                          fontSize={'14'}
                           color={'textDark'}
                           text={info.name}
                         />
@@ -265,6 +267,7 @@ export function SearchDropDown<T>({
                       {info.hint && (
                         <Typography
                           type="help"
+                          fontSize={'12'}
                           color={'textMid'}
                           text={info.hint || ''}
                         />
@@ -291,6 +294,7 @@ export function SearchDropDown<T>({
                               )}
                               <Typography
                                 type={'body'}
+                                fontSize={'14'}
                                 text={item.label}
                                 color={optionSelected ? 'textDark' : 'textMid'}
                               />

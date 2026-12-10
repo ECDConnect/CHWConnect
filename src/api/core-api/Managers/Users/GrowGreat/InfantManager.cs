@@ -48,6 +48,7 @@ namespace EcdLink.Api.CoreApi.Managers.Users.CHWConnect
         private IGenericRepository<Caregiver, Guid> _caregiverRepo;
         private IGenericRepository<Mother, Guid> _motherRepo;
         private IGenericRepository<EventRecord, Guid> _eventRecordRepo;
+        private IGenericRepository<HealthCareWorker, Guid> _healthCareWorkerRepo;
         private IGenericRepository<Visit, Guid> _visitRepo;
         private ApplicationUserManager _userManager;
         private AuthenticationDbContext _dbContext;
@@ -86,6 +87,7 @@ namespace EcdLink.Api.CoreApi.Managers.Users.CHWConnect
             _visitTypeRepo = _repoFactory.CreateGenericRepository<VisitType>(userContext: _applicationUserId);
             _eventRecordRepo = _repoFactory.CreateGenericRepository<EventRecord>(userContext: _applicationUserId);
             _visitRepo = _repoFactory.CreateGenericRepository<Visit>(userContext: _applicationUserId);
+            _healthCareWorkerRepo = _repoFactory.CreateGenericRepository<HealthCareWorker>(userContext: _applicationUserId);
         }
 
         // GG BUSINESS RULES FOR CREATING A CHILD AND SELECTING AN EXISTING CAREGIVER
@@ -483,34 +485,36 @@ namespace EcdLink.Api.CoreApi.Managers.Users.CHWConnect
 
             // ────────────────────────────────────────────────
             // Site Address handling
+            // The app sends a new id for an address that is not in the database yet.
             // ────────────────────────────────────────────────
-            SiteAddress siteAddress;
-
-            if (caregiverInput.SiteAddress?.Id == null || caregiverInput.SiteAddress.Id == Guid.Empty)
+            SiteAddress existingAddress = null;
+            if (caregiverInput.SiteAddress?.Id != null && caregiverInput.SiteAddress.Id != Guid.Empty)
             {
-                // New address → generate ID
-                caregiverInput.SiteAddress ??= new SiteAddress();
-                caregiverInput.SiteAddress.Id = Guid.NewGuid();
+                existingAddress = _addressRepo.GetById(caregiverInput.SiteAddress.Id);
+            }
 
-                // Set default province "N/A" when creating new address
-                var naProvince = _provinceRepo.GetAll()
-                    .FirstOrDefault(p => string.Equals(p.Description, "N/A", StringComparison.OrdinalIgnoreCase));
-
-                if (naProvince != null)
-                {
-                    caregiverInput.SiteAddress.ProvinceId = naProvince.Id;
-                }
-                // else: leave ProvinceId null → should be validated later
+            if (existingAddress != null)
+            {
+                caregiverInput.SiteAddress = existingAddress;
             }
             else
             {
-                // Existing address → load from DB
-                siteAddress = _addressRepo.GetById(caregiverInput.SiteAddress.Id);
-                if (siteAddress != null)
+                caregiverInput.SiteAddress ??= new SiteAddress();
+                if (caregiverInput.SiteAddress.Id == Guid.Empty)
                 {
-                    caregiverInput.SiteAddress = siteAddress;
+                    caregiverInput.SiteAddress.Id = Guid.NewGuid();
                 }
-                // else: invalid ID passed → consider throwing or logging
+
+                if (caregiverInput.SiteAddress.ProvinceId == null || caregiverInput.SiteAddress.ProvinceId == Guid.Empty)
+                {
+                    var naProvince = _provinceRepo.GetAll().Where(x => x.Description.Equals("N/A")).FirstOrDefault();
+                    if (naProvince == null)
+                    {
+                        throw new InvalidOperationException("Default 'N/A' province not found in database.");
+                    }
+
+                    caregiverInput.SiteAddress.ProvinceId = naProvince.Id;
+                }
             }
 
             // ────────────────────────────────────────────────
@@ -939,91 +943,103 @@ namespace EcdLink.Api.CoreApi.Managers.Users.CHWConnect
 
         public void CheckForDuplicateNotification(Infant infant)
         {
+            if (infant.Caregiver == null || !infant.Caregiver.HealthCareWorkerId.HasValue)
+            {
+                return;
+            }
 
-            if (infant.Caregiver != null) {
-                var duplicate = _infantRepo.GetAll()
-                    .Where(x =>
-                        x.Id != infant.Id
-                        && x.IsActive
-                        && x.User.IsActive
-                        && x.User.FirstName == infant.User.FirstName
-                        && x.Caregiver.FirstName == infant.Caregiver.FirstName
-                        && x.Caregiver.Surname == infant.Caregiver.Surname
-                        && x.Caregiver.PhoneNumber == infant.Caregiver.PhoneNumber)
+            var duplicate = _infantRepo.GetAll()
+                .Where(x =>
+                    x.Id != infant.Id
+                    && x.IsActive
+                    && x.User.IsActive
+                    && x.User.FirstName == infant.User.FirstName
+                    && x.Caregiver.FirstName == infant.Caregiver.FirstName
+                    && x.Caregiver.Surname == infant.Caregiver.Surname
+                    && x.Caregiver.PhoneNumber == infant.Caregiver.PhoneNumber)
                 .FirstOrDefault();
 
-                if (duplicate == null)
-                {
-                    return;
-                }
-                var adminUsers = _applicationUserManager.GetUsersInRoleAsync(Roles.ADMINISTRATOR).Result;
+            if (duplicate == null || duplicate.Caregiver?.HealthCareWorkerId == null)
+            {
+                return;
+            }
 
+            // Caregiver from AddInfantAsync may only have HealthCareWorkerId set (not the nav property).
+            // Load HCWs explicitly — same approach as MotherManager.CheckForDuplicateNotification.
+            var healthCareWorker = _healthCareWorkerRepo.GetById(infant.Caregiver.HealthCareWorkerId.Value);
+            var duplicateHealthCareWorker = _healthCareWorkerRepo.GetById(duplicate.Caregiver.HealthCareWorkerId.Value);
 
-                var replacements = new List<TagsReplacements>
-                {
-                    new TagsReplacements()
-                    {
-                        FindValue = "ChildFirstName",
-                        ReplacementValue = $"{infant.User.FirstName}"
-                    },
-                    new TagsReplacements()
-                    {
-                        FindValue = "CaregiverFullName",
-                        ReplacementValue = $"{infant.Caregiver.FirstName} {infant.Caregiver.Surname}"
-                    },
-                    new TagsReplacements()
-                    {
-                        FindValue = "ClientPhoneNumber",
-                        ReplacementValue = infant.Caregiver.PhoneNumber
-                    },
-                    new TagsReplacements()
-                    {
-                        FindValue = "CHWFullName",
-                        ReplacementValue = $"{infant.Caregiver.HealthCareWorker.User.FirstName} {infant.Caregiver.HealthCareWorker.User.Surname}"
-                    },
-                    new TagsReplacements()
-                    {
-                        FindValue = "CHWClinicName",
-                        ReplacementValue = infant.Caregiver.HealthCareWorker.Clinic.Name
-                    },
-                    new TagsReplacements()
-                    {
-                        FindValue = "CHWSubDistrictName",
-                        ReplacementValue = infant.Caregiver.HealthCareWorker.Clinic.SubDistrict.Name
-                    },
-                    new TagsReplacements()
-                    {
-                        FindValue = "DuplicateCHWFullName",
-                        ReplacementValue = $"{duplicate.Caregiver.HealthCareWorker.User.FirstName} {duplicate.Caregiver.HealthCareWorker.User.Surname}"
-                    },
-                    new TagsReplacements()
-                    {
-                        FindValue = "DuplicateCHWClinicName",
-                        ReplacementValue = duplicate.Caregiver.HealthCareWorker.Clinic.Name
-                    },
-                    new TagsReplacements()
-                    {
-                        FindValue = "DuplicateCHWSubDistrictName",
-                        ReplacementValue = duplicate.Caregiver.HealthCareWorker.Clinic.SubDistrict.Name
-                    },
-                    new TagsReplacements()
-                    {
-                        FindValue = "DateAdded",
-                        ReplacementValue = duplicate.InsertedDate.ToShortDateString()
-                    },
-                    new TagsReplacements()
-                    {
-                        FindValue = "HealthCareWorkerId",
-                        ReplacementValue = infant.Caregiver.HealthCareWorkerId.ToString()
-                    },
-                };
+            if (healthCareWorker == null || duplicateHealthCareWorker == null)
+            {
+                return;
+            }
 
-                foreach (var user in adminUsers)
+            var adminUsers = _applicationUserManager.GetUsersInRoleAsync(Roles.ADMINISTRATOR).Result;
+
+            var replacements = new List<TagsReplacements>
+            {
+                new TagsReplacements()
                 {
-                    _notificationService.SendNotificationAsync(null, TemplateTypeConstants.DuplicateChildAdded, DateTime.Now.Date, user, "", MessageStatusConstants.Red, replacements,
-                        groupingId: Guid.NewGuid(),
-                        relatedEntities: new List<RelatedEntity> { new RelatedEntity(infant.Id, "Infant") });
-                }
+                    FindValue = "ChildFirstName",
+                    ReplacementValue = $"{infant.User.FirstName}"
+                },
+                new TagsReplacements()
+                {
+                    FindValue = "CaregiverFullName",
+                    ReplacementValue = $"{infant.Caregiver.FirstName} {infant.Caregiver.Surname}"
+                },
+                new TagsReplacements()
+                {
+                    FindValue = "ClientPhoneNumber",
+                    ReplacementValue = infant.Caregiver.PhoneNumber
+                },
+                new TagsReplacements()
+                {
+                    FindValue = "CHWFullName",
+                    ReplacementValue = $"{healthCareWorker.User.FirstName} {healthCareWorker.User.Surname}"
+                },
+                new TagsReplacements()
+                {
+                    FindValue = "CHWClinicName",
+                    ReplacementValue = healthCareWorker.Clinic.Name
+                },
+                new TagsReplacements()
+                {
+                    FindValue = "CHWSubDistrictName",
+                    ReplacementValue = healthCareWorker.Clinic.SubDistrict.Name
+                },
+                new TagsReplacements()
+                {
+                    FindValue = "DuplicateCHWFullName",
+                    ReplacementValue = $"{duplicateHealthCareWorker.User.FirstName} {duplicateHealthCareWorker.User.Surname}"
+                },
+                new TagsReplacements()
+                {
+                    FindValue = "DuplicateCHWClinicName",
+                    ReplacementValue = duplicateHealthCareWorker.Clinic.Name
+                },
+                new TagsReplacements()
+                {
+                    FindValue = "DuplicateCHWSubDistrictName",
+                    ReplacementValue = duplicateHealthCareWorker.Clinic.SubDistrict.Name
+                },
+                new TagsReplacements()
+                {
+                    FindValue = "DateAdded",
+                    ReplacementValue = duplicate.InsertedDate.ToShortDateString()
+                },
+                new TagsReplacements()
+                {
+                    FindValue = "HealthCareWorkerId",
+                    ReplacementValue = infant.Caregiver.HealthCareWorkerId.ToString()
+                },
+            };
+
+            foreach (var user in adminUsers)
+            {
+                _notificationService.SendNotificationAsync(null, TemplateTypeConstants.DuplicateChildAdded, DateTime.Now.Date, user, "", MessageStatusConstants.Red, replacements,
+                    groupingId: Guid.NewGuid(),
+                    relatedEntities: new List<RelatedEntity> { new RelatedEntity(infant.Id, "Infant") });
             }
         }
     }

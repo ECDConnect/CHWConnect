@@ -1,7 +1,12 @@
 import { StatusChip, Typography, ScoreCard } from '@ecdlink/ui';
 import { PointsReportSummaryDto } from '../view-clinic-report';
-import { calculateTierPercentages, getTierDetails } from './points-utils';
-import { LeagueType } from '../view-clinic-report.types';
+import {
+  calculateTierPercentages,
+  getClinicLeagueTypeName,
+  getLeagueBarMaxPoints,
+  getTierDetails,
+  resolveLeagueType,
+} from './points-utils';
 import { ClinicDto, getCommunityQuarterDescription } from '@ecdlink/core';
 
 interface PointsReportSummaryProps {
@@ -9,19 +14,20 @@ interface PointsReportSummaryProps {
   clinic?: ClinicDto;
 }
 
-export const PointsReportSummary: React.FC<PointsReportSummaryProps> = ({
-  dataFromClinicPointsData,
-  clinic,
-}) => {
+export const PointsReportSummary: React.FC<
+  React.PropsWithChildren<PointsReportSummaryProps>
+> = ({ dataFromClinicPointsData, clinic }) => {
   const today = new Date();
   const { quarter } = getCommunityQuarterDescription(today);
+  const leagueType = resolveLeagueType(
+    dataFromClinicPointsData?.maxPointsTotal,
+    getClinicLeagueTypeName(clinic)
+  );
   const { bronzePercentage, silverPercentage, goldPercentage } =
-    calculateTierPercentages(
-      ('Super League' as LeagueType) ?? LeagueType.League
-    );
+    calculateTierPercentages(leagueType);
 
   const { tierName, tierColor } = getTierDetails(
-    LeagueType.SuperLeague,
+    leagueType,
     dataFromClinicPointsData?.pointsTotal ?? 0
   );
 
@@ -61,15 +67,15 @@ export const PointsReportSummary: React.FC<PointsReportSummaryProps> = ({
             }
             hint={`points so far in Quarter ${quarter?.quarter}`}
             currentPoints={dataFromClinicPointsData?.pointsTotal ?? 0}
-            maxPoints={10000}
+            maxPoints={getLeagueBarMaxPoints(leagueType)}
             barBgColour="pointsCardBarBg"
             barColour={tierColor}
             bgColour="pointsCardBg"
             barSize="small"
             textColour="black"
             barStatusChip={{
-              backgroundColour: 'alertMain',
-              borderColour: 'alertMain',
+              backgroundColour: tierColor,
+              borderColour: tierColor,
               textColour: 'white',
               text: tierName,
             }}

@@ -18,7 +18,7 @@ interface SnackbarContextValue {
   showMessage: (event: MessageEvent) => void;
 }
 
-const Snackbar: React.FC<SnackbarProps> = ({
+const Snackbar: React.FC<React.PropsWithChildren<SnackbarProps>> = ({
   message,
   duration,
   type,
@@ -57,7 +57,7 @@ const Snackbar: React.FC<SnackbarProps> = ({
         button={
           <button
             onClick={handleClose}
-            className="absolute top-0 bottom-0 right-4 my-0"
+            className="absolute bottom-0 right-4 top-0 my-0"
           >
             {renderIcon(
               'XIcon',
@@ -74,7 +74,9 @@ const SnackbarContext = createContext<SnackbarContextValue | undefined>(
   undefined
 );
 
-export const SnackbarProvider: React.FC = ({ children }) => {
+export const SnackbarProvider: React.FC<React.PropsWithChildren<unknown>> = ({
+  children,
+}) => {
   const [message, setMessage] = useState('');
   const [isSnackbarOpen, setIsSnackbarOpen] = useState(false);
   const [snackbarDuration, setSnackbarDuration] = useState(5000);

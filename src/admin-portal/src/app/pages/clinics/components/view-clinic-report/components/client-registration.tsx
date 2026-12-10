@@ -12,10 +12,9 @@ interface ClientRegistrationProps {
   clinicReportData: ClinicVisitReportDto;
 }
 
-export const ClientRegistration: React.FC<ClientRegistrationProps> = ({
-  isLoading,
-  clinicReportData,
-}) => {
+export const ClientRegistration: React.FC<
+  React.PropsWithChildren<ClientRegistrationProps>
+> = ({ isLoading, clinicReportData }) => {
   const totalCaregiversAttended =
     clinicReportData?.breastFeedingClub?.totalCaregiversAttended;
 

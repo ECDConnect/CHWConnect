@@ -48,7 +48,7 @@ export interface ListItemProps extends ComponentBaseProps {
   onButtonClick?: () => void;
 }
 
-export const ListItem: React.FC<ListItemProps> = ({
+export const ListItem: React.FC<React.PropsWithChildren<ListItemProps>> = ({
   className,
   showIcon = false,
   showButton = false,

@@ -3,7 +3,7 @@ import { useStoreSetup } from '@/hooks/useStoreSetup';
 import { useHistory } from 'react-router-dom';
 import ROUTES from '@/routes/routes';
 
-export const Logout: React.FC = () => {
+export const Logout: React.FC<React.PropsWithChildren<unknown>> = () => {
   const { resetAuth } = useStoreSetup();
   const history = useHistory();
 

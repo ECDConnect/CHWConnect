@@ -9,19 +9,6 @@ class CaregiverService {
     this._accessToken = accessToken;
   }
 
-  async getCaregivers(): Promise<CaregiverDto[]> {
-    const apiInstance = api(Config.graphQlApi, this._accessToken);
-    const response = await apiInstance.post<any>(``, {
-      id: 'allCaregiver',
-    });
-
-    if (response.status !== 200) {
-      throw new Error('Getting Caregivers failed - Server connection error');
-    }
-
-    return response.data.data.allCaregiver;
-  }
-
   async getCaregiversForHealthCareWorker(): Promise<CaregiverDto[]> {
     const apiInstance = api(Config.graphQlApi, this._accessToken);
     const response = await apiInstance.post<any>(``, {

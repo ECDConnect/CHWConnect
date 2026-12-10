@@ -39,7 +39,9 @@ export interface PhotoPromptProps extends ComponentBaseProps {
  * Refactor proposal: Pass action list as sub component instead. This will remove the need to call the get actions method in the useEffect. HG
  **/
 
-export const PhotoPrompt: React.FC<PhotoPromptProps> = ({
+export const PhotoPrompt: React.FC<
+  React.PropsWithChildren<PhotoPromptProps>
+> = ({
   title,
   hideEmojiOption,
   resolutionLimit,

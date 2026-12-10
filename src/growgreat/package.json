@@ -1,6 +1,6 @@
 {
   "name": "chwconnect",
-  "version": "0.0.28",
+  "version": "0.0.80",
   "private": true,
   "dependencies": {
     "@ecdlink/core": "^1.0.0",
@@ -10,11 +10,12 @@
     "express": "^4.22.1"
   },
   "scripts": {
-    "start": "cross-env-shell REACT_APP_VERSION=$npm_package_version craco start",
+    "start": "vite",
+    "start:mocks": "cross-env REACT_APP_RUN_MOCKS=run_msw vite",
     "serve:azure": "npm install express compression && node server.js",
-    "build": "cross-env-shell REACT_APP_VERSION=$npm_package_version craco build",
-    "test": "react-scripts test",
-    "eject": "react-scripts eject"
+    "build": "tsc -p tsconfig.build.json && vite build",
+    "preview": "vite preview",
+    "test": "vitest"
   },
   "eslintConfig": {
     "extends": [

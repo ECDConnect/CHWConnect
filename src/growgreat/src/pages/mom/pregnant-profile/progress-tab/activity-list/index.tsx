@@ -25,12 +25,12 @@ import ROUTES from '@/routes/routes';
 
 import { activitiesList, activitiesTypes } from './activities-list';
 import { Form } from './forms';
-import { useWindowSize } from '@reach/window-size';
+import { useWindowSize } from 'react-use';
 import { useAppDispatch } from '@/store';
 import { getPreviousVisitInformationForMotherSelector } from '@/store/visit/visit.selectors';
 import { IntroScreen } from './intro-screen';
 import { useThunkFetchCall } from '@/hooks/useThunkFetchCall';
-import { ReactComponent as PollyImpressed } from '@/assets/pollyImpressed.svg';
+import PollyImpressed from '@/assets/pollyImpressed.svg?react';
 import { userSelectors } from '@/store/user';
 import { ActivityInfoPage } from './activity-info-page';
 import { motherSelectors, motherThunkActions } from '@/store/mother';
@@ -59,7 +59,9 @@ export interface MotherProfileParams {
 
 export const currentActivityKey = 'selectedOption';
 
-export const MomActivityList: React.FC = () => {
+export const MomActivityList: React.FC<
+  React.PropsWithChildren<unknown>
+> = () => {
   const [showForm, setShowForm] = useState(false);
   const [isShowCompletedForms, setIsShowCompletedForms] = useState(false);
   const [isStartVisit, setIsStartVisit] = useState(false);
@@ -321,7 +323,7 @@ export const MomActivityList: React.FC = () => {
                 weight="bold"
                 text={`Well done ${user?.firstName}`}
                 color="textDark"
-                className="w- mt-6 mb-2"
+                className="w- mb-2 mt-6"
               />
               <Typography
                 type="body"
@@ -347,7 +349,7 @@ export const MomActivityList: React.FC = () => {
                 weight="bold"
                 text="Tap a button below to get started."
                 color="textDark"
-                className="mt-6 mb-4"
+                className="mb-4 mt-6"
               />
               {isFollowUp && uncompletedForms.length === 0 && (
                 <StackedList

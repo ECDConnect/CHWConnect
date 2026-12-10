@@ -34,20 +34,34 @@ import { EventRecordActions } from '@/store/eventRecord/eventRecord.actions';
 import { DocumentActions } from '@/store/document/document.actions';
 
 export const PregnantMaternalCaseRecord: React.FC<
-  PregnantMaternalCaseRecordProps
-> = ({ onSubmit, details, isFromClientProfile }) => {
+  React.PropsWithChildren<PregnantMaternalCaseRecordProps>
+> = ({
+  onSubmit,
+  details,
+  isFromClientProfile,
+  deliveryDate: existingDeliveryDate,
+  maternalCaseRecord: existingMaternalCaseRecord,
+  notHaveAMaternalRecord,
+}) => {
+  const restoredDeliveryDate = existingDeliveryDate
+    ? new Date(existingDeliveryDate)
+    : undefined;
+
   const {
     trigger,
     getValues: getPregnantMaternalCaseRecordFormValues,
-    // formState: pregnantMaternalRecordState,
     setValue: setPregnantMaternalCaseRecordFormValue,
     register: pregnantMaternalCaseRecordFormRegister,
-    // reset: resetPregnantMaternalCaseRecordFormValue,
     control: pregnantMaternalCaseRecordControl,
   } = useForm<PregnantMaternalCaseRecordModel>({
     resolver: yupResolver(pregnantMaternalCaseRecordModelSchema),
     mode: 'onBlur',
-    defaultValues: initialPregnantMaternalCaseRecordValues,
+    defaultValues: {
+      ...initialPregnantMaternalCaseRecordValues,
+      deliveryDate: restoredDeliveryDate,
+      maternalCaseRecord: existingMaternalCaseRecord || '',
+      notHaveAMaternalRecord: !!notHaveAMaternalRecord,
+    },
     reValidateMode: 'onChange',
   });
 
@@ -55,7 +69,16 @@ export const PregnantMaternalCaseRecord: React.FC<
     control: pregnantMaternalCaseRecordControl,
   });
 
-  const [hasMaternalCaseRecord, setHasMaternalCaseRecord] = useState<boolean>();
+  const determineInitialHasRecord = () => {
+    if (isFromClientProfile) return true;
+    if (existingMaternalCaseRecord) return true;
+    if (notHaveAMaternalRecord) return false;
+    return undefined;
+  };
+
+  const [hasMaternalCaseRecord, setHasMaternalCaseRecord] = useState<
+    boolean | undefined
+  >(determineInitialHasRecord());
   const acceptedFormats = ['jpg', 'pdf', 'jpeg', 'png', 'heic', 'heif'];
   const acceptedMimeFormats = [
     'application/pdf',
@@ -64,13 +87,16 @@ export const PregnantMaternalCaseRecord: React.FC<
     'image/heic',
     'image/heif',
   ];
-  const [registrationFormPhotoUrl, setRegistrationFormPhotoUrl] =
-    useState<string>();
+  const [registrationFormPhotoUrl, setRegistrationFormPhotoUrl] = useState<
+    string | undefined
+  >(existingMaternalCaseRecord);
   const [photoActionBarVisible, setPhotoActionBarVisible] =
     useState<boolean>(false);
   const [maternalRecordExampleVisible, setMaternalRecordExampleVisible] =
     useState(false);
-  const [confirmHasNoRecord, setConfirmHasNoRecord] = useState(false);
+  const [confirmHasNoRecord, setConfirmHasNoRecord] = useState(
+    !!notHaveAMaternalRecord
+  );
 
   const currentDate = useMemo(() => new Date(), []);
 
@@ -78,7 +104,11 @@ export const PregnantMaternalCaseRecord: React.FC<
 
   const dateAfter280days = getNextDateByDay(280);
 
-  const [deliveryDate, setDeliveryDate] = useState(tomorrow);
+  const [deliveryDate, setDeliveryDate] = useState(
+    restoredDeliveryDate && !isNaN(restoredDeliveryDate.getTime())
+      ? restoredDeliveryDate
+      : tomorrow
+  );
 
   const { isLoading } = useThunkFetchCall('mothers', MotherActions.ADD_MOTHER);
   const { isLoading: isLoadingEventRecord } = useThunkFetchCall(
@@ -99,16 +129,11 @@ export const PregnantMaternalCaseRecord: React.FC<
 
   useEffect(() => {
     if (deliveryDate) {
-      setPregnantMaternalCaseRecordFormValue('deliveryDate', deliveryDate);
+      setPregnantMaternalCaseRecordFormValue('deliveryDate', deliveryDate, {
+        shouldValidate: true,
+      });
     }
   }, [deliveryDate, setPregnantMaternalCaseRecordFormValue]);
-
-  const handleConsentAccept = () => {
-    setPregnantMaternalCaseRecordFormValue(
-      'notHaveAMaternalRecord',
-      !confirmHasNoRecord
-    );
-  };
 
   const diffDates = getWeeksDiff(currentDate, deliveryDate);
 
@@ -145,6 +170,27 @@ export const PregnantMaternalCaseRecord: React.FC<
     }
   }, [isFromClientProfile]);
 
+  useEffect(() => {
+    if (existingMaternalCaseRecord) {
+      setPregnantMaternalCaseRecordFormValue(
+        'maternalCaseRecord',
+        existingMaternalCaseRecord
+      );
+      setRegistrationFormPhotoUrl(existingMaternalCaseRecord);
+    }
+    if (notHaveAMaternalRecord) {
+      setPregnantMaternalCaseRecordFormValue('notHaveAMaternalRecord', true);
+    }
+    if (existingMaternalCaseRecord || notHaveAMaternalRecord) {
+      trigger();
+    }
+  }, [
+    existingMaternalCaseRecord,
+    notHaveAMaternalRecord,
+    setPregnantMaternalCaseRecordFormValue,
+    trigger,
+  ]);
+
   const handleDateChangeRaw = (e: { preventDefault: () => void }) => {
     e.preventDefault();
   };
@@ -174,13 +220,19 @@ export const PregnantMaternalCaseRecord: React.FC<
           <ButtonGroup<boolean>
             options={yesNoOptions}
             onOptionSelected={(value: boolean | boolean[]) => {
-              setHasMaternalCaseRecord(value as boolean);
-              if (value === true) {
+              const selected = value as boolean;
+              setHasMaternalCaseRecord(selected);
+              if (selected) {
                 setPregnantMaternalCaseRecordFormValue(
                   'notHaveAMaternalRecord',
-                  false
+                  false,
+                  { shouldValidate: true }
                 );
                 setConfirmHasNoRecord(false);
+              } else {
+                // Nothing on this path is a registered field, so onBlur never
+                // runs and isValid stays false until the user opens Yes.
+                trigger();
               }
             }}
             color="secondary"
@@ -198,23 +250,25 @@ export const PregnantMaternalCaseRecord: React.FC<
             text={'Please confirm:'}
             className="pt-6"
           />
-          <div className="flex w-11/12 items-center justify-between">
-            <div className="flex items-center gap-1">
-              <Checkbox
-                checked={confirmHasNoRecord}
-                onCheckboxChange={() => {
-                  setConfirmHasNoRecord(!confirmHasNoRecord);
-                  handleConsentAccept();
-                }}
-                checkboxColor="primaryAccent2"
-              />
-              <Typography
-                text={`I do not have a copy of ${details?.name}'s Maternal Case Record. I declare that all information provided about ${details?.name} is accurate.`}
-                type="body"
-                color={'textMid'}
-                className="mt-4"
-              />
-            </div>
+          <div className="flex items-start gap-2">
+            <Checkbox
+              className="mt-1 shrink-0"
+              checked={confirmHasNoRecord}
+              onCheckboxChange={(value) => {
+                setConfirmHasNoRecord(value.checked);
+                setPregnantMaternalCaseRecordFormValue(
+                  'notHaveAMaternalRecord',
+                  value.checked,
+                  { shouldValidate: true }
+                );
+              }}
+              checkboxColor="primaryAccent2"
+            />
+            <Typography
+              text={`I do not have a copy of ${details?.name}'s Maternal Case Record. I declare that all information provided about ${details?.name} is accurate.`}
+              type="body"
+              color={'textMid'}
+            />
           </div>
           <div className={'mt-4'}>
             <Alert
@@ -235,7 +289,7 @@ export const PregnantMaternalCaseRecord: React.FC<
           <div className="flex items-center gap-1">
             <DatePicker
               placeholderText={'Please select a date'}
-              className="text-primary bg-uiBg focus:border-primary focus:ring-primary z-50 mt-1 w-full rounded-md border-none text-lg shadow-sm"
+              className="bg-uiBg text-primary focus:border-primary focus:ring-primary z-50 mt-1 w-full rounded-md border-none text-lg shadow-sm"
               popperClassName="z-50"
               selected={deliveryDate}
               onChange={(date: Date) => setDeliveryDate(date)}
@@ -250,7 +304,7 @@ export const PregnantMaternalCaseRecord: React.FC<
             />
             <DatePicker
               placeholderText={'Please select a date'}
-              className="text-primary bg-uiBg focus:border-primary focus:ring-primary mt-1 w-full rounded-md border-none text-lg shadow-sm"
+              className="bg-uiBg text-primary focus:border-primary focus:ring-primary mt-1 w-full rounded-md border-none text-lg shadow-sm"
               popperClassName="z-50"
               selected={deliveryDate}
               onChange={onMonthChange}
@@ -384,7 +438,7 @@ export const PregnantMaternalCaseRecord: React.FC<
         position={DialogPosition.Middle}
         className="m-5 overflow-auto rounded-2xl"
       >
-        <div className="flex h-full flex-col items-center overflow-auto px-4 pt-7 pb-6">
+        <div className="flex h-full flex-col items-center overflow-auto px-4 pb-6 pt-7">
           <div className="h-11 w-11 place-items-center rounded-full">
             {renderIcon('InformationCircleIcon', 'text-infoMain')}
           </div>

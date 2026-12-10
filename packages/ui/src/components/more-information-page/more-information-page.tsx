@@ -4,7 +4,7 @@ import Divider from '../divider/divider';
 import BannerWrapper from '../banner-wrapper/banner-wrapper';
 import Button from '../button/button';
 import LanguageSelector from '../language-selector/language-selector';
-import { useWindowSize } from '@reach/window-size';
+import { useWindowSize } from 'react-use';
 
 // This is a copy paste from the text.utils, since this project doesn't have access
 const replaceBraces = (sentenceWithBraces: string, value: string) => {
@@ -240,7 +240,7 @@ export const MoreInformationPage = ({
         {renderContent}
         {childrenPosition === 'bottom' && children}
         <Button
-          className="mt-auto mb-4"
+          className="mb-4 mt-auto"
           type="filled"
           color="primary"
           textColor="white"

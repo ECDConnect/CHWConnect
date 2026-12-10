@@ -11,7 +11,7 @@ import { DynamicFormProps } from '../../dynamic-form';
 import { Fragment, useCallback, useMemo, useState } from 'react';
 import { activitiesColours } from '../../../activities-list';
 import { SuccessCard } from '@/components/success-card/success-card';
-import { ReactComponent as CelebrateIcon } from '@/assets/celebrateIcon.svg';
+import CelebrateIcon from '@/assets/celebrateIcon.svg?react';
 import { differenceInDays, differenceInCalendarMonths } from 'date-fns';
 import { replaceBraces } from '@ecdlink/core';
 import { useSelector } from 'react-redux';
@@ -151,7 +151,7 @@ export const ImmunisationsSupplementsDewormingStep = ({
       is5Years);
 
   const onOptionSelected = useCallback(
-    (value, index) => {
+    (value: any, index: any) => {
       const currentQuestion = questions[index];
 
       const updatedQuestions = questions.map((question) => {

@@ -5,7 +5,7 @@ import {
   StatusChip,
   Typography,
 } from '@ecdlink/ui';
-import { ReactComponent as Badge } from '@ecdlink/ui/src/assets/badge/badge_neutral.svg';
+import Badge from '@ecdlink/ui/src/assets/badge/badge_neutral.svg?react';
 
 import { PortalLeagueDto, getCommunityQuarterDescription } from '@ecdlink/core';
 import { endOfMonth, startOfMonth, sub } from 'date-fns';
@@ -17,7 +17,9 @@ interface LeagueDetailsProps {
   leagueId: string;
 }
 
-export const TLLeagueDetails: React.FC<LeagueDetailsProps> = ({ leagueId }) => {
+export const TLLeagueDetails: React.FC<
+  React.PropsWithChildren<LeagueDetailsProps>
+> = ({ leagueId }) => {
   const today = new Date();
   const currentYear = today.getFullYear();
   const lastYear = currentYear - 1;

@@ -6,6 +6,8 @@
   <ItemGroup>
     <PackageReference Include="CsvHelper" Version="27.1.1" />
     <PackageReference Include="MimeTypesMap" Version="1.0.9" />
+    <!-- Was arriving transitively through Hot Chocolate 12, which v13 no longer depends on. -->
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
     <PackageReference Include="NPOI" Version="2.7.6" />
   </ItemGroup>
   <ItemGroup>

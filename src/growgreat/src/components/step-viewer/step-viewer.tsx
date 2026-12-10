@@ -10,7 +10,7 @@ interface StepViewProps {
   showStepCount?: boolean;
   onBack: () => void;
 }
-export const StepViewer: React.FC<StepViewProps> = ({
+export const StepViewer: React.FC<React.PropsWithChildren<StepViewProps>> = ({
   activeStep,
   title,
   onBack,

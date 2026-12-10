@@ -31,23 +31,21 @@ const getInfo = (address: Address[] | undefined, type: string) =>
     item?.types.find((currentType) => currentType.includes(type))
   )?.short_name;
 
-export const InfantAddress: React.FC<InfantAddressProps> = ({
-  onSubmit,
-  details,
-  infantDetails,
-}) => {
+export const InfantAddress: React.FC<
+  React.PropsWithChildren<InfantAddressProps>
+> = ({ onSubmit, details, infantDetails, address: existingAddress }) => {
   const {
-    // watch,
     getValues: getInfantAddressFormValues,
-    // formState: pregnantAddressFormState,
     setValue: setInfantAddressFormValue,
     register: infantAddressFormRegister,
-    // reset: resetPregnantAddressFormValue,
     control: infantContactInformationControl,
+    trigger,
   } = useForm<InfantAddressModel>({
     resolver: yupResolver(infantAddressModelSchema),
     mode: 'onBlur',
-    // defaultValues: playgroup,
+    defaultValues: {
+      address: existingAddress || '',
+    },
     reValidateMode: 'onChange',
   });
 
@@ -57,7 +55,9 @@ export const InfantAddress: React.FC<InfantAddressProps> = ({
 
   const { isOnline } = useOnlineStatus();
 
-  const [isMapTab, setIsMapTab] = useState<boolean | undefined>();
+  const [isMapTab, setIsMapTab] = useState<boolean | undefined>(
+    existingAddress ? false : undefined
+  );
   const [isMapView, setIsMapView] = useState(false);
   const [address, setAddress] = useState<Address[]>();
   const [formattedAddress, setFormattedAddress] = useState('');
@@ -93,6 +93,15 @@ export const InfantAddress: React.FC<InfantAddressProps> = ({
 
   useEffect(() => getAddress(), [getAddress]);
 
+  useEffect(() => {
+    if (existingAddress) {
+      setInfantAddressFormValue('address', existingAddress, {
+        shouldValidate: true,
+      });
+      trigger();
+    }
+  }, [existingAddress, setInfantAddressFormValue, trigger]);
+
   if (isMapView && isOnline) {
     return (
       <div
@@ -103,7 +112,7 @@ export const InfantAddress: React.FC<InfantAddressProps> = ({
           height={window.screen.height - COMPONENT_HEIGHT}
           onChange={setAddress}
         />
-        <div className="min-h-64 absolute bottom-0 w-full flex-1 rounded-t-2xl bg-white px-5">
+        <div className="absolute bottom-0 min-h-64 w-full flex-1 rounded-t-2xl bg-white px-5">
           <Typography
             type="h2"
             color={'textDark'}

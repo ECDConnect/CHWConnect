@@ -1,5 +1,0 @@
-query holidaysByMonth($startMonth: DateTime!, $endMonth: DateTime!) {
-          holidaysByMonth(startMonth: $startMonth, endMonth: $endMonth) {
-            day
-          }
-        }

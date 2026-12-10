@@ -31,6 +31,7 @@ export interface CaregiverDto extends EntityBase {
   isAllowedCustody?: boolean;
   synced?: boolean;
   isNew?: boolean;
+  insertedDate?: Date | string;
 }
 
 export interface CaregiverBaseDto {

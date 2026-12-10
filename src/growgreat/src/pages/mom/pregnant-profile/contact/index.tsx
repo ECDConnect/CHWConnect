@@ -10,7 +10,7 @@ import {
 import { useSelector } from 'react-redux';
 import { getMotherById } from '@/store/mother/mother.selectors';
 import { useHistory, useLocation } from 'react-router';
-import { useWindowSize } from '@reach/window-size';
+import { useWindowSize } from 'react-use';
 import { getLogo } from '@/utils/common/svg.utils';
 import { LogoSvgs } from '@/utils/common/svg.utils';
 import { useCallback, useEffect, useState } from 'react';
@@ -27,7 +27,7 @@ export interface Address {
   types: string[];
 }
 
-export const Contact: React.FC = () => {
+export const Contact: React.FC<React.PropsWithChildren<unknown>> = () => {
   const location = useLocation();
   const { height } = useWindowSize();
   const history = useHistory();
@@ -92,7 +92,7 @@ export const Contact: React.FC = () => {
   };
 
   const navigate = useCallback(
-    (location) => () => {
+    (location: any) => () => {
       history.push(location);
     },
     [history]

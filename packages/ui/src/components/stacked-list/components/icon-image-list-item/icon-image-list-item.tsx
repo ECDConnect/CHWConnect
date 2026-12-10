@@ -1,7 +1,9 @@
 import BaseListItem from '../base-list-item/base-list-item';
 import { IconImageListItemProps } from './icon-image-list-item.types';
 
-export const IconImageListItem: React.FC<IconImageListItemProps> = ({
+export const IconImageListItem: React.FC<
+  React.PropsWithChildren<IconImageListItemProps>
+> = ({
   color,
   icon,
   title,

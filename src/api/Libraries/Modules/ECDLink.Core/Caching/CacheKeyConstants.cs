@@ -2,8 +2,6 @@ namespace ECDLink.Core.Caching
 {
     public static class CacheKeyConstants
     {
-        public const string HolidayCache = "Holidays";
-
         public const string LocaleCache = "Locale";
 
         public const string HierarchyCache = "Hierarchy";

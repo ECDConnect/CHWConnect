@@ -30,12 +30,18 @@ import * as styles from '@/pages/auth/login-modal/login-modal.styles';
 
 import ROUTES from '@/routes/routes';
 import packageInfo from '@@/package.json';
+import {
+  clearOfflineCredentials,
+  clearUserScopedStoreIfUserChanged,
+} from '@/utils/user/user-scoped-store.utils';
 
 interface LoginModalProps {
   loginSuccessful: () => void;
 }
 
-export const LoginModal: React.FC<LoginModalProps> = ({ loginSuccessful }) => {
+export const LoginModal: React.FC<React.PropsWithChildren<LoginModalProps>> = ({
+  loginSuccessful,
+}) => {
   const appDispatch = useAppDispatch();
   const history = useHistory();
   const [displayError, setDisplayError] = useState(false);
@@ -68,11 +74,18 @@ export const LoginModal: React.FC<LoginModalProps> = ({ loginSuccessful }) => {
       };
 
       appDispatch(authThunkActions.login(body))
-        .then(async (isAuthenticated: any) => {
+        .then(async (resultAction: any) => {
           if (
-            isAuthenticated &&
-            isAuthenticated?.payload?.response?.status !== 401
+            authThunkActions.login.fulfilled.match(resultAction) &&
+            resultAction.payload
           ) {
+            const switchedUser = clearUserScopedStoreIfUserChanged(
+              resultAction.payload.id
+            );
+            if (switchedUser) {
+              clearOfflineCredentials();
+            }
+
             loginSuccessful();
             appDispatch(
               settingActions.setApplicationVersion(packageInfo.version)
@@ -132,7 +145,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ loginSuccessful }) => {
             )}
             {!idFieldVisible && (
               <Button
-                className={'mt-3 mb-2'}
+                className={'mb-2 mt-3'}
                 type="outlined"
                 color="primary"
                 background={'transparent'}
@@ -148,7 +161,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ loginSuccessful }) => {
             )}
             {idFieldVisible && (
               <Button
-                className={'mt-3 mb-2'}
+                className={'mb-2 mt-3'}
                 type="outlined"
                 color="primary"
                 size="small"
@@ -164,7 +177,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ loginSuccessful }) => {
             )}
             <PasswordInput<LoginModel>
               label={'Password'}
-              className={'mt-1 mb-2'}
+              className={'mb-2 mt-1'}
               nameProp={'password'}
               sufficIconColor={'uiMidDark'}
               value={loginFormGetValues().password}
@@ -173,7 +186,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ loginSuccessful }) => {
             <Divider />
             {displayError && (
               <Alert
-                className={'mt-5 mb-3'}
+                className={'mb-3 mt-5'}
                 message={'Password or ID incorrect. Please try again'}
                 type={'error'}
               />
@@ -181,7 +194,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ loginSuccessful }) => {
           </div>
           {!isOnline && (
             <Alert
-              className={'mt-5 mb-3'}
+              className={'mb-3 mt-5'}
               title="Your internet connection is unstable."
               type={'warning'}
             />

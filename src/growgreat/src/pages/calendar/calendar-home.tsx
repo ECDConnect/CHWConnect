@@ -8,7 +8,7 @@ import {
 import * as styles from './calendar-home.styles';
 import { useHistory } from 'react-router-dom';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
-import { createRef, useEffect, useState } from 'react';
+import { createRef, useEffect, useRef, useState } from 'react';
 import { addDays, addWeeks, format, subDays, subWeeks } from 'date-fns';
 import {
   CALENDARS,
@@ -28,7 +28,7 @@ import { calendarSelectors } from '@/store/calendar';
 import { CalendarEventModel } from '@ecdlink/core';
 import { useCalendarViewEvent } from './components/calendar-view-event/calendar-view-event';
 
-export const CalendarHome: React.FC = () => {
+export const CalendarHome: React.FC<React.PropsWithChildren<unknown>> = () => {
   const history = useHistory();
   const { isOnline } = useOnlineStatus();
   const date = new Date(
@@ -39,6 +39,7 @@ export const CalendarHome: React.FC = () => {
   const [calendarDate, setCalendarDate] = useState<Date>(date);
   const [calendarView, setCalendarView] = useState<ViewType>('day');
   const calendarRef = createRef<ToastUIReactCalendar>();
+  const calendarWrapperRef = useRef<HTMLDivElement>(null);
 
   const events = useSelector(calendarSelectors.getCalendarEventObjects());
 
@@ -152,7 +153,32 @@ export const CalendarHome: React.FC = () => {
     //   advanceToDate(new Date(e.date));
     // });
 
+    // @toast-ui/calendar detects clicks on events via a mousedown/mouseup
+    // pair, but the listener for the document-level mouseup is only
+    // attached asynchronously after mousedown. On touch devices the
+    // browser fires synthetic mousedown/mouseup/click for a tap in the
+    // same tick, so the mouseup listener isn't attached yet and the tap
+    // is silently swallowed - hence needing a second tap to register.
+    // Handle the tap directly on touchend and suppress the emulated
+    // mouse events so the library's own (broken) handling never runs.
+    const handleTouchEnd = (touchEvent: TouchEvent) => {
+      const target = touchEvent.target as HTMLElement | null;
+      const eventBlock = target?.closest('[data-event-id]');
+      const eventId = eventBlock?.getAttribute('data-event-id');
+      if (eventId) {
+        touchEvent.preventDefault();
+        calendarInstance()?.clearGridSelections();
+        calendarViewEvent({ event: eventId });
+      }
+    };
+
+    const wrapperEl = calendarWrapperRef.current;
+    wrapperEl?.addEventListener('touchend', handleTouchEnd, {
+      passive: false,
+    });
+
     return () => {
+      wrapperEl?.removeEventListener('touchend', handleTouchEnd);
       if (!isCalendarInstanceValid()) return;
       calendarInstance()?.off('selectDateTime');
       calendarInstance()?.off('clickEvent');
@@ -186,7 +212,7 @@ export const CalendarHome: React.FC = () => {
                   onClick={() => {
                     advanceCurrentPeriod(-1);
                   }}
-                  className={'mt-4 mb-4 mr-4 rounded-xl'}
+                  className={'mb-4 mr-4 mt-4 rounded-xl'}
                 >
                   {renderIcon('ChevronLeftIcon', 'h-5 w-5 text-white')}
                 </Button>
@@ -201,7 +227,7 @@ export const CalendarHome: React.FC = () => {
               <div>
                 <Dropdown<string>
                   list={VIEW_OPTIONS}
-                  className={'mt-3 mb-4'}
+                  className={'mb-4 mt-3'}
                   textColor="textDark"
                   selectedValue={calendarView}
                   onChange={(item: any) => {
@@ -217,7 +243,7 @@ export const CalendarHome: React.FC = () => {
                   onClick={() => {
                     advanceToday();
                   }}
-                  className={'mt-4 mb-4 ml-4 rounded-xl'}
+                  className={'mb-4 ml-4 mt-4 rounded-xl'}
                 >
                   {renderIcon('CalendarIcon', 'h-5 w-5 text-white')}
                 </Button>
@@ -230,7 +256,7 @@ export const CalendarHome: React.FC = () => {
                   onClick={() => {
                     advanceCurrentPeriod(1);
                   }}
-                  className={'mt-4 mb-4 ml-4 rounded-xl'}
+                  className={'mb-4 ml-4 mt-4 rounded-xl'}
                 >
                   {renderIcon('ChevronRightIcon', 'h-5 w-5 text-white')}
                 </Button>
@@ -250,7 +276,7 @@ export const CalendarHome: React.FC = () => {
                   onClick={() => {
                     addEvent(calendarDate, calendarDate, true);
                   }}
-                  className={'mt-4 mb-4 ml-4 rounded-full'}
+                  className={'mb-4 ml-4 mt-4 rounded-full'}
                 >
                   {renderIcon('PlusIcon', 'h-5 w-5 text-white')}
                   <Typography
@@ -263,7 +289,7 @@ export const CalendarHome: React.FC = () => {
               </div>
             </div>
           </div>
-          <div className={styles.calendarWrapper}>
+          <div className={styles.calendarWrapper} ref={calendarWrapperRef}>
             <Calendar
               ref={calendarRef}
               useFormPopup={false}

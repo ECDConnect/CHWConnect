@@ -1,5 +1,5 @@
 import { Typography, Card, Button } from '@ecdlink/ui';
-import { ReactComponent as MomImage } from '@/assets/momImageSvg.svg';
+import MomImage from '@/assets/momImageSvg.svg?react';
 
 export const WelcomePage = ({ onNext }: { onNext: () => void }) => {
   return (

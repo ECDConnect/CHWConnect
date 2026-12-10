@@ -6,8 +6,8 @@ import {
   usePanel,
   UserDto,
 } from '@ecdlink/core';
-import { UserList } from '@ecdlink/graphql';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { UserList, getUserCount } from '@ecdlink/graphql';
+import { useEffect, useMemo, useState } from 'react';
 import { ContentLoader } from '../../../../components/content-loader/content-loader';
 import { useUser } from '../../../../hooks/useUser';
 import UserPanelCreate from '../../components/user-panel-create/user-panel-create';
@@ -25,10 +25,9 @@ import {
 } from '@ecdlink/ui';
 import { useHistory, useLocation } from 'react-router';
 import ReactDatePicker from 'react-datepicker';
-import { format } from 'date-fns';
+import { endOfDay, format, startOfDay } from 'date-fns';
 import { AdminTypes, Status } from './applications-admins.types';
 import UiTable from './components/ui-table';
-import { filterByValue } from '../../../../utils/string-utils/string-utils';
 
 export const sortByTypeOptions: SearchDropDownOption<string>[] = [
   AdminTypes?.ContentManager,
@@ -68,18 +67,19 @@ export default function ApplicationAdmins() {
   >([sortByClientStatusOptions[0]]);
   const [showFilter, setShowFilter] = useState(false);
 
-  // TODO: add pagination
   const [selectedPage, setSelectedPage] = useState<number>(1);
-  const [selectedPageSize, setSelectedPageSize] = useState<number>(null);
+  const [selectedPageSize] = useState<number>(20);
   const [types, setTypes] = useState<SearchDropDownOption<string>[]>([]);
 
   const [filterDateAdded, setFilterDateAdded] = useState(false);
   const [startDate, setStartDate] = useState(null);
   const [endDate, setEndDate] = useState(null);
+  const [pendingStartDate, setPendingStartDate] = useState(null);
+  const [pendingEndDate, setPendingEndDate] = useState(null);
   const onChange = (dates) => {
     const [start, end] = dates;
-    setStartDate(start);
-    setEndDate(end);
+    setPendingStartDate(start);
+    setPendingEndDate(end);
   };
 
   const dateDropdownValue = useMemo(
@@ -90,26 +90,44 @@ export default function ApplicationAdmins() {
     [endDate, startDate]
   );
 
-  const handleSetDateFilter = useCallback(() => {
-    setFilterDateAdded(!filterDateAdded);
-  }, [filterDateAdded]);
+  const openDatePicker = () => {
+    setPendingStartDate(startDate);
+    setPendingEndDate(endDate);
+    setFilterDateAdded(true);
+  };
 
-  useEffect(() => {
-    if (endDate) {
-      handleSetDateFilter();
-    }
-  }, [endDate]);
+  const applyDateFilter = () => {
+    setStartDate(pendingStartDate);
+    setEndDate(pendingEndDate);
+    setFilterDateAdded(false);
+    setSelectedPage(1);
+  };
+
+  const cancelDateFilter = () => {
+    setFilterDateAdded(false);
+  };
 
   const clearFilters = () => {
     setTypes([]);
     setEndDate(null);
     setStartDate(null);
+    setPendingStartDate(null);
+    setPendingEndDate(null);
     setStatusFilter([]);
+    setSelectedPage(1);
   };
+
+  const isActiveFilter = useMemo(() => {
+    if (statusFilter?.length === 1) {
+      return statusFilter[0]?.value === Status?.ACTIVE;
+    }
+    return null;
+  }, [statusFilter]);
 
   const queryVariables = useMemo(
     () => ({
-      search: '',
+      search: searchValue,
+      isActive: isActiveFilter,
       order: [{ insertedDate: 'DESC' }, { fullName: 'DESC' }],
       pagingInput: {
         pageNumber: selectedPage,
@@ -120,16 +138,47 @@ export default function ApplicationAdmins() {
             filterType: 'EQUALS',
             value: 'true',
           },
+          ...(startDate && endDate
+            ? [
+                {
+                  fieldName: 'InsertedDate',
+                  filterType: 'GREATER_THAN_OR_EQUAL',
+                  value: startOfDay(startDate).toISOString(),
+                },
+                {
+                  fieldName: 'InsertedDate',
+                  filterType: 'LESS_THAN_OR_EQUAL',
+                  value: endOfDay(endDate).toISOString(),
+                },
+              ]
+            : []),
         ],
       },
     }),
-    [selectedPage, selectedPageSize]
+    [
+      searchValue,
+      isActiveFilter,
+      selectedPage,
+      selectedPageSize,
+      startDate,
+      endDate,
+    ]
   );
 
   const { data, refetch, loading } = useQuery(UserList, {
     variables: queryVariables,
     fetchPolicy: 'network-only',
   });
+
+  const { data: countData } = useQuery(getUserCount, {
+    variables: {
+      search: searchValue,
+      isActive: isActiveFilter,
+      pagingInput: queryVariables.pagingInput,
+    },
+    fetchPolicy: 'network-only',
+  });
+  const totalRows: number = countData?.countUsers ?? 0;
 
   useEffect(() => {
     history.replace({
@@ -167,56 +216,9 @@ export default function ApplicationAdmins() {
             : 0
         );
 
-      const filteredByDateData = modifiedData
-        ?.filter((d) => {
-          return (
-            new Date(d?.insertedDate).getTime() >=
-              new Date(startDate)?.getTime() &&
-            new Date(d?.insertedDate).getTime() <= new Date(endDate)?.getTime()
-          );
-        })
-        .map(mapUserTableItem);
-
-      if (startDate && endDate) {
-        if (statusFilter?.length === 1) {
-          if (statusFilter.some((e) => e.value === Status?.ACTIVE)) {
-            const filterByStatusActive = filteredByDateData
-              ?.filter((item) => item?.isActive)
-              .map(mapUserTableItem);
-            setTableData(filterByStatusActive);
-            return;
-          } else {
-            const filterByStatusInactive = filteredByDateData
-              ?.filter((item) => !item?.isActive)
-              .map(mapUserTableItem);
-            setTableData(filterByStatusInactive);
-            return;
-          }
-        }
-        setTableData(filteredByDateData);
-        return;
-      }
-
-      if (statusFilter) {
-        if (statusFilter?.length === 1) {
-          if (statusFilter.some((e) => e.value === Status?.ACTIVE)) {
-            const filterByStatusActive = modifiedData?.filter(
-              (item) => item?.isActive
-            );
-            setTableData(filterByStatusActive);
-            return;
-          } else {
-            const filterByStatusInactive = modifiedData?.filter(
-              (item) => !item?.isActive
-            );
-            setTableData(filterByStatusInactive);
-            return;
-          }
-        }
-      }
       setTableData(modifiedData);
     }
-  }, [data?.users, endDate, startDate, statusFilter]);
+  }, [data?.users]);
 
   const displayUserPanel = () => {
     panel({
@@ -262,9 +264,14 @@ export default function ApplicationAdmins() {
     };
   };
 
-  const search = debounce((e: React.ChangeEvent<HTMLInputElement>) => {
-    setSearchValue(e.target.value || '');
-  }, 150);
+  const search = useMemo(
+    () =>
+      debounce((e: React.ChangeEvent<HTMLInputElement>) => {
+        setSearchValue(e.target.value || '');
+        setSelectedPage(1);
+      }, 400),
+    []
+  );
 
   const hasDateFilter = useMemo(() => (!startDate ? 0 : 1), [startDate]);
   const numberOfFilters = useMemo(
@@ -297,21 +304,19 @@ export default function ApplicationAdmins() {
                     )}
                   </span>
                   <input
-                    className="focus:outline-none sm:text-md block w-full rounded-md bg-white py-3 pl-10 pr-3 leading-5 text-gray-900 placeholder-gray-600 focus:border-white focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-white"
+                    className="sm:text-md block w-full rounded-md bg-white py-3 pl-10 pr-3 leading-5 text-gray-900 placeholder-gray-600 focus:border-white focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-white"
                     placeholder="      Search by email or name..."
                     onChange={search}
                   />
                 </div>
                 {showFilter && (
-                  <div className="mt-4 flex flex-row items-center justify-between sm:mt-6">
-                    <div className="mr-2 flex items-center gap-2">
+                  <div className="mt-4 flex flex-row items-center gap-2 sm:mt-6">
+                    <div className="relative flex items-center">
                       <SearchDropDown<string>
-                        displayMenuOverlay={true}
-                        className={'mr-1 rounded-lg'}
+                        className={'w-full rounded-lg'}
                         menuItemClassName={
-                          'w-11/12 mx-8 overflow-y-scroll bg-adminPortalBg'
+                          'focus:outline-none absolute left-0 z-30 mt-1 max-h-72 w-64 max-w-sm overflow-y-auto overflow-x-hidden whitespace-normal rounded-md border border-gray-200 bg-white shadow-lg'
                         }
-                        overlayTopOffset={'12'}
                         options={sortByTypeOptions}
                         selectedOptions={types}
                         onChange={setTypes}
@@ -323,11 +328,8 @@ export default function ApplicationAdmins() {
                         }}
                       />
                     </div>
-                    {!filterDateAdded && (
-                      <div
-                        className="min-w mr-2 flex items-center gap-2"
-                        onClick={() => setFilterDateAdded(!filterDateAdded)}
-                      >
+                    <div className="relative flex items-center">
+                      <div onClick={openDatePicker}>
                         <Dropdown
                           fillType="filled"
                           textColor={'textLight'}
@@ -336,34 +338,54 @@ export default function ApplicationAdmins() {
                           labelColor={endDate ? 'white' : 'textLight'}
                           list={[]}
                           onChange={(item) => {}}
-                          className="w-56 text-sm text-white"
+                          className="w-44 text-sm text-white"
                         />
                       </div>
-                    )}
+                      {filterDateAdded && (
+                        <div className="border-uiLight absolute left-0 top-full z-20 mt-2 rounded-md border bg-white p-3 shadow-lg">
+                          <ReactDatePicker
+                            selected={pendingStartDate}
+                            onChange={onChange}
+                            startDate={pendingStartDate}
+                            endDate={pendingEndDate}
+                            selectsRange={true}
+                            inline
+                            monthsShown={2}
+                            calendarClassName="application-admins-date-range-picker"
+                          />
+                          <div className="mt-2 flex justify-end gap-2">
+                            <button
+                              onClick={cancelDateFilter}
+                              type="button"
+                              className="text-textMid inline-flex items-center rounded-md border border-transparent px-4 py-2 text-sm font-medium outline-none hover:bg-gray-100"
+                            >
+                              Cancel
+                            </button>
+                            <button
+                              onClick={applyDateFilter}
+                              disabled={!pendingStartDate || !pendingEndDate}
+                              type="button"
+                              className="bg-secondary hover:bg-uiMid inline-flex items-center rounded-md border border-transparent px-4 py-2 text-sm font-medium text-white outline-none disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                              Apply
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
 
-                    {filterDateAdded && (
-                      <ReactDatePicker
-                        selected={startDate}
-                        onChange={onChange}
-                        startDate={startDate}
-                        endDate={endDate}
-                        selectsRange={true}
-                        inline
-                        shouldCloseOnSelect={true}
-                      />
-                    )}
-
-                    <div className="mr-2 flex items-center gap-2">
+                    <div className="relative flex items-center">
                       <SearchDropDown<string>
-                        displayMenuOverlay={true}
-                        className={'mr-1'}
+                        className={'w-full'}
                         menuItemClassName={
-                          'w-11/12 mx-8 overflow-y-scroll bg-adminPortalBg'
+                          'focus:outline-none absolute left-0 z-30 mt-1 max-h-72 w-64 max-w-sm overflow-y-auto overflow-x-hidden whitespace-normal rounded-md border border-gray-200 bg-white shadow-lg'
                         }
-                        overlayTopOffset={'12'}
                         options={sortByClientStatusOptions}
                         selectedOptions={statusFilter}
-                        onChange={setStatusFilter}
+                        onChange={(value) => {
+                          setStatusFilter(value);
+                          setSelectedPage(1);
+                        }}
                         placeholder={'Status'}
                         multiple={true}
                         color={'secondary'}
@@ -373,11 +395,11 @@ export default function ApplicationAdmins() {
                       />
                     </div>
 
-                    <div className="justify-self z-20 col-end-3 ml-2">
+                    <div className="z-20 ml-auto">
                       <button
                         onClick={clearFilters}
                         type="button"
-                        className="text-secondary hover:bg-secondary outline-none inline-flex w-full items-center rounded-md border border-transparent px-4 py-2 text-sm font-medium hover:text-white  "
+                        className="text-secondary hover:bg-secondary inline-flex w-full items-center rounded-md border border-transparent px-4 py-2 text-sm font-medium outline-none hover:text-white  "
                       >
                         Clear All
                       </button>
@@ -395,7 +417,7 @@ export default function ApplicationAdmins() {
                       numberOfFilters
                         ? ' bg-secondary'
                         : 'border-secondary border-2 bg-white'
-                    } focus:border-secondary focus:outline-none focus:ring-secondary dark:bg-secondary dark:hover:bg-grey-300 dark:focus:ring-secondary inline-flex items-center rounded-lg px-4 py-2.5 text-center text-sm font-medium ${
+                    } focus:border-secondary focus:ring-secondary dark:bg-secondary dark:hover:bg-grey-300 dark:focus:ring-secondary inline-flex items-center rounded-lg px-4 py-2.5 text-center text-sm font-medium focus:outline-none ${
                       numberOfFilters ? 'text-white' : 'text-textMid'
                     } hover:bg-gray-300 focus:ring-2`}
                     type="button"
@@ -430,12 +452,12 @@ export default function ApplicationAdmins() {
               </div>
             </div>
 
-            <div className="mt-3 justify-end sm:mt-0 sm:ml-4">
+            <div className="mt-3 justify-end sm:ml-4 sm:mt-0">
               {hasPermission(PermissionEnum.create_user) && isSuperAdmin && (
                 <button
                   onClick={displayUserPanel}
                   type="button"
-                  className="bg-secondary hover:bg-uiLight focus:outline-none inline-flex w-full items-center rounded-md border border-transparent px-4 py-2 text-sm font-medium text-white shadow-sm focus:ring-2 focus:ring-offset-2"
+                  className="bg-secondary hover:bg-uiLight inline-flex w-full items-center rounded-md border border-transparent px-4 py-2 text-sm font-medium text-white shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2"
                 >
                   <PlusIcon className="mr-4 h-5 w-5"> </PlusIcon>
                   Create Administrator
@@ -459,11 +481,7 @@ export default function ApplicationAdmins() {
                     { field: 'isActive', use: 'Active' },
                   ]}
                   viewRow={viewSelectedRow}
-                  rows={
-                    searchValue !== 'Search by title or content...'
-                      ? filterByValue(tableData, searchValue)
-                      : tableData
-                  }
+                  rows={tableData}
                   sendRow={true}
                   options={{
                     per_page: selectedPageSize,
@@ -473,6 +491,10 @@ export default function ApplicationAdmins() {
                   isLoading={loading}
                   refetchData={refetch}
                   showDeactivateButton={isSuperAdmin ? true : false}
+                  totalRows={totalRows}
+                  currentPage={selectedPage}
+                  pageSize={selectedPageSize}
+                  onPageChange={(page) => setSelectedPage(Math.max(page, 1))}
                 />
               </div>
             </div>

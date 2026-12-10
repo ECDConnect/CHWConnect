@@ -14,8 +14,11 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { replaceBraces, useDialog } from '@ecdlink/core';
 import { DynamicFormProps } from '../../../../dynamic-form';
 import P1 from '@/assets/pillar/p1.svg';
-import { ReactComponent as PollyImpressed } from '@/assets/pollyImpressed.svg';
-import { ReactComponent as PollySad } from '@/assets/pollySad.svg';
+import PollyImpressed from '@/assets/pollyImpressed.svg?react';
+import PollySad from '@/assets/pollySad.svg?react';
+import { useSelector } from 'react-redux';
+import { getVisitAnswersForInfantSelector } from '@/store/infant/infant.selectors';
+import { RootState } from '@/store/config/types';
 
 export const breastfeedingIssuesCheckboxQuestion =
   'Tick the breastfeeding issues {client} is experiencing:';
@@ -44,6 +47,19 @@ export const BreastfeedingIssuesStep = ({
     },
   ]);
 
+  const previousAnswers = useSelector((state: RootState) =>
+    getVisitAnswersForInfantSelector(state, infant?.id!)
+  );
+
+  const previousNotes = useMemo(
+    () =>
+      previousAnswers?.filter(
+        (item) =>
+          item.question === 'Would you like to join a breastfeeding club?'
+      ),
+    [previousAnswers]
+  );
+
   const checkboxAnswers = questions[0].answer as string[];
   const buttonGroupAnswer = questions[1].answer;
   const infantCaregiver = useMemo(
@@ -58,8 +74,9 @@ export const BreastfeedingIssuesStep = ({
 
   const visitSection = 'Breastfeeding issues';
 
-  // TODO: add integration (G5.3.4)
-  const showReminder = false;
+  const showReminder = previousNotes?.some(
+    (item) => item.questionAnswer === 'true'
+  );
 
   const dialog = useDialog();
 
@@ -85,7 +102,7 @@ export const BreastfeedingIssuesStep = ({
   ];
 
   const onOptionSelected = useCallback(
-    (value, index) => {
+    (value: any, index: any) => {
       const currentQuestion = questions[index];
 
       const updatedQuestions = questions.map((question) => {
@@ -130,7 +147,8 @@ export const BreastfeedingIssuesStep = ({
   const onOptionsChange = useCallback(() => {
     if (!setEnableButton) return;
     const isCompleted =
-      !!questions[0].answer.length && questions[1].answer !== '';
+      !!questions[0].answer.length &&
+      (showReminder || questions[1].answer !== '');
 
     if (isCompleted) {
       return setEnableButton(true);
@@ -212,7 +230,7 @@ export const BreastfeedingIssuesStep = ({
             disabled={option.disabled}
           />
         ))}
-        <Divider dividerType="dashed" className="mt-5 mb-4" />
+        <Divider dividerType="dashed" className="mb-4 mt-5" />
         {showReminder ? (
           <Alert
             type="info"

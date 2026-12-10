@@ -1,12 +1,12 @@
 import { useCallback, useMemo } from 'react';
 import { useHistory } from 'react-router';
-import { useWindowSize } from '@reach/window-size';
+import { useWindowSize } from 'react-use';
 
 import { Button, Card, Divider, RoundIcon, Typography } from '@ecdlink/ui';
 import PregnantIcon from '@/assets/svg/pregnant';
 import InfantIcon from '@/assets/svg/infant';
 import ROUTES from '@/routes/routes';
-import { ReactComponent as CelebrateIcon } from '@/assets/celebrateIcon.svg';
+import CelebrateIcon from '@/assets/celebrateIcon.svg?react';
 import { getWeekDate } from '@ecdlink/core';
 import { useCalendarAddEvent } from '@/pages/calendar/components/calendar-add-event/calendar-add-event';
 import { useHealthCareWorkerVisitStatus } from '@/hooks/useHealthCareWorkerVisitStatus';
@@ -44,7 +44,7 @@ const SuccessCard = ({ text, subText }: { text: string; subText?: string }) => (
   </Card>
 );
 
-export const VisitList: React.FC = () => {
+export const VisitList: React.FC<React.PropsWithChildren<unknown>> = () => {
   const { height } = useWindowSize();
 
   const history = useHistory();
@@ -62,7 +62,7 @@ export const VisitList: React.FC = () => {
   ).toLocaleString('default', { month: 'long' })}`;
 
   const navigate = useCallback(
-    (location) => () => {
+    (location: any) => () => {
       history.push(location);
     },
     [history]

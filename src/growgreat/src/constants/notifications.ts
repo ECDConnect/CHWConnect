@@ -30,6 +30,7 @@ interface NotificationTagConfigParams {
   ClinicReferralInfant: Partial<Message>;
   ClinicReferralMother: Partial<Message>;
   LearnMore: Partial<Message>;
+  SeeReferrals: Partial<Message>;
 }
 
 export const notificationTagConfig: NotificationTagConfigParams = {
@@ -116,6 +117,10 @@ export const notificationTagConfig: NotificationTagConfigParams = {
   },
   ClinicReferralMother: {
     cta: 'SeeReferralsClinicsMother',
+  },
+  /** Template CTA for gg-multiple-referrals (see MessageTemplate [[SeeReferrals]]) */
+  SeeReferrals: {
+    cta: 'SeeReferrals',
   },
 };
 

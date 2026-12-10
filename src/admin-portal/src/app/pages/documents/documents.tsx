@@ -53,10 +53,29 @@ export default function Documents() {
 
   const [startDate, setStartDate] = useState(null);
   const [endDate, setEndDate] = useState(null);
+  const [pendingStartDate, setPendingStartDate] = useState(null);
+  const [pendingEndDate, setPendingEndDate] = useState(null);
+
   const onChange = (dates) => {
     const [start, end] = dates;
-    setStartDate(start);
-    setEndDate(end);
+    setPendingStartDate(start);
+    setPendingEndDate(end);
+  };
+
+  const openDatePicker = () => {
+    setPendingStartDate(startDate);
+    setPendingEndDate(endDate);
+    setFilterDateAdded(true);
+  };
+
+  const applyDateFilter = () => {
+    setStartDate(pendingStartDate);
+    setEndDate(pendingEndDate);
+    setFilterDateAdded(false);
+  };
+
+  const cancelDateFilter = () => {
+    setFilterDateAdded(false);
   };
 
   const dateDropdownValue = useMemo(
@@ -169,18 +188,14 @@ export default function Documents() {
     setClientStatusValues([]);
     setEndDate(null);
     setStartDate(null);
+    setPendingStartDate(null);
+    setPendingEndDate(null);
     setFilterDateAdded(false);
   };
 
   const displayDocument = (document: DocumentDto) => {
     window.open(document.reference, '_blank');
   };
-
-  useEffect(() => {
-    if (endDate) {
-      setFilterDateAdded(!filterDateAdded);
-    }
-  }, [endDate]);
 
   const renderData = useMemo(
     () =>
@@ -232,7 +247,7 @@ export default function Documents() {
             )}
           </span>
           <input
-            className="bg-adminPortalBg focus:outline-none sm:text-md block w-full rounded-md py-3 pl-10 pr-3 leading-5 text-gray-900 placeholder-gray-600 focus:border-white focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-white"
+            className="bg-adminPortalBg sm:text-md block w-full rounded-md py-3 pl-10 pr-3 leading-5 text-gray-900 placeholder-gray-600 focus:border-white focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-white"
             placeholder="      Search by email or name..."
             onChange={search}
           />
@@ -241,7 +256,7 @@ export default function Documents() {
               <button
                 onClick={() => setShowFilter(!showFilter)}
                 id="dropdownHoverButton"
-                className="bg-secondary focus:border-secondary focus:outline-none focus:ring-secondary dark:bg-secondary dark:hover:bg-grey-300 dark:focus:ring-secondary inline-flex items-center rounded-lg px-4 py-2.5 text-center text-sm font-medium text-white hover:bg-gray-300 focus:ring-2"
+                className="bg-secondary focus:border-secondary focus:ring-secondary dark:bg-secondary dark:hover:bg-grey-300 dark:focus:ring-secondary inline-flex items-center rounded-lg px-4 py-2.5 text-center text-sm font-medium text-white hover:bg-gray-300 focus:outline-none focus:ring-2"
                 type="button"
               >
                 Filter
@@ -266,12 +281,11 @@ export default function Documents() {
         </div>
         {showFilter && (
           <div className="my-8 flex flex-row items-center justify-between">
-            <div className="mr-2 flex items-center gap-2">
+            <div className="relative mr-2 flex w-72 items-center">
               <SearchDropDown<string>
-                displayMenuOverlay={true}
-                className={'mr-1'}
+                className={'w-full'}
                 menuItemClassName={
-                  'w-11/12 left-4 h-60 overflow-y-scroll bg-adminPortalBg'
+                  'focus:outline-none absolute left-0 z-30 mt-1 max-h-72 w-72 max-w-sm overflow-y-auto overflow-x-hidden whitespace-normal rounded-md border border-gray-200 bg-white shadow-lg'
                 }
                 options={sortByTypeOptions}
                 selectedOptions={types}
@@ -284,40 +298,57 @@ export default function Documents() {
                 }}
               />
             </div>
-            {!filterDateAdded && (
-              <div
-                className="min-w mr-2 flex items-center gap-2"
-                onClick={() => setFilterDateAdded(!filterDateAdded)}
-              >
+            <div className="relative mr-2">
+              <div onClick={openDatePicker}>
                 <Dropdown
                   fillType="filled"
                   textColor="textLight"
-                  fillColor="adminPortalBg"
+                  fillColor={endDate ? 'secondary' : 'adminPortalBg'}
                   placeholder={dateDropdownValue || 'Date added'}
-                  labelColor="textMid"
+                  labelColor={endDate ? 'white' : 'textMid'}
                   list={[]}
                   onChange={(item) => {}}
-                  className="text-textLight w-56 text-sm"
+                  className="w-56 text-sm text-white"
                 />
               </div>
-            )}
-            {filterDateAdded && (
-              <DatePicker
-                selected={startDate}
-                onChange={onChange}
-                startDate={startDate}
-                endDate={endDate}
-                selectsRange={true}
-                inline
-                shouldCloseOnSelect={true}
-              />
-            )}
-            <div className="mr-2 flex items-center gap-2">
+              {filterDateAdded && (
+                <div className="border-uiLight absolute left-0 top-full z-20 mt-2 rounded-md border bg-white p-3 shadow-lg">
+                  <DatePicker
+                    selected={pendingStartDate}
+                    onChange={onChange}
+                    startDate={pendingStartDate}
+                    endDate={pendingEndDate}
+                    selectsRange={true}
+                    inline
+                    monthsShown={2}
+                    calendarClassName="documents-date-range-picker"
+                  >
+                    <div className="flex justify-end gap-2 p-2">
+                      <button
+                        onClick={cancelDateFilter}
+                        type="button"
+                        className="text-textMid inline-flex items-center rounded-md border border-transparent px-4 py-2 text-sm font-medium outline-none hover:bg-gray-100"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        onClick={applyDateFilter}
+                        disabled={!pendingStartDate || !pendingEndDate}
+                        type="button"
+                        className="bg-secondary hover:bg-uiMid inline-flex items-center rounded-md border border-transparent px-4 py-2 text-sm font-medium text-white outline-none disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        Apply
+                      </button>
+                    </div>
+                  </DatePicker>
+                </div>
+              )}
+            </div>
+            <div className="relative mr-2 flex items-center gap-2">
               <SearchDropDown<string>
-                displayMenuOverlay={true}
-                className={'mr-1'}
+                className={'w-full'}
                 menuItemClassName={
-                  'w-11/12 left-4 h-60 overflow-y-scroll bg-adminPortalBg'
+                  'absolute left-0 right-0 z-30 mt-1 max-h-72 overflow-y-auto border border-gray-200 shadow-lg'
                 }
                 options={sortByClientStatusOptions}
                 selectedOptions={clientStatusValues}
@@ -338,7 +369,7 @@ export default function Documents() {
               <button
                 onClick={() => clearFilters()}
                 type="button"
-                className="text-secondary hover:bg-secondary outline-none inline-flex w-full items-center rounded-md border border-transparent px-4 py-2 text-sm font-medium hover:text-white"
+                className="text-secondary hover:bg-secondary inline-flex w-full items-center rounded-md border border-transparent px-4 py-2 text-sm font-medium outline-none hover:text-white"
               >
                 Clear All
               </button>

@@ -7,9 +7,9 @@ interface TeamLeadClinicProps {
   clinicIds?: string[];
 }
 
-export const TeamLeadClinics: React.FC<TeamLeadClinicProps> = ({
-  clinicIds,
-}) => {
+export const TeamLeadClinics: React.FC<
+  React.PropsWithChildren<TeamLeadClinicProps>
+> = ({ clinicIds }) => {
   const [clinics, setClinics] = useState([]);
   const { data: clinicsData } = useQuery(GetAllPortalClinics, {
     fetchPolicy: 'cache-and-network',
@@ -26,8 +26,8 @@ export const TeamLeadClinics: React.FC<TeamLeadClinicProps> = ({
 
   return (
     <div>
-      <div className="border-l-secondary  border-secondary m-10 mb-10  rounded-2xl border-2 border-l-8  bg-white lg:min-w-0 lg:flex-1">
-        <div className="h-full py-2 px-4 sm:px-6 lg:px-8">
+      <div className="border-secondary  border-l-secondary m-10 mb-10  rounded-2xl border-2 border-l-8  bg-white lg:min-w-0 lg:flex-1">
+        <div className="h-full px-4 py-2 sm:px-6 lg:px-8">
           <div className="flex flex-row border-b-4 border-dashed pb-0">
             <Typography
               type={'h2'}
@@ -63,7 +63,7 @@ export const TeamLeadClinics: React.FC<TeamLeadClinicProps> = ({
           )}
 
           <Alert
-            className={'mt-5 mb-3'}
+            className={'mb-3 mt-5'}
             message={`To edit the Team Leads's clinic, go to the clinic(s) above & change the Team Lead assigned `}
             type={'info'}
           />

@@ -3,7 +3,7 @@ import P1 from '@/assets/pillar/p1.svg';
 import { Alert, FormInput, Typography } from '@ecdlink/ui';
 import { ChangeEvent, useMemo, useState } from 'react';
 import { DynamicFormProps } from '../../../dynamic-form';
-import { ReactComponent as Polly } from '@/assets/momImageSvg.svg';
+import Polly from '@/assets/momImageSvg.svg?react';
 import { activitiesColours } from '../../../../activities-list';
 import { replaceBraces } from '@ecdlink/core';
 

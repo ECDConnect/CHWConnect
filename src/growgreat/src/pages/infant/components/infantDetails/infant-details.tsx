@@ -22,7 +22,9 @@ import { staticDataSelectors } from '@store/static-data';
 import { getPreviousAndNextMonths } from '@ecdlink/core';
 import { getVisitDates } from '@/utils/infant/infantVisit.utils';
 
-export const InfantDetails: React.FC<EditInfantDetailsProps> = ({
+export const InfantDetails: React.FC<
+  React.PropsWithChildren<EditInfantDetailsProps>
+> = ({
   onSubmit,
   numberOfChildren,
   multipleChildrenCount,
@@ -98,6 +100,14 @@ export const InfantDetails: React.FC<EditInfantDetailsProps> = ({
     end: currentDate,
   });
   const { isValid } = useFormState({ control: infantDetailsFormControl });
+
+  useEffect(() => {
+    if (name) {
+      setInfantDetailsFormValue('firstName', name, {
+        shouldValidate: true,
+      });
+    }
+  }, [name, setInfantDetailsFormValue]);
 
   // Set the gender button group to the correct value when genderId prop changes
   useEffect(() => {
@@ -222,7 +232,7 @@ export const InfantDetails: React.FC<EditInfantDetailsProps> = ({
         <div className="flex items-center gap-1">
           <DatePicker
             placeholderText={'Please select a date'}
-            className="text-textMid bg-uiBg focus:border-primary focus:ring-primary mt-1 w-full rounded-md border-none text-lg shadow-sm"
+            className="bg-uiBg text-textMid focus:border-primary focus:ring-primary mt-1 w-full rounded-md border-none text-lg shadow-sm"
             selected={myDay}
             onChange={(date: Date) => setMyDay(date || currentDate)}
             dateFormat="dd"
@@ -244,7 +254,7 @@ export const InfantDetails: React.FC<EditInfantDetailsProps> = ({
           />
           <DatePicker
             placeholderText={'Please select a date'}
-            className="text-textMid bg-uiBg focus:border-primary focus:ring-primary mt-1 w-full rounded-md border-none text-lg shadow-sm"
+            className="bg-uiBg text-textMid focus:border-primary focus:ring-primary mt-1 w-full rounded-md border-none text-lg shadow-sm"
             selected={myMonth}
             onChange={(date: Date) => onChangeMonth(date || currentDate)}
             renderCustomHeader={() => <></>}

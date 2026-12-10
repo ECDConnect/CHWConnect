@@ -15,7 +15,7 @@ import ROUTES from '@/routes/routes';
 import { getInfantById } from '@/store/infant/infant.selectors';
 import { getDateWithoutTimeZone, VisitDto } from '@ecdlink/core';
 
-export const PastVisits: React.FC = () => {
+export const PastVisits: React.FC<React.PropsWithChildren<unknown>> = () => {
   const { isOnline } = useOnlineStatus();
 
   const history = useHistory();

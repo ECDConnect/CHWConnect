@@ -34,7 +34,7 @@ import { ReferralsTab } from './referrals-tab';
 import { ContactTab } from './contact-tab';
 import { visitSteps } from './visits-tab/walkthrough/steps';
 import { SuccessCard } from '@/components/success-card/success-card';
-import { ReactComponent as AwardIcon } from '@/assets/awardIcon.svg';
+import AwardIcon from '@/assets/awardIcon.svg?react';
 import {
   Document,
   InfantDto,
@@ -47,7 +47,7 @@ import { progressSteps } from './progress-tab/walkthrough/steps';
 import { infantActions, infantThunkActions } from '@/store/infant';
 import { useAppDispatch } from '@/store';
 import { referralsSteps } from './referrals-tab/walkthrough/steps';
-import { ReactComponent as PollyNeutral } from '@/assets/pollyNeutral.svg';
+import PollyNeutral from '@/assets/pollyNeutral.svg?react';
 import { InfantModelInput } from '@/../../../packages/graphql/lib';
 import { documentActions, documentThunkActions } from '@/store/document';
 import { FileTypeEnum, WorkflowStatusEnum } from '@ecdlink/graphql';
@@ -66,8 +66,12 @@ import {
   clientTabKeyMap,
   ClientTabTypes,
 } from '@/pages/client/clients-tab/filters';
+import {
+  DUMMY_INFANT_FIRST_NAME,
+  dummyInfantWalkthroughLabel,
+} from './walkthrough/profile-dummy';
 
-export const InfantProfile: React.FC = () => {
+export const InfantProfile: React.FC<React.PropsWithChildren<unknown>> = () => {
   const [isInfoPage, setIsInfoPage] = useState(false);
   const user = useSelector(userSelectors.getUser);
   const { getWorkflowStatusIdByEnum, getDocumentTypeIdByEnum } =
@@ -479,7 +483,7 @@ export const InfantProfile: React.FC = () => {
       <TabList
         id={getStringFromClassNameOrId(visitSteps[0].target)}
         tabClassName="min-w-0 w-24"
-        className="bg-uiBg border-uiLight fixed z-20 w-full border-b"
+        className="border-uiLight bg-uiBg fixed z-20 w-full border-b"
         tabItems={tabItems}
         setSelectedIndex={state?.activeTabIndex ?? 0}
         tabSelected={(tab) =>
@@ -528,7 +532,13 @@ export const InfantProfile: React.FC = () => {
       <Joyride
         steps={steps.map((item) => ({
           ...item,
-          content: replaceBraces(String(item?.content), infantName || ''),
+          // Always use dummy name in tour copy so content is not caseload-specific.
+          content: replaceBraces(
+            String(item?.content),
+            walkthroughState?.isTourActive
+              ? DUMMY_INFANT_FIRST_NAME
+              : infantName || ''
+          ),
         }))}
         run={walkthroughState?.isTourActive}
         stepIndex={walkthroughStepIndex}
@@ -552,6 +562,8 @@ export const InfantProfile: React.FC = () => {
         title={
           isInfoPage
             ? infoPageTitle
+            : walkthroughState?.isTourActive
+            ? dummyInfantWalkthroughLabel
             : `${!!caregiverName ? caregiverName + ' &' : ''} ${infantName}`
         }
         backgroundColour="white"

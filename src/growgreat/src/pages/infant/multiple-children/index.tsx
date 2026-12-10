@@ -21,7 +21,9 @@ import { useClientProfileDialog } from '@/pages/client/clients-tab/client-list';
 import { InfantDto, MotherDto, getAvatarColor } from '@ecdlink/core';
 import { getMotherByCaregiverIdSelector } from '@/store/mother/mother.selectors';
 
-export const MultipleChildren: React.FC = () => {
+export const MultipleChildren: React.FC<
+  React.PropsWithChildren<unknown>
+> = () => {
   const { infantId, caregiverId } = useParams<{
     infantId: string;
     caregiverId: string;

@@ -19,7 +19,7 @@ export interface FormFieldProps {
   defaultValue?: any;
 }
 
-const FormField: React.FC<FormFieldProps> = ({
+const FormField: React.FC<React.PropsWithChildren<FormFieldProps>> = ({
   label,
   subLabel,
   nameProp,

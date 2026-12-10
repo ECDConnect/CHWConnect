@@ -20,5 +20,7 @@ export interface MenuListDataItem<T = {}> extends Omit<ListItem, 'subTitle'> {
   rightIconClassName?: string;
   extraData?: T;
   subTitle?: string | ReactElement;
-  svgIcon?: React.ComponentType<React.SVGProps<SVGSVGElement>>;
+  svgIcon?: React.ComponentType<
+    React.PropsWithChildren<React.SVGProps<SVGSVGElement>>
+  >;
 }

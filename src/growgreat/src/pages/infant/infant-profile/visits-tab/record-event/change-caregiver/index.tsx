@@ -84,13 +84,13 @@ export const ChangeCaregiver = ({
     [infant?.user?.dateOfBirth, infant?.user?.id, isAlreadyClient, onSubmit]
   );
 
-  const handleOnSubmitMotherContactInformation = useCallback((data) => {
+  const handleOnSubmitMotherContactInformation = useCallback((data: any) => {
     setMotherContactInformationData(data);
     setStep(2);
   }, []);
 
   const handleOnSubmitCaregiverAddress = useCallback(
-    async (caregiverAddress) => {
+    async (caregiverAddress: any) => {
       const newCaregiverId = newGuid();
       const input: InfantModelInput = {
         userId: infant?.user?.id,

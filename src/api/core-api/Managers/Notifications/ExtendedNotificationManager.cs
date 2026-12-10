@@ -337,6 +337,26 @@ namespace EcdLink.Api.CoreApi.Managers.Notifications
                 relatedEntities: new List<RelatedEntity> { new RelatedEntity(referralId, "VisitDataStatus") });
         }
 
+        public async Task<bool> SendGGMaternalDistressInfantNotification(
+        [Service] ApplicationUserManager userManager,
+        [Service] INotificationService notificationService, string userId, string caregiverFirstName, string infantUserId, Guid referralId)
+        {
+            List<TagsReplacements> replacements = new List<TagsReplacements>();
+            replacements.Add(new TagsReplacements()
+            {
+                FindValue = "CaregiverFirstName",
+                ReplacementValue = caregiverFirstName
+            });
+            replacements.Add(new TagsReplacements()
+                {
+                    FindValue = "infantId",
+                    ReplacementValue = infantUserId
+            });
+           var userToSend = userManager.FindByIdAsync(userId).Result;
+            return await notificationService.SendNotificationAsync(null, TemplateTypeConstants.GGMaternalDistressInfant, DateTime.Now.Date, userToSend, "", MessageStatusConstants.Amber, replacements, null, false, true, null,
+                relatedEntities: new List<RelatedEntity> { new RelatedEntity(referralId, "VisitDataStatus") });
+        }
+
         public async Task<bool> SendGGSubstanceAbuseNotification(
         [Service] ApplicationUserManager userManager,
         [Service] INotificationService notificationService, string userId, string caregiverFirstName, string motherUserId, Guid referralId)
@@ -415,6 +435,79 @@ namespace EcdLink.Api.CoreApi.Managers.Notifications
                 var userToSend = userManager.FindByIdAsync(userId).Result;
             return await notificationService.SendNotificationAsync(null, TemplateTypeConstants.GGClinicVisitsNotUpToDateInfant, DateTime.Now.Date, userToSend, "", MessageStatusConstants.Red, replacements, null, false, true, null,
                 relatedEntities: new List<RelatedEntity> { new RelatedEntity(referralId, "VisitDataStatus") });
+        }
+
+        /// <summary>
+        /// Sent when a client has more than one open referral. Uses ProfileUrl so one template can deep-link mother or infant.
+        /// </summary>
+        public async Task<bool> SendGGMultipleReferralsNotification(
+            [Service] ApplicationUserManager userManager,
+            [Service] INotificationService notificationService,
+            string userId,
+            string clientFirstName,
+            int noOfReferrals,
+            string profileUrl,
+            string clientUserId,
+            Guid referralId)
+        {
+            var replacements = new List<TagsReplacements>
+            {
+                new TagsReplacements
+                {
+                    FindValue = "ClientFirstName",
+                    ReplacementValue = clientFirstName
+                },
+                new TagsReplacements
+                {
+                    FindValue = "NoOfReferrals",
+                    ReplacementValue = noOfReferrals.ToString()
+                },
+                new TagsReplacements
+                {
+                    FindValue = "ProfileUrl",
+                    ReplacementValue = profileUrl
+                },
+                // Support Action shapes that use motherId / infantId placeholders
+                new TagsReplacements
+                {
+                    FindValue = "motherId",
+                    ReplacementValue = clientUserId
+                },
+                new TagsReplacements
+                {
+                    FindValue = "infantId",
+                    ReplacementValue = clientUserId
+                },
+            };
+
+            var userToSend = await userManager.FindByIdAsync(userId);
+
+            // Expire only this client's prior multi-referral notice (via related ApplicationUser), then re-send with updated count.
+            // Avoid expireOldMessagesOfType — that would clear multi-referral notices for all of this HCW's clients.
+            await notificationService.ExpireNotificationsTypesForUser(
+                userId,
+                TemplateTypeConstants.GGMultipleReferrals,
+                searchCriteria: null,
+                protocol: null,
+                relatedToUserId: Guid.Parse(clientUserId));
+
+            return await notificationService.SendNotificationAsync(
+                null,
+                TemplateTypeConstants.GGMultipleReferrals,
+                DateTime.Now.Date,
+                userToSend,
+                "",
+                MessageStatusConstants.Red,
+                replacements,
+                null,
+                expireOldMessagesOfType: false,
+                dontSendIfExists: false,
+                searchCriteria: null,
+                relatedEntities: new List<RelatedEntity>
+                {
+                    new RelatedEntity(referralId, "VisitDataStatus"),
+                    new RelatedEntity(Guid.Parse(clientUserId), "ApplicationUser")
+                });
         }
     }
 }

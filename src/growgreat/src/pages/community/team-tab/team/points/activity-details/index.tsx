@@ -23,7 +23,7 @@ import {
 import { communitySelectors } from '@/store/community';
 import { useThunkFetchCall } from '@/hooks/useThunkFetchCall';
 import { ActivitySectionName } from '@/constants/Community';
-import { ReactComponent as PollyImpressed } from '@/assets/pollyImpressed.svg';
+import PollyImpressed from '@/assets/pollyImpressed.svg?react';
 import { AddBreastFeedingClubRouteState } from '@/pages/community/breastfeeding-clubs-tab/add-breastfeeding-club/types';
 
 export const TeamPointsActivityDetails = () => {

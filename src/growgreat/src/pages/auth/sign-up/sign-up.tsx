@@ -64,7 +64,7 @@ const headerSlide: HeaderSlide[] = [
   },
 ];
 
-export const SignUp: React.FC = () => {
+export const SignUp: React.FC<React.PropsWithChildren<unknown>> = () => {
   const appDispatch = useAppDispatch();
   const {
     watch,
@@ -207,7 +207,7 @@ export const SignUp: React.FC = () => {
           )}
 
           <Button
-            className={'mt-4 mb-4'}
+            className={'mb-4 mt-4'}
             type={'outlined'}
             color={'primary'}
             background={'transparent'}
@@ -366,7 +366,7 @@ export const SignUp: React.FC = () => {
           <Divider
             title={'Already have a CHW Connect account?'}
             dividerType={'solid'}
-            className={'mt-2 mb-2 bg-white'}
+            className={'mb-2 mt-2 bg-white'}
           />
 
           <Button
@@ -429,7 +429,7 @@ export const SignUp: React.FC = () => {
         </Dialog>
         {!isOnline && (
           <Alert
-            className={'mt-5 mb-3'}
+            className={'mb-3 mt-5'}
             title="Your internet connection is unstable."
             type={'warning'}
           />

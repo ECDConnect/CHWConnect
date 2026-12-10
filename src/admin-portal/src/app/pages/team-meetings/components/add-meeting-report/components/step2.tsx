@@ -14,7 +14,7 @@ interface Step2Props {
   setReportIssue?: (item: string) => void;
   reportissue?: string;
 }
-export const Step2: React.FC<Step2Props> = ({
+export const Step2: React.FC<React.PropsWithChildren<Step2Props>> = ({
   handleNextButton,
   setPositiveStory,
   positiveStory,
@@ -49,7 +49,7 @@ export const Step2: React.FC<Step2Props> = ({
         <Button
           type="filled"
           color="secondary"
-          className={'mt-1 mb-2 w-full'}
+          className={'mb-2 mt-1 w-full'}
           onClick={handleNextButton}
           disabled={disableButton}
         >

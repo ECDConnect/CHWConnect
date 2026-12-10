@@ -47,6 +47,18 @@ export interface TableProps {
   columns: Icolumn[];
   rows: Irow[];
   rowsPerPage?: number;
+  /**
+   * Total number of rows matching the current filters, when `rows` is only the current
+   * server-fetched page rather than the full result set. Defaults to `rows.length`, which
+   * is correct as long as `rows` holds everything (the table's built-in client-side paging).
+   */
+  totalRows?: number;
+  /**
+   * The page number `rows` currently holds, only relevant alongside `totalRows`. Lets the
+   * caller reset back to page 1 (or otherwise resync) when filters change - without this the
+   * table's own page counter and the caller's fetched page can drift apart.
+   */
+  currentPage?: number;
   search?: FormFieldProps<FieldValues>;
   actionButton?: ActionButton;
   bulkActions?: BulkAction[];

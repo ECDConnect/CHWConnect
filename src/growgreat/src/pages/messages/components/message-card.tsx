@@ -20,7 +20,9 @@ interface MessageCardProps extends ComponentBaseProps {
   onAction: () => void;
 }
 
-export const MessageCard: React.FC<MessageCardProps> = ({
+export const MessageCard: React.FC<
+  React.PropsWithChildren<MessageCardProps>
+> = ({
   status,
   title,
   message,

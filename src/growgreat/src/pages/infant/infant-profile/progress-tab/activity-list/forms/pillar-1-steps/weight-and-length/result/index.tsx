@@ -10,9 +10,9 @@ import {
   useState,
 } from 'react';
 import { DynamicFormProps } from '../../../dynamic-form';
-import { ReactComponent as Polly } from '@/assets/momImageSvg.svg';
+import Polly from '@/assets/momImageSvg.svg?react';
 import { SuccessCard } from '@/components/success-card/success-card';
-import { ReactComponent as CelebrateIcon } from '@/assets/celebrateIcon.svg';
+import CelebrateIcon from '@/assets/celebrateIcon.svg?react';
 import { GrowthChart } from './chart';
 import { DataSetType, WeightOrHeightForAgeProps } from './chart.types';
 
@@ -860,7 +860,7 @@ export const WeightAndLengthResultStep = ({
   }, [setEnableButton]);
 
   const getMapData = useCallback(
-    (question) => {
+    (question: any) => {
       var mapData: xAxisData[] = [];
 
       const dateOfBirth = infant?.user?.dateOfBirth as string;

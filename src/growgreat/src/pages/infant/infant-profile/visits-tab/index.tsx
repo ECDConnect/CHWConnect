@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo } from 'react';
-import { useWindowSize } from '@reach/window-size';
+import { useWindowSize } from 'react-use';
 
 import {
   Alert,
@@ -37,9 +37,9 @@ import {
 import { infantActions, infantThunkActions } from '@/store/infant';
 import { InfantProfileParams } from '../infant-profile.types';
 import { SuccessCard } from '@/components/success-card/success-card';
-import { ReactComponent as CelebrateIcon } from '@/assets/celebrateIcon.svg';
+import CelebrateIcon from '@/assets/celebrateIcon.svg?react';
 import { InfantActions } from '@/store/infant/infant.actions';
-import { ReactComponent as PollyImpressed } from '@/assets/pollyImpressed.svg';
+import PollyImpressed from '@/assets/pollyImpressed.svg?react';
 import { EventRecordType } from '@ecdlink/graphql';
 import { useRequestResponseDialog } from '@/hooks/useRequestResponseDialog';
 import { visitSteps as walkthroughSteps } from './walkthrough/steps';
@@ -76,7 +76,7 @@ export const filterArrayBeforeId = (arr: VisitDto[], id: string) => {
   return index !== -1 ? sortedArray.slice(0, index) : [];
 };
 
-export const VisitsTab: React.FC = () => {
+export const VisitsTab: React.FC<React.PropsWithChildren<unknown>> = () => {
   const { height } = useWindowSize();
 
   const history = useHistory();
@@ -505,7 +505,7 @@ export const VisitsTab: React.FC = () => {
     if (!wasAddingAdditionalVisit && isAddingAdditionalVisit) {
       return dialog({
         color: 'transparent',
-        render: () => {},
+        render: () => null,
       });
     }
   }, [dialog, isAddingAdditionalVisit, wasAddingAdditionalVisit]);
@@ -639,7 +639,6 @@ export const VisitsTab: React.FC = () => {
                 weight="skinny"
                 text="Use this if the client needs additional support from you"
                 color="textMid"
-                className="text-sm"
               />
             </div>
             <Button
@@ -686,7 +685,7 @@ export const VisitsTab: React.FC = () => {
           />
         </div>
       )}
-      <div className="mx-4 mt-7 mb-4 flex h-full items-end">
+      <div className="mx-4 mb-4 mt-7 flex h-full items-end">
         <Button
           id={getStringFromClassNameOrId(walkthroughSteps[2].target)}
           type="outlined"

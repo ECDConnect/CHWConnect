@@ -57,11 +57,9 @@ import { infantSelectors } from '@/store/infant';
 import { communitySelectors } from '@/store/community';
 import { OfflineCard } from '@/components/offline-card/offline-card';
 
-export const CalendarAddEvent: React.FC<CalendarAddEventProps> = ({
-  event: eventProps,
-  onUpdated,
-  onCancel,
-}) => {
+export const CalendarAddEvent: React.FC<
+  React.PropsWithChildren<CalendarAddEventProps>
+> = ({ event: eventProps, onUpdated, onCancel }) => {
   const [model, setModel] = useState<CalendarEventModel>();
 
   const appDispatch = useAppDispatch();
@@ -519,7 +517,12 @@ export const CalendarAddEvent: React.FC<CalendarAddEventProps> = ({
                 }
                 minDate={minDate}
                 maxDate={maxDate}
-                showTimeInput={!getEventFormValues().allDay}
+                showTimeSelect={!getEventFormValues().allDay}
+                timeFormat="HH:mm"
+                timeIntervals={30}
+                onFocus={(e) => e.target.blur()}
+                onKeyDown={(e) => e.preventDefault()}
+                onChangeRaw={(e) => e.preventDefault()}
               />
             </div>
             <div className="mb-4">
@@ -538,7 +541,12 @@ export const CalendarAddEvent: React.FC<CalendarAddEventProps> = ({
                 }
                 minDate={minDate}
                 maxDate={maxDate}
-                showTimeInput={!getEventFormValues().allDay}
+                showTimeSelect={!getEventFormValues().allDay}
+                timeFormat="HH:mm"
+                timeIntervals={30}
+                onFocus={(e) => e.target.blur()}
+                onKeyDown={(e) => e.preventDefault()}
+                onChangeRaw={(e) => e.preventDefault()}
               />
             </div>
             <div className="mb-4">

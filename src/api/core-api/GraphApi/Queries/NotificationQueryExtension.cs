@@ -1,5 +1,7 @@
 using EcdLink.Api.CoreApi.GraphApi.Models;
+using ECDLink.Abstractrions.Constants;
 using ECDLink.Abstractrions.GraphQL.Enums;
+using ECDLink.ContentManagement.Repositories;
 using ECDLink.Core.Services.Interfaces;
 using ECDLink.DataAccessLayer.Context;
 using ECDLink.DataAccessLayer.Entities;
@@ -36,6 +38,8 @@ namespace EcdLink.Api.CoreApi.GraphApi.Queries
             [Service] IHttpContextAccessor contextAccessor,
             [Service] ApplicationUserManager userManager,
             [Service] INotificationService notificationService,
+            [Service] ContentManagementRepository contentRepo,
+            [Service] ILocaleService<Language> localeService,
             IGenericRepositoryFactory repoFactory,
             string userId, bool inApp = true, string protocol = "")
         {
@@ -114,6 +118,23 @@ namespace EcdLink.Api.CoreApi.GraphApi.Queries
             if (!string.IsNullOrWhiteSpace(protocol))
             {
                 logs = logs.Where(y => y.MessageProtocol.ToLower() == protocol).ToList();
+            }
+
+            // "Add a topic" notifications would otherwise sit until their natural expiry on the 8th of
+            // the month - dismiss them as soon as a topic has been added for the month they reference.
+            var topicNotifications = logs.Where(x => x.MessageTemplateType == TemplateTypeConstants.NextMonthMeetingTopicNotAdded && x.MessageEndDate.HasValue).ToList();
+            if (topicNotifications.Any())
+            {
+                var languageId = localeService.GetLocale("en-za")?.Id ?? Guid.Empty;
+                foreach (var topicNotification in topicNotifications)
+                {
+                    var monthTitle = topicNotification.MessageEndDate.Value.ToString("MMMM yyyy");
+                    if (contentRepo.GetByValueKey("Topic", "title", monthTitle, languageId).Any())
+                    {
+                        notificationService.DisableNotification(topicNotification.Id.ToString()).Wait();
+                        logs.Remove(topicNotification);
+                    }
+                }
             }
 
             foreach (var item in logs)

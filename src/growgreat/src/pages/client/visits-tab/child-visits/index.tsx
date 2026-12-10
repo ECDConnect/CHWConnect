@@ -13,7 +13,7 @@ import Infant from '@/assets/infant.svg';
 import { getAvatarColor, InfantDto } from '@ecdlink/core';
 import SearchHeader from '@/components/search-header/search-header';
 import { IconInformationIndicator } from '@/components/icon-information-indicator/icon-information-indicator';
-import { ReactComponent as BinocularsIcon } from '@/assets/binocularsIcon.svg';
+import BinocularsIcon from '@/assets/binocularsIcon.svg?react';
 import {
   ageOptions,
   SortBy,
@@ -27,7 +27,7 @@ import {
 } from '../../clients-tab/filters';
 import { useVisitsDueThisWeek } from '@/hooks/useVisitsDueThisWeek';
 
-export const ChildVisits: React.FC = () => {
+export const ChildVisits: React.FC<React.PropsWithChildren<unknown>> = () => {
   const [search, setSearch] = useState('');
   const [searchTextActive, setSearchTextActive] = useState(false);
   const [infantsList, setInfantsList] = useState<

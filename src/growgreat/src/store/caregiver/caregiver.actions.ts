@@ -10,49 +10,12 @@ import { RootState, ThunkApiType } from '../types';
 import { CaregiverContactHistory, MergedCaregiver } from './caregiver.types';
 
 export const CaregiverActions = {
-  GET_CAREGIVERS: 'getCaregivers',
   GET_CAREGIVERS_HEALTH_CARE_WORKER: 'getCaregiversHealthCareWorker',
   UPDATE_CONTACT_HISTORY: 'updateContactCaregiverHistory',
   ADD_CONTACT_HISTORY: 'addContactCaregiverHistory',
   GET_CAREGIVER_CLIENTS: 'getCaregiverClients',
   GET_ALL_CAREGIVER_CLIENTS: 'getAllCaregiverClients',
 };
-
-export const getCaregivers = createAsyncThunk<
-  CaregiverDto[],
-  // eslint-disable-next-line @typescript-eslint/ban-types
-  {},
-  ThunkApiType<RootState>
->(CaregiverActions.GET_CAREGIVERS, async (_, { getState, rejectWithValue }) => {
-  const {
-    auth: { userAuth },
-    caregivers: { caregivers: caregiversCache },
-  } = getState();
-
-  if (!caregiversCache) {
-    try {
-      let caregivers: CaregiverDto[] | undefined;
-
-      if (userAuth?.auth_token) {
-        caregivers = await new CaregiverService(
-          userAuth?.auth_token
-        ).getCaregivers();
-      } else {
-        return rejectWithValue('no access token, profile check required');
-      }
-
-      if (!caregivers) {
-        return rejectWithValue('Error getting caregivers');
-      }
-
-      return caregivers;
-    } catch (err) {
-      return rejectWithValue(err);
-    }
-  } else {
-    return caregiversCache;
-  }
-});
 
 export const getCaregiversForHealthCareWorker = createAsyncThunk<
   CaregiverDto[],
@@ -65,10 +28,18 @@ export const getCaregiversForHealthCareWorker = createAsyncThunk<
     const {
       auth: { userAuth },
       caregivers: { caregivers: caregiversCache },
+      user: { user: userCache },
     } = getState();
 
-    // Return cached data immediately if present
-    if (caregiversCache && caregiversCache.length > 0) {
+    const cacheBelongsToAuthUser =
+      !!userAuth?.id && (!userCache?.id || userCache.id === userAuth.id);
+
+    // Return cached data immediately if present and for this user
+    if (
+      cacheBelongsToAuthUser &&
+      caregiversCache &&
+      caregiversCache.length > 0
+    ) {
       return caregiversCache;
     }
 
@@ -229,10 +200,18 @@ export const getAllCaregiverClients = createAsyncThunk<
     const {
       auth: { userAuth },
       caregivers: { caregiverClientsList: caregiversCache },
+      user: { user: userCache },
     } = getState();
 
-    // Return cached data immediately if present
-    if (caregiversCache && caregiversCache.length > 0) {
+    // Only reuse offline clients when they belong to the authenticated user
+    const cacheBelongsToAuthUser =
+      !!userAuth?.id && (!userCache?.id || userCache.id === userAuth.id);
+
+    if (
+      cacheBelongsToAuthUser &&
+      caregiversCache &&
+      caregiversCache.length > 0
+    ) {
       return caregiversCache;
     }
 

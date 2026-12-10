@@ -9,7 +9,7 @@ export interface PasswordFormProps {
   register: UseFormRegister<any>;
 }
 
-const PasswordForm: React.FC<PasswordFormProps> = ({
+const PasswordForm: React.FC<React.PropsWithChildren<PasswordFormProps>> = ({
   formKey,
   isEdit = false,
   errors,
@@ -18,7 +18,7 @@ const PasswordForm: React.FC<PasswordFormProps> = ({
   return (
     <form key={formKey}>
       <div className="space-y-8 divide-y divide-gray-200">
-        <div className="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
+        <div className="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-6">
           <div className="sm:col-span-6">
             <FormField
               label={isEdit ? 'Reset Password' : ''}

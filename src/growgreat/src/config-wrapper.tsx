@@ -21,14 +21,12 @@ import { documentSelectors } from './store/document';
 import { authSelectors } from './store/auth';
 import { syncThunkActions } from './store/sync';
 
-const ConfigWrapper: React.FC = () => {
+const ConfigWrapper: React.FC<React.PropsWithChildren<unknown>> = () => {
   const { loading } = useConfig();
   const [loader, setLoader] = useState(true);
 
   const isDevelopmentMode =
-    !process.env.NODE_ENV ||
-    process.env.NODE_ENV === 'development' ||
-    window.location.hostname === 'localhost';
+    import.meta.env.DEV || window.location.hostname === 'localhost';
 
   useEffect(() => {
     if (!loading) {

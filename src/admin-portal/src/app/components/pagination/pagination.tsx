@@ -8,7 +8,7 @@ export interface PaginationProps {
   responseData: (values: any[]) => void;
 }
 
-const Pagination: React.FC<PaginationProps> = ({
+const Pagination: React.FC<React.PropsWithChildren<PaginationProps>> = ({
   recordsPerPage,
   items,
   responseData,
@@ -124,7 +124,7 @@ const Pagination: React.FC<PaginationProps> = ({
                     key={index}
                     className={
                       currentPage === page
-                        ? 'bg-uiMidDark border-uiMidDark relative z-10 inline-flex items-center border px-4 py-2 text-sm font-medium text-white'
+                        ? 'border-uiMidDark bg-uiMidDark relative z-10 inline-flex items-center border px-4 py-2 text-sm font-medium text-white'
                         : 'relative inline-flex items-center border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-500 hover:bg-gray-50'
                     }
                     onClick={(e) => {

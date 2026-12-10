@@ -14,7 +14,7 @@ import { DynamicFormProps } from '../../dynamic-form';
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import { replaceBraces, useDialog } from '@ecdlink/core';
 import { activitiesColours } from '../../../activities-list';
-import { ReactComponent as CelebrateIcon } from '@/assets/celebrateIcon.svg';
+import CelebrateIcon from '@/assets/celebrateIcon.svg?react';
 import { SuccessCard } from '@/components/success-card/success-card';
 import { showDialog } from './dialog';
 import { getNextDateByDay } from '@ecdlink/core';
@@ -179,7 +179,7 @@ export const ChildDocumentationStep = ({
   ];
 
   const onOptionSelected = useCallback(
-    (value, index) => {
+    (value: any, index: any) => {
       const currentQuestion = questions[index];
 
       let updatedQuestions = questions.map((question) => {
@@ -247,7 +247,7 @@ export const ChildDocumentationStep = ({
   );
 
   const setInitialAnswers = useCallback(
-    (hasBirthCertificate, idNumber) => {
+    (hasBirthCertificate: any, idNumber: any) => {
       const birthCertificateQuestion = questions[0];
       const idNumberQuestion = questions[1];
       const csgQuestion = questions[2];

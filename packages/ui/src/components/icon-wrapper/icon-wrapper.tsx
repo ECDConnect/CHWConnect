@@ -10,12 +10,9 @@ interface IconWrapperProps extends ComponentBaseProps {
   iconColor: Colours;
 }
 
-export const IconWrapper: React.FC<IconWrapperProps> = ({
-  icon,
-  iconBorderColor,
-  iconColor,
-  className,
-}) => {
+export const IconWrapper: React.FC<
+  React.PropsWithChildren<IconWrapperProps>
+> = ({ icon, iconBorderColor, iconColor, className }) => {
   return (
     <div className={styles.wrapperContainer}>
       <div

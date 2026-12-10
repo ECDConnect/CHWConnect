@@ -25,6 +25,9 @@ export interface HealthCareWorkerDto extends EntityBase {
   shareContactInfo: boolean;
   isNewAtClinic: boolean;
   synced?: boolean;
+  // TESTING AID ONLY. Populated only in non-production environments where the backend
+  // has "Security:ExposeInvitationLinkForTesting" enabled.
+  invitationLink?: string;
   // TODO - Remove the team lead fields
   teamLeadId?: string;
   teamLead?: {

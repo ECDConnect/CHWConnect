@@ -15,8 +15,8 @@ import { useCallback, useMemo, useState } from 'react';
 import { HealthPromotion } from '../../components/health-promotion';
 import { replaceBraces } from '@ecdlink/core';
 import AntenatalCareSvg from '@/assets/antenatalCare.svg';
-import { ReactComponent as PollyHappy } from '@/assets/pollyHappy.svg';
-import { ReactComponent as PollySad } from '@/assets/pollySad.svg';
+import PollyHappy from '@/assets/pollyHappy.svg?react';
+import PollySad from '@/assets/pollySad.svg?react';
 
 export const ClinicVisitsUpToDateStep = ({
   mother,
@@ -45,7 +45,7 @@ export const ClinicVisitsUpToDateStep = ({
   );
 
   const onOptionSelected = useCallback(
-    (value) => {
+    (value: any) => {
       setAnswer(value);
       setQuestions &&
         setQuestions([

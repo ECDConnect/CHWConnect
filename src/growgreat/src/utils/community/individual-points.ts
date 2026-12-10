@@ -1,16 +1,16 @@
 import { ComponentType, SVGProps } from 'react';
 import { Colours } from '@ecdlink/ui';
 
-import { ReactComponent as PollyHappy } from '@/assets/pollyHappy.svg';
-import { ReactComponent as PollyImpressed } from '@/assets/pollyImpressed.svg';
-import { ReactComponent as PollyCasual } from '@/assets/pollyCasual.svg';
+import PollyHappy from '@/assets/pollyHappy.svg?react';
+import PollyImpressed from '@/assets/pollyImpressed.svg?react';
+import PollyCasual from '@/assets/pollyCasual.svg?react';
 import { MaxIndividualPoints } from '@/constants/Community';
 
 export function getIndividualPointsUIDetails(
   currentPoints: number,
   type: 'month' | 'year'
 ): {
-  icon: ComponentType<SVGProps<SVGSVGElement>>;
+  icon: ComponentType<React.PropsWithChildren<SVGProps<SVGSVGElement>>>;
   mainColour: Colours;
   dashboardColour: Colours;
   backgroundColour: Colours;

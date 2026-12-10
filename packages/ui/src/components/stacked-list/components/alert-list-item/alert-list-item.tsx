@@ -11,10 +11,9 @@ export interface AlertListItemProps {
   onClickItem?: (item: any) => void;
 }
 
-export const AlertListItem: React.FC<AlertListItemProps> = ({
-  item,
-  onClickItem,
-}) => {
+export const AlertListItem: React.FC<
+  React.PropsWithChildren<AlertListItemProps>
+> = ({ item, onClickItem }) => {
   return (
     <div
       className={styles.menulistItemContainer}

@@ -7,10 +7,10 @@ import {
   Typography,
 } from '@ecdlink/ui';
 import { useSelector } from 'react-redux';
-import { ReactComponent as Badge } from '@ecdlink/ui/src/assets/badge/badge_neutral.svg';
-import { ReactComponent as PollyImpressed } from '@/assets/pollyImpressed.svg';
-import { ReactComponent as PollyNeutral } from '@/assets/pollyNeutral.svg';
-import { ReactComponent as PollyHappy } from '@/assets/pollyHappy.svg';
+import Badge from '@ecdlink/ui/src/assets/badge/badge_neutral.svg?react';
+import PollyImpressed from '@/assets/pollyImpressed.svg?react';
+import PollyNeutral from '@/assets/pollyNeutral.svg?react';
+import PollyHappy from '@/assets/pollyHappy.svg?react';
 import { useAppDispatch } from '@/store';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useThunkFetchCall } from '@/hooks/useThunkFetchCall';
@@ -31,16 +31,16 @@ import {
   COMMUNITY_WALKTHROUGH_STEPS,
   communityWalkthroughSteps,
 } from '../walkthrough/steps';
-import { useWindowSize } from '@reach/window-size';
-import { CommunityWalkthrough } from '../walkthrough';
+import { useWindowSize } from 'react-use';
 import { useWalkthroughContext } from '@/context/walkthrougContext';
+import { dummyClinic, dummyLeague } from '../walkthrough/community-dummy';
 
-export const LeagueTab: React.FC = () => {
+export const LeagueTab: React.FC<React.PropsWithChildren<unknown>> = () => {
   const [showAbove, setShowAbove] = useState<number>(1);
   const [showBelow, setShowBelow] = useState<number>(1);
 
-  const currentClinic = useSelector(communitySelectors.getClinicSelector);
-  const league = useSelector(communitySelectors.getLeagueSelector);
+  const realCurrentClinic = useSelector(communitySelectors.getClinicSelector);
+  const realLeague = useSelector(communitySelectors.getLeagueSelector);
 
   const topClinic = (
     isEndOfTheYear: boolean
@@ -79,10 +79,18 @@ export const LeagueTab: React.FC = () => {
   const today = new Date();
 
   const {
-    state: { run: isWalkthrough },
+    state: { run: isWalkthrough, tourActive },
   } = useWalkthroughContext();
 
-  const headerHeight = isWalkthrough ? 0 : 122;
+  const useWalkthroughData = isWalkthrough || tourActive;
+  const currentClinic = useWalkthroughData
+    ? (dummyClinic as unknown as typeof realCurrentClinic)
+    : realCurrentClinic;
+  const league = useWalkthroughData
+    ? (dummyLeague as unknown as typeof realLeague)
+    : realLeague;
+
+  const headerHeight = useWalkthroughData ? 0 : 122;
 
   const {
     isLoading: isLoadingLeague,
@@ -272,6 +280,10 @@ export const LeagueTab: React.FC = () => {
   }, [handleClinicPosition]);
 
   useEffect(() => {
+    // Never fetch with walkthrough dummy ids (not real UUIDs / not in DB)
+    if (useWalkthroughData) {
+      return;
+    }
     if (!!currentClinic?.league?.id) {
       appDispatch(
         getLeagueById({
@@ -280,9 +292,9 @@ export const LeagueTab: React.FC = () => {
         })
       );
     }
-  }, [appDispatch, currentClinic?.league?.id]);
+  }, [appDispatch, currentClinic?.league?.id, useWalkthroughData]);
 
-  if (isLoading && !isWalkthrough) {
+  if (isLoading && !useWalkthroughData) {
     return (
       <LoadingSpinner
         className="mt-6"
@@ -302,7 +314,6 @@ export const LeagueTab: React.FC = () => {
       className="flex flex-col overflow-auto p-4 pt-6"
       style={{ height: height - headerHeight }}
     >
-      <CommunityWalkthrough />
       <Typography type="h2" text={`${league?.name ?? ''} scoreboard`} />
       <Typography
         type="h4"
@@ -322,14 +333,14 @@ export const LeagueTab: React.FC = () => {
         />
       )}
       {!!league && !!league.clinics.length && (
-        <div>
+        <div
+          id={getStringFromClassNameOrId(
+            communityWalkthroughSteps[COMMUNITY_WALKTHROUGH_STEPS.TWO].target
+          )}
+        >
           {/* Show top clinic if not already included */}
           {!!league && userClinicPosition - showAbove > 0 && (
             <PointsDetailsCard
-              id={getStringFromClassNameOrId(
-                communityWalkthroughSteps[COMMUNITY_WALKTHROUGH_STEPS.TWO]
-                  .target
-              )}
               pointsEarned={topClinic(isEndOfTheYear).score}
               activityCount={topClinic(isEndOfTheYear).rank}
               hideActivityCount={!isToShowRanking}
@@ -356,7 +367,7 @@ export const LeagueTab: React.FC = () => {
               text="See more teams"
               textColor="primary"
               onClick={() => setShowAbove(showAbove + 5)}
-              className={'mt-3 mb-4 w-full rounded-2xl'}
+              className={'mb-4 mt-3 w-full rounded-2xl'}
             />
           )}
           {!isToShowRanking && (
@@ -375,16 +386,12 @@ export const LeagueTab: React.FC = () => {
               }
             />
           )}
-          <div
-            id={getStringFromClassNameOrId(
-              communityWalkthroughSteps[COMMUNITY_WALKTHROUGH_STEPS.TWO].target
-            )}
-          >
+          <div>
             {/* Show main group around users clinic */}
             {clinics
               .slice(
                 Math.max(userClinicPosition - showAbove, 0),
-                isWalkthrough ? 2 : userClinicPosition + showBelow + 1
+                useWalkthroughData ? 2 : userClinicPosition + showBelow + 1
               )
               .map((clinic) => {
                 const leagueRanking = isEndOfTheYear
@@ -455,7 +462,7 @@ export const LeagueTab: React.FC = () => {
                 text="See more teams"
                 textColor="primary"
                 onClick={() => setShowBelow(showBelow + 5)}
-                className={'mt-3 mb-4 w-full rounded-2xl'}
+                className={'mb-4 mt-3 w-full rounded-2xl'}
               />
             )}
         </div>

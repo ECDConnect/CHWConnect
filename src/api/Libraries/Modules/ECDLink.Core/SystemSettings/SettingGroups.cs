@@ -69,20 +69,6 @@
         {
             public const string ProxyGroupBase = "General.Proxies";
 
-            public static class Holiday
-            {
-                public const string ProxyGroupBase = "General.Proxies.Holiday";
-
-                public static class RapidApi
-                {
-                    public const string RapidApiGrouping = "General.Proxies.Holiday.RapidApi";
-                    public const string Name = "General.Proxies.Holiday.RapidApi.Name";
-                    public const string Url = "General.Proxies.Holiday.RapidApi.BaseUrl";
-                    public const string Host = "General.Proxies.Holiday.RapidApi.Host";
-                    public const string Key = "General.Proxies.Holiday.RapidApi.Key";
-                }
-            }
-
             public static class UrlShortner
             {
                 public const string UrlShortnerGroupBase = "General.Proxies.UrlShortner";

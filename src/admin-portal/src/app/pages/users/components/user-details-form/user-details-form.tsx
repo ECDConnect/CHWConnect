@@ -17,14 +17,9 @@ export interface UserDetailsFormProps {
   control: any;
 }
 
-const UserDetailsForm: React.FC<UserDetailsFormProps> = ({
-  formKey,
-  user,
-  errors,
-  register,
-  setValue,
-  control,
-}) => {
+const UserDetailsForm: React.FC<
+  React.PropsWithChildren<UserDetailsFormProps>
+> = ({ formKey, user, errors, register, setValue, control }) => {
   useEffect(() => {
     if (user) {
       setValue('email', user.email, { shouldValidate: true });

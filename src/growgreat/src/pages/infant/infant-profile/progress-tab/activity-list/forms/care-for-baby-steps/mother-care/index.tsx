@@ -1,6 +1,6 @@
 import { Alert, Divider } from '@ecdlink/ui';
-import { ReactComponent as PollyNeutral } from '@/assets/pollyNeutral.svg';
-import { ReactComponent as Polly } from '@/assets/momImageSvg.svg';
+import PollyNeutral from '@/assets/pollyNeutral.svg?react';
+import Polly from '@/assets/momImageSvg.svg?react';
 import { Header, Label } from '@/pages/infant/infant-profile/components';
 import Infant from '@/assets/infant.svg';
 import { DynamicFormProps } from '../../dynamic-form';

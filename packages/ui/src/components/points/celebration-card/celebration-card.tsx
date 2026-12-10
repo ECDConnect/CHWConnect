@@ -4,7 +4,9 @@ import { Card } from '../../card/card';
 import Typography from '../../typography/typography';
 import { CelebrationCardProps } from './celebration-card.types';
 
-export const CelebrationCard: React.FC<CelebrationCardProps> = ({
+export const CelebrationCard: React.FC<
+  React.PropsWithChildren<CelebrationCardProps>
+> = ({
   image,
   primaryTextColour,
   secondaryTextColour,

@@ -1,125 +1,131 @@
 import Joyride, {
   CallBackProps,
-  TooltipRenderProps,
+  STATUS,
   Step as StepType,
 } from 'react-joyride';
-import { Button, Card, SliderPagination, Typography } from '@ecdlink/ui';
 import { useWalkthroughContext } from '@/context/walkthrougContext';
 import { getJoyrideStyles } from '@/components/walkthrough/styles';
-import momImage from '@/assets/momImage.png';
+import { Tooltip } from '@/components/walkthrough/tooltip';
+import { useCallback, useMemo } from 'react';
 
 export type ClientsWrapperProps = {
   steps: StepType[];
-  type: string;
+  type: 'single' | 'multi' | 'decline';
 };
 
-export default function ClientsWrapper(props: ClientsWrapperProps) {
+export default function ClientsWrapper({ steps, type }: ClientsWrapperProps) {
   const {
     setState,
     state: { run, stepIndex },
   } = useWalkthroughContext();
 
-  const disableNextButton =
-    props.type === 'multi'
-      ? stepIndex === 0 || stepIndex === 1 || stepIndex === 4
-      : false;
+  const lastStepIndex = Math.max(steps.length - 1, 0);
+  const isFinalStep = stepIndex >= lastStepIndex;
+  const isDeclineTip = type === 'decline';
 
-  function Tooltip({
-    backProps,
-    continuous,
-    index,
-    isLastStep,
-    primaryProps,
-    skipProps,
-    step,
-    tooltipProps,
-  }: TooltipRenderProps) {
-    return (
-      <div {...tooltipProps} className="ml-2">
-        <Card className="rounded-2xl p-6">
-          <div>
-            {step.content && (
-              <div className="flex items-center gap-2 align-middle">
-                <div className="bg-tertiary flex h-24 w-24 items-center justify-center rounded-full">
-                  <img src={momImage} alt="momImage" className="h-26 w-29" />
-                </div>
-                <Typography
-                  color={'textDark'}
-                  type={'h2'}
-                  weight={'normal'}
-                  text={String(step?.content)}
-                />
-              </div>
-            )}
-          </div>
-          <div className="mt-4 flex items-center justify-end gap-4">
-            <SliderPagination
-              totalItems={9}
-              activeIndex={index}
-              className={'p-4'}
-            />
-            {!disableNextButton && (
-              <div {...primaryProps} className={'w-full'}>
-                <Button
-                  size="small"
-                  type="filled"
-                  color="primary"
-                  className={''}
-                  onClick={() => {}}
-                  text={isLastStep ? 'Close' : 'Next'}
-                  textColor="white"
-                  icon={isLastStep ? 'XIcon' : 'ArrowCircleRightIcon'}
-                />
-              </div>
-            )}
-          </div>
-        </Card>
-      </div>
-    );
+  const endTour = useCallback(() => {
+    setState({ run: false, stepIndex: 0, tourActive: false });
+  }, [setState]);
+
+  const handleCallback = useCallback(
+    (data: CallBackProps) => {
+      const { action, index, type: eventType, status } = data;
+
+      // Only finish when Joyride reports a real terminal status.
+      // Do NOT end on action:'close' / tour:end alone — those fire during
+      // target-not-found / restarts and were killing the tour before the UI mounted.
+      if (status === STATUS.FINISHED || status === STATUS.SKIPPED) {
+        endTour();
+        return;
+      }
+
+      // Ignore target-not-found; the starter retries until the DOM is ready.
+      if (eventType === 'error:target_not_found') {
+        return;
+      }
+
+      if (eventType !== 'step:after') {
+        return;
+      }
+
+      if (action === 'next' || action === 'close') {
+        if (isDeclineTip || index >= lastStepIndex) {
+          endTour();
+          return;
+        }
+        setState({ run: true, tourActive: true, stepIndex: index + 1 });
+        return;
+      }
+
+      if (action === 'prev' && index > 0) {
+        setState({ run: true, tourActive: true, stepIndex: index - 1 });
+      }
+    },
+    [endTour, isDeclineTip, lastStepIndex, setState]
+  );
+
+  const joyrideStyles = useMemo(
+    () =>
+      getJoyrideStyles(
+        isFinalStep || isDeclineTip,
+        isFinalStep || isDeclineTip
+      ),
+    [isDeclineTip, isFinalStep]
+  );
+
+  if (!steps.length) {
+    return null;
   }
 
-  const handleCallback = async (data: CallBackProps) => {
-    const { action, index, lifecycle, type } = data;
-
-    if (type === 'step:after' && index === 0) {
-      setState({ run: true, stepIndex: 1, enableButton: false });
-    } else if (type === 'step:after' && index === 1) {
-      setState({ run: true, stepIndex: 2, enableButton: false });
-    } else if (type === 'step:after' && index === 2) {
-      setState({ run: true, stepIndex: 3 });
-    } else if (type === 'step:after' && index === 3) {
-      setState({ run: true, stepIndex: 4 });
-    } else if (type === 'step:after' && index === 4) {
-      setState({ run: true, stepIndex: 5 });
-    } else if (type === 'step:after' && index === 5) {
-      setState({ run: false, stepIndex: 0, tourActive: false });
-    } else if (
-      action === 'reset' ||
-      lifecycle === 'complete' ||
-      type === 'tour:end'
-    ) {
-      setState({ run: false, stepIndex: 0, tourActive: false });
-    }
-  };
-
   return (
-    <div>
-      <Joyride
-        callback={handleCallback}
-        continuous
-        run={run}
-        stepIndex={stepIndex}
-        steps={props.steps}
-        tooltipComponent={Tooltip}
-        scrollToFirstStep
-        showProgress
-        showSkipButton
-        disableOverlayClose
-        styles={getJoyrideStyles(
-          props.type === 'multi' ? stepIndex === 5 : stepIndex === 2,
-          false
-        )}
-      />
-    </div>
+    <Joyride
+      // Remount when the tour starts so Joyride re-binds to fresh DOM targets
+      // (ClientList is unmounted while the info page is open).
+      key={
+        run ? `clients-tour-run-${type}-${steps.length}` : 'clients-tour-idle'
+      }
+      callback={handleCallback}
+      continuous
+      run={run}
+      stepIndex={stepIndex}
+      steps={steps}
+      tooltipComponent={(tooltipProps) => {
+        // Step 0 (multi): above Client type — no default side margin over the control
+        const tooltipClassName =
+          type === 'multi' && tooltipProps.index === 0
+            ? 'ml-0 mr-2 mb-2'
+            : isDeclineTip
+            ? 'ml-0 mr-2 mt-2'
+            : undefined;
+
+        return (
+          <Tooltip
+            {...tooltipProps}
+            className={tooltipClassName}
+            pollyInformationalSteps={
+              isDeclineTip ? [] : type === 'multi' ? [0, 1, 2, 3, 4] : [0, 1]
+            }
+            pollyTimeSteps={isDeclineTip ? [0] : undefined}
+            pollyImpressedSteps={isDeclineTip ? [] : [lastStepIndex]}
+            displayCloseButton={
+              isDeclineTip ? false : tooltipProps.index < lastStepIndex
+            }
+          />
+        );
+      }}
+      scrollToFirstStep
+      showProgress
+      showSkipButton={false}
+      disableOverlayClose
+      disableCloseOnEsc
+      floaterProps={{
+        disableAnimation: true,
+        // Multi search step + decline tip: keep fixed under the target
+        ...((type === 'multi' && stepIndex === 3) || isDeclineTip
+          ? { disableFlip: true, placement: 'bottom' as const }
+          : {}),
+      }}
+      styles={joyrideStyles}
+    />
   );
 }

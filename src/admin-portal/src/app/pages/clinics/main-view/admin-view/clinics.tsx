@@ -56,15 +56,26 @@ export function ClinicsAdminView() {
   );
 
   useEffect(() => {
-    // GO TO DEFAULT ROUTE
+    // Redirect unknown clinic paths to the default tab. Nested routes under a
+    // valid tab (e.g. /clinics/leagues/view-season from notifications) must be
+    // allowed through — exact-match-only rejected them and bounced to Clinics.
     async function init() {
+      const navigationItems = getNavigationItems();
+      if (!navigationItems?.length) {
+        return;
+      }
+
+      const pathname = location.pathname;
       const isValidRoute =
-        getNavigationItems()?.some(
-          (route) => route.href === location.pathname
-        ) || location.pathname === ROUTES.CLINICS.VIEW_CLINICS;
+        navigationItems.some(
+          (route) =>
+            pathname === route.href || pathname.startsWith(`${route.href}/`)
+        ) ||
+        pathname === ROUTES.CLINICS.VIEW_CLINICS ||
+        pathname.startsWith(`${ROUTES.CLINICS.VIEW_CLINICS}/`);
 
       if (!isValidRoute) {
-        history.push(navigation?.[0]?.href);
+        history.push(navigationItems[0].href);
       }
     }
 
@@ -94,7 +105,7 @@ export function ClinicsAdminView() {
             ))}
           </div>
         )}
-      <div className={`${isToHideSubNavigation ? 'py-4 px-8' : 'p-8'}`}>
+      <div className={`${isToHideSubNavigation ? 'px-8 py-4' : 'p-8'}`}>
         <ClinicsRoutes />
       </div>
     </>

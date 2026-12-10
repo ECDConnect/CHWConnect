@@ -36,7 +36,7 @@ import { useNotificationService } from '@/hooks/useNotificationService';
 import { MenuModal } from './components/menu-modal';
 import { NewFolderModal } from './components/new-folder-modal';
 import { ScoreCardProps } from '@ecdlink/ui/lib/components/score-card/score-card.types';
-import { ReactComponent as Badge } from '@ecdlink/ui/src/assets/badge/badge_neutral.svg';
+import Badge from '@ecdlink/ui/src/assets/badge/badge_neutral.svg?react';
 import { communitySelectors } from '@/store/community';
 import {
   calculateClinicLeaguePositionPercentiles,
@@ -51,7 +51,7 @@ import { PointsMonthViewRouteState } from '../practitioner/individual-points/mon
 import { useThunkFetchCall } from '@/hooks/useThunkFetchCall';
 import { HealthCareWorkerActions } from '@/store/healthCareWorker/healthCareWorker.actions';
 
-export const Dashboard: React.FC = () => {
+export const Dashboard: React.FC<React.PropsWithChildren<unknown>> = () => {
   const today = new Date();
 
   const history = useHistory();
@@ -172,7 +172,7 @@ export const Dashboard: React.FC = () => {
     { name: NavigationTypes.Home, href: '/', icon: 'HomeIcon', current: true },
     {
       name: NavigationTypes.ClientFolders,
-      icon: 'FolderOpenIcon',
+      icon: 'UserGroupIcon',
       current: false,
       nestedChildren: [
         {

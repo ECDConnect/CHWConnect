@@ -33,17 +33,23 @@ import {
   COMMUNITY_WALKTHROUGH_STEPS,
   communityWalkthroughSteps,
 } from '@/pages/community/walkthrough/steps';
-import { useWindowSize } from '@reach/window-size';
-import { CommunityWalkthrough } from '@/pages/community/walkthrough';
+import { useWindowSize } from 'react-use';
 import { useWalkthroughContext } from '@/context/walkthrougContext';
+import { dummyClinic } from '@/pages/community/walkthrough/community-dummy';
+import {
+  CommunityWalkthrough,
+  useCommunityTourAdvance,
+} from '@/pages/community/walkthrough';
+import { CommunityRouteState } from '@/pages/community/community.types';
 
 export const TeamPoints = () => {
-  const clinicDetails = useSelector(communitySelectors.getClinicSelector);
+  const realClinicDetails = useSelector(communitySelectors.getClinicSelector);
 
   const history = useHistory();
 
   const { isOnline } = useOnlineStatus();
   const dialog = useDialog();
+  const advanceTour = useCommunityTourAdvance();
 
   const openOfflineDialog = useCallback(() => {
     dialog({
@@ -66,8 +72,13 @@ export const TeamPoints = () => {
   const { quarterDescription } = getCommunityQuarterDescription(today);
 
   const {
-    state: { run: isWalkthrough },
+    state: { run: isWalkthrough, tourActive },
   } = useWalkthroughContext();
+
+  const useWalkthroughData = isWalkthrough || tourActive;
+  const clinicDetails = useWalkthroughData
+    ? (dummyClinic as unknown as typeof realClinicDetails)
+    : realClinicDetails;
 
   const { tierName, tierColor, pointsToNextTier, nextTier } = getTierDetails(
     (clinicDetails?.league?.leagueTypeName as LeagueType) ?? LeagueType.League,
@@ -114,77 +125,92 @@ export const TeamPoints = () => {
   });
 
   return (
-    <BannerWrapper
-      title="Points"
-      subTitle={clinicDetails?.name}
-      renderBorder
-      displayHelp
-      onHelp={() =>
-        isOnline
-          ? history.push(ROUTES.COMMUNITY.TEAM.INFO_PAGE)
-          : openOfflineDialog()
-      }
-      onBack={() =>
-        history.push(ROUTES.COMMUNITY.ROOT, {
-          forceReload: false,
-        } as TeamTabState)
-      }
-      className="p-4 pt-6"
-      renderOverflow={!isWalkthrough}
-      style={{ height: isWalkthrough ? height : 'auto' }}
-    >
+    <>
+      {/* Joyride lives on Community root; remount here so the points step survives route change */}
       <CommunityWalkthrough />
-      <Typography
-        type="h2"
-        text={`${clinicDetails?.name} - points earned`}
-        color="textDark"
-      />
-      <Typography type="h4" color="textMid" text={quarterDescription} />
-      <ScoreCard
-        className="my-4"
-        mainText={String(clinicDetails?.points?.pointsTotal ?? 0)}
-        hint="points"
-        currentPoints={clinicDetails?.points?.pointsTotal ?? 0}
-        maxPoints={clinicDetails?.points?.maxPointsTotal ?? 0}
-        barBgColour="uiLight"
-        barColour={tierColor}
-        bgColour="uiBg"
-        barSize="medium"
-        barDivides={[
-          { widthPercentage: bronzePercentage },
-          { widthPercentage: silverPercentage },
-          { widthPercentage: goldPercentage },
-        ]}
-        barStatusChip={{
-          backgroundColour: 'primary',
-          borderColour: 'primary',
-          textColour: 'white',
-          text: tierName,
+      <BannerWrapper
+        title="Points"
+        subTitle={clinicDetails?.name}
+        renderBorder
+        displayHelp
+        onHelp={() =>
+          isOnline
+            ? history.push(ROUTES.COMMUNITY.TEAM.INFO_PAGE)
+            : openOfflineDialog()
+        }
+        onBack={() => {
+          if (useWalkthroughData) {
+            // Next tip is team leader on the Team tab
+            advanceTour(COMMUNITY_WALKTHROUGH_STEPS.FIVE);
+            history.push(ROUTES.COMMUNITY.ROOT, {
+              activeTabIndex: 0,
+            } as CommunityRouteState);
+            return;
+          }
+          history.push(ROUTES.COMMUNITY.ROOT, {
+            forceReload: false,
+          } as TeamTabState);
         }}
-        textColour="black"
-      />
-      {!!nextTier && (
-        <Alert
-          type="info"
-          message={`Earn ${pointsToNextTier} more points to get to ${nextTier.toLowerCase()}!`}
-          className="mb-4"
+        className="p-4 pt-6"
+        renderOverflow={!useWalkthroughData}
+        style={{ height: useWalkthroughData ? height : 'auto' }}
+      >
+        <Typography
+          type="h2"
+          text={`${clinicDetails?.name} - points earned`}
+          color="textDark"
         />
-      )}
-      <Typography
-        className="my-4"
-        type="h3"
-        text="Activities"
-        color="textDark"
-      />
-      <StackedList
-        id={getStringFromClassNameOrId(
-          communityWalkthroughSteps[COMMUNITY_WALKTHROUGH_STEPS.FOUR].target
+        <Typography type="h4" color="textMid" text={quarterDescription} />
+        <ScoreCard
+          className="my-4"
+          mainText={String(clinicDetails?.points?.pointsTotal ?? 0)}
+          hint="points"
+          currentPoints={clinicDetails?.points?.pointsTotal ?? 0}
+          maxPoints={clinicDetails?.points?.maxPointsTotal ?? 0}
+          barBgColour="uiLight"
+          barColour={tierColor}
+          bgColour="uiBg"
+          barSize="medium"
+          barDivides={[
+            { widthPercentage: bronzePercentage },
+            { widthPercentage: silverPercentage },
+            { widthPercentage: goldPercentage },
+          ]}
+          barStatusChip={{
+            backgroundColour: 'primary',
+            borderColour: 'primary',
+            textColour: 'white',
+            text: tierName,
+          }}
+          textColour="black"
+        />
+        {!!nextTier && (
+          <Alert
+            type="info"
+            message={`Earn ${pointsToNextTier} more points to get to ${nextTier.toLowerCase()}!`}
+            className="mb-4"
+          />
         )}
-        isFullHeight={false}
-        className="flex flex-col gap-2"
-        type={'MenuList' as StackedListType}
-        listItems={isWalkthrough ? activities.slice(0, 3) : activities}
-      />
-    </BannerWrapper>
+        <Typography
+          className="my-4"
+          type="h3"
+          text="Activities"
+          color="textDark"
+        />
+        {/* Explicit wrapper for Joyride spotlight (step 3 / FOUR) */}
+        <div
+          id={getStringFromClassNameOrId(
+            communityWalkthroughSteps[COMMUNITY_WALKTHROUGH_STEPS.FOUR].target
+          )}
+        >
+          <StackedList
+            isFullHeight={false}
+            className="flex flex-col gap-2"
+            type={'MenuList' as StackedListType}
+            listItems={useWalkthroughData ? activities.slice(0, 3) : activities}
+          />
+        </div>
+      </BannerWrapper>
+    </>
   );
 };

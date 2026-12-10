@@ -9,6 +9,7 @@ import {
 import { FileTypeEnum } from '@ecdlink/graphql';
 import {
   ActionListDataItem,
+  ActionModal,
   BannerWrapper,
   Button,
   Dialog,
@@ -55,8 +56,16 @@ import { communitySelectors } from '@/store/community';
 import { LeaderProfileRouteState } from '@/pages/community/team-tab/team/members/leader-profile/types';
 import { cloneDeep } from '@apollo/client/utilities';
 
-export const PractitionerAbout: React.FC = () => {
-  const version = process.env.REACT_APP_VERSION ?? '';
+// Closing the camera / gallery emits a residual "ghost" click that lands
+// wherever the finger was. It hits the freshly opened Looking good! dialog and
+// dismisses it before it can be seen, so ignore dialog clicks fired within this
+// window of the dialog opening.
+const DIALOG_CLICK_GUARD_MS = 800;
+
+export const PractitionerAbout: React.FC<
+  React.PropsWithChildren<unknown>
+> = () => {
+  const version = import.meta.env.REACT_APP_VERSION ?? '';
   const location = useLocation<PractitionerAboutRouteState>();
   const history = useHistory();
   const appDispatch = useAppDispatch();
@@ -151,7 +160,9 @@ export const PractitionerAbout: React.FC = () => {
         switchTextStyles: true,
         actionName: currentUser?.phoneNumber ? 'Edit' : 'Add',
         actionIcon: currentUser?.phoneNumber ? 'PencilIcon' : 'PlusIcon',
-        buttonType: currentUser?.phoneNumber ? 'outlined' : 'filled',
+        buttonType: 'filled',
+        buttonColor: currentUser?.phoneNumber ? undefined : 'primary',
+        textColor: currentUser?.phoneNumber ? undefined : 'white',
         onActionClick: () => {
           setEditiCellPhoneNumber(true);
         },
@@ -162,7 +173,9 @@ export const PractitionerAbout: React.FC = () => {
         switchTextStyles: true,
         actionName: currentUser?.email ? 'Edit' : 'Add',
         actionIcon: currentUser?.email ? 'PencilIcon' : 'PlusIcon',
-        buttonType: currentUser?.email ? 'outlined' : 'filled',
+        buttonType: 'filled',
+        buttonColor: currentUser?.email ? undefined : 'primary',
+        textColor: currentUser?.email ? undefined : 'white',
         onActionClick: () => {
           editField({
             label: 'Email Address',
@@ -178,6 +191,8 @@ export const PractitionerAbout: React.FC = () => {
         actionName: 'View',
         actionIcon: 'EyeIcon',
         buttonType: 'filled',
+        buttonColor: 'primary',
+        textColor: 'white',
         onActionClick: () => {
           setClinicDetails(true);
         },
@@ -194,6 +209,8 @@ export const PractitionerAbout: React.FC = () => {
                 actionName: 'View',
                 actionIcon: 'EyeIcon',
                 buttonType: 'filled',
+                buttonColor: 'primary',
+                textColor: 'white',
                 onActionClick: () =>
                   history.push(
                     ROUTES.COMMUNITY.TEAM.MEMBERS.LEADER_PROFILE.replace(
@@ -217,7 +234,9 @@ export const PractitionerAbout: React.FC = () => {
         switchTextStyles: true,
         actionName: selectedLanguage?.description ? 'Edit' : 'Add',
         actionIcon: selectedLanguage?.description ? 'PencilIcon' : 'PlusIcon',
-        buttonType: selectedLanguage?.description ? 'outlined' : 'filled',
+        buttonType: 'filled',
+        buttonColor: selectedLanguage?.description ? undefined : 'primary',
+        textColor: selectedLanguage?.description ? undefined : 'white',
         onActionClick: () => {
           editField({
             label: 'Language',
@@ -257,37 +276,81 @@ export const PractitionerAbout: React.FC = () => {
     setEditProfilePictureVisible(!editProfilePictureVisible);
   }, [editProfilePictureVisible]);
 
-  const handlePicturePromptOnClose = () => {
-    if (isFromCommunityWelcome) {
-      return dialog({
+  const showLookingGoodDialog = useCallback(
+    (photoUrl?: string) => {
+      const photo = photoUrl || avatar;
+      const openedAt = Date.now();
+      const isResidualClick = () =>
+        Date.now() - openedAt < DIALOG_CLICK_GUARD_MS;
+
+      dialog({
         position: DialogPosition.Middle,
         blocking: true,
+        color: 'bg-white',
         render: (onClose) => {
+          const closeDialog = () => {
+            if (isResidualClick()) return;
+            onClose();
+          };
+
+          if (isFromCommunityWelcome) {
+            return (
+              <BackToCommunityDialog
+                hideTitle={!photo}
+                avatar={
+                  photo ? (
+                    <Avatar dataUrl={photo} size="header" className="mb-4" />
+                  ) : undefined
+                }
+                onSubmit={() => {
+                  if (isResidualClick()) return;
+
+                  history.push(ROUTES.COMMUNITY.ROOT, {
+                    isFromCommunityWelcome: false,
+                  } as PractitionerAboutRouteState);
+                  onClose();
+                }}
+                onClose={closeDialog}
+              />
+            );
+          }
+
           return (
-            <BackToCommunityDialog
-              hideTitle={!avatar}
-              avatar={
-                avatar ? (
-                  <Avatar dataUrl={avatar} size="header" className="mb-4" />
+            <ActionModal
+              className="bg-white"
+              customIcon={
+                photo ? (
+                  <Avatar dataUrl={photo} size="header" className="mb-4" />
                 ) : undefined
               }
-              onSubmit={() => {
-                history.push(ROUTES.COMMUNITY.ROOT, {
-                  isFromCommunityWelcome: false,
-                } as PractitionerAboutRouteState);
-                onClose();
-              }}
-              onClose={() => {
-                displayProfilePicturePrompt();
-                onClose();
-              }}
+              title="Looking good!"
+              detailText="Your profile photo has been updated."
+              actionButtons={[
+                {
+                  colour: 'primary',
+                  text: 'Close',
+                  textColour: 'white',
+                  type: 'filled',
+                  leadingIcon: 'CheckCircleIcon',
+                  onClick: closeDialog,
+                },
+              ]}
             />
           );
         },
       });
-    }
+    },
+    [avatar, dialog, history, isFromCommunityWelcome]
+  );
 
-    displayProfilePicturePrompt();
+  const handlePicturePromptOnClose = () => {
+    setEditProfilePictureVisible(false);
+
+    // Community welcome flow: closing the picker without a photo still offers
+    // the Looking good / return-to-community step when a photo already exists.
+    if (isFromCommunityWelcome) {
+      showLookingGoodDialog();
+    }
   };
 
   const closeEditField = () => {
@@ -305,13 +368,13 @@ export const PractitionerAbout: React.FC = () => {
     }
 
     if (!isFromCommunityWelcome) {
-      setEditProfilePictureVisible(!editProfilePictureVisible);
+      setEditProfilePictureVisible(false);
     }
   };
 
   const picturePromtOnAction = async (imageBaseString: string) => {
     setStorageItem(imageBaseString, pictureStorageKey);
-    setEditProfilePictureVisible(!editProfilePictureVisible);
+    setEditProfilePictureVisible(false);
 
     const copy = Object.assign({}, user);
     if (copy) {
@@ -319,17 +382,28 @@ export const PractitionerAbout: React.FC = () => {
       appDispatch(userActions.updateUser(copy));
     }
 
-    if (!userProfilePicture) {
-      await createNewDocument({
-        data: imageBaseString,
-        userId: user?.id || '',
-        fileType: FileTypeEnum.ProfileImage,
-        fileName: `ProfilePicture_${user?.id}.png`,
-      });
-    } else {
-      updateDocument(userProfilePicture, imageBaseString);
+    // A failure here must not swallow the confirmation — the photo is already
+    // applied to the user above, so the practitioner sees the new avatar either
+    // way and would otherwise be dropped back on About me with no feedback.
+    try {
+      if (!userProfilePicture) {
+        await createNewDocument({
+          data: imageBaseString,
+          userId: user?.id || '',
+          fileType: FileTypeEnum.ProfileImage,
+          fileName: `ProfilePicture_${user?.id}.png`,
+        });
+      } else {
+        await updateDocument(userProfilePicture, imageBaseString);
+      }
+      await savePractitionerUserData(imageBaseString);
+    } catch (error) {
+      console.error('Failed to save profile photo', error);
     }
-    await savePractitionerUserData(imageBaseString);
+
+    // Camera green tick / gallery / emoji previously saved and closed with no
+    // confirmation. Always show Looking good after a successful photo pick.
+    showLookingGoodDialog(imageBaseString);
   };
 
   const savePractitionerUserData = (imageBaseString: string = '') => {

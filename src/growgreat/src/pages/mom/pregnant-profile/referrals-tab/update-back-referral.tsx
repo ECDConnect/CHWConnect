@@ -34,7 +34,7 @@ export const yesNoOptions = [
 ];
 
 export const MotherBackReferralUpdate: React.FC<
-  VisitBackReferralFilterInput
+  React.PropsWithChildren<VisitBackReferralFilterInput>
 > = () => {
   const history = useHistory();
   const location = useLocation();
@@ -161,11 +161,11 @@ export const MotherBackReferralUpdate: React.FC<
         align="left"
         weight="bold"
         color="textDark"
-        className="mt-2 mb-2"
+        className="mb-2 mt-2"
         text="Update back-referral"
       />
 
-      <div className="bg-errorBg rounded-10 mb-2 flex gap-3 p-4">
+      <div className="rounded-10 bg-errorBg mb-2 flex gap-3 p-4">
         <DocumentTextIcon color="darkred" className="h-12 w-12" />
         <div>
           <Typography
@@ -196,7 +196,6 @@ export const MotherBackReferralUpdate: React.FC<
                 new Date(selectedReferral?.insertedDate),
                 'dd MMM yyyy'
               )}
-              className="text-sm"
             />
           )}
         </div>
@@ -227,7 +226,7 @@ export const MotherBackReferralUpdate: React.FC<
         </div>
       )}
       {hasAnswered && hasReferred && (
-        <div className="mt-3 mb-2 gap-2">
+        <div className="mb-2 mt-3 gap-2">
           <Typography
             type="h3"
             align="left"

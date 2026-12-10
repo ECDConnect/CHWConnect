@@ -20,7 +20,7 @@ import {
   CommunityRouteState,
 } from '../community.types';
 import { useAppDispatch } from '@/store';
-import { ReactComponent as PollyNeutral } from '@/assets/pollyNeutral.svg';
+import PollyNeutral from '@/assets/pollyNeutral.svg?react';
 import { PractitionerAboutRouteState } from '@/pages/practitioner/practitioner-about/practitioner-about.types';
 import {
   healthCareWorkerSelectors,
@@ -30,7 +30,9 @@ import { useThunkFetchCall } from '@/hooks/useThunkFetchCall';
 import { HealthCareWorkerActions } from '@/store/healthCareWorker/healthCareWorker.actions';
 import { communitySelectors } from '@/store/community';
 
-export const CommunityWelcome: React.FC = () => {
+export const CommunityWelcome: React.FC<
+  React.PropsWithChildren<unknown>
+> = () => {
   const [, setSessionStorage] = useSessionStorage(
     COMMUNITY_SESSION_STORAGE_KEY
   );
@@ -171,7 +173,7 @@ export const CommunityWelcome: React.FC = () => {
           text="Save"
           textColor="white"
           icon="SaveIcon"
-          className="mt-auto mb-14"
+          className="mb-14 mt-auto"
           isLoading={isLoading}
           disabled={
             isLoading || !isOnCharacterLimit || shareContactInfo === undefined

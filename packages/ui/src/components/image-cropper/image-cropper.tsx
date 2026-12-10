@@ -7,10 +7,9 @@ export interface ImageCropperProps {
   onImageCropped: (croppedImgSrc: string) => void;
 }
 
-export const ImageCropper: React.FC<ImageCropperProps> = ({
-  imageSrc,
-  onImageCropped,
-}) => {
+export const ImageCropper: React.FC<
+  React.PropsWithChildren<ImageCropperProps>
+> = ({ imageSrc, onImageCropped }) => {
   const [previewSrc, setPreviewSrc] = useState<string>('');
   const imageRef = useRef<HTMLImageElement>(null);
 

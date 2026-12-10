@@ -7,7 +7,7 @@ import { useEffect, useMemo } from 'react';
 import { useSelector } from 'react-redux';
 import { getPreviousVisitInformationForInfantSelector } from '@/store/visit/visit.selectors';
 import { activitiesTypes } from '../../../activities-list';
-import { ReactComponent as PollyTime } from '@/assets/pollyTime.svg';
+import PollyTime from '@/assets/pollyTime.svg?react';
 import { RootState } from '@/store/types';
 
 export const FollowUpStep = ({ infant, setEnableButton }: DynamicFormProps) => {

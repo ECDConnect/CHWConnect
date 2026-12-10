@@ -12,9 +12,9 @@ import {
   renderIcon,
   Typography,
 } from '@ecdlink/ui';
-import { ReactComponent as PollyShock } from '@/assets/pollyShock.svg';
-import { ReactComponent as PollyHappy } from '@/assets/pollyHappy.svg';
-import { ReactComponent as Polly } from '@/assets/momImageSvg.svg';
+import PollyShock from '@/assets/pollyShock.svg?react';
+import PollyHappy from '@/assets/pollyHappy.svg?react';
+import Polly from '@/assets/momImageSvg.svg?react';
 import imgDietaryDiversity from './dietarydiversity2.jpg';
 import eggInfographic from './eggInfographic.png';
 import { alerts } from './alerts';

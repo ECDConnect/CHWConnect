@@ -132,11 +132,13 @@ export default function TeamLeadPanelCreate(props: UserPanelCreateProps) {
   const onSave = async () => {
     if (identificationExists()) return;
 
-    await saveUser();
-    emitCloseDialog(true);
+    const success = await saveUser();
+    if (success) {
+      emitCloseDialog(true);
+    }
   };
 
-  const saveUser = async () => {
+  const saveUser = async (): Promise<boolean> => {
     const userDetailForm = getValues();
 
     const userInputModel: UserModelInput = {
@@ -150,16 +152,50 @@ export default function TeamLeadPanelCreate(props: UserPanelCreateProps) {
       contactPreference: 'sms',
     };
 
-    await createUser({
-      variables: {
-        input: { ...userInputModel },
-      },
-    }).then(async (response) => {
-      const userId = response.data.addUser.id;
+    try {
+      const response = await createUser({
+        variables: {
+          input: { ...userInputModel },
+        },
+      });
+
+      const userId = response.data?.addUser?.id;
       if (userId) {
         await saveTeamLead(userId);
+        return true;
       }
-    });
+
+      setNotification({
+        title: 'Failed to Create Team Lead!',
+        variant: NOTIFICATION.ERROR,
+      });
+      return false;
+    } catch (err: any) {
+      const graphQlMessage =
+        err?.graphQLErrors?.[0]?.message ||
+        err?.networkError?.result?.errors?.[0]?.message ||
+        err?.message;
+
+      // Identity collisions come back as ID/passport (or related) errors from addUser.
+      // Keep the form open and surface the issue on the ID field as well as a toast.
+      if (
+        graphQlMessage?.includes('ID number') ||
+        graphQlMessage?.includes('passport') ||
+        graphQlMessage?.includes('these details')
+      ) {
+        setIdentificationInUse(userDetailForm.idNumber);
+      }
+
+      setNotification({
+        title:
+          graphQlMessage &&
+          !String(graphQlMessage).includes('Response not successful')
+            ? graphQlMessage
+            : 'Failed to Create Team Lead!',
+        variant: NOTIFICATION.ERROR,
+      });
+      return false;
+    }
   };
 
   const saveTeamLead = async (userId: string) => {
@@ -235,9 +271,9 @@ export default function TeamLeadPanelCreate(props: UserPanelCreateProps) {
       <>
         <div className="pb-2">
           {isDirty && (
-            <div className="focus:outline-none focus:ring-primary absolute right-5 -top-20 z-10 mt-6 flex h-7 items-center rounded-md bg-white text-gray-400 hover:text-gray-500 focus:ring-2 focus:ring-offset-2">
+            <div className="focus:ring-primary absolute -top-20 right-5 z-10 mt-6 flex h-7 items-center rounded-md bg-white text-gray-400 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-offset-2">
               <button
-                className="focus:outline-none focus:ring-primary rounded-md bg-white text-gray-400 hover:text-gray-500 focus:ring-2 focus:ring-offset-2"
+                className="focus:ring-primary rounded-md bg-white text-gray-400 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-offset-2"
                 onClick={() => setDisplayFormIsDirty(true)}
               >
                 <span className="sr-only">Close panel</span>
@@ -302,7 +338,7 @@ export default function TeamLeadPanelCreate(props: UserPanelCreateProps) {
                   />
                   <div className=" mb-4 flex flex-row">
                     <Button
-                      className={'mt-3 mr-1 w-full rounded-md '}
+                      className={'mr-1 mt-3 w-full rounded-md '}
                       type={'filled'}
                       color={idType === 'idNumber' ? 'tertiary' : 'errorBg'}
                       onClick={() => setIdType('idNumber')}
@@ -315,7 +351,7 @@ export default function TeamLeadPanelCreate(props: UserPanelCreateProps) {
                     </Button>
 
                     <Button
-                      className={'mt-3 mr-1 w-full rounded-md '}
+                      className={'mr-1 mt-3 w-full rounded-md '}
                       type={'filled'}
                       color={idType === 'idNumber' ? 'errorBg' : 'tertiary'}
                       onClick={() => setIdType('Passport')}
@@ -399,7 +435,7 @@ export default function TeamLeadPanelCreate(props: UserPanelCreateProps) {
     <article>
       <div className="mx-auto mt-5 max-w-5xl">{getComponent()}</div>
       <Button
-        className="mt-3 mr-6 w-full rounded"
+        className="mr-6 mt-3 w-full rounded"
         type="filled"
         color="secondary"
         disabled={!isValid || isIdentificationInUse}

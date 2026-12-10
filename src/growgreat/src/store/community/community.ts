@@ -33,6 +33,8 @@ const communitySlice = createSlice({
     resetCommunityConnectState: (state) => {
       state.connect = initialState.connect;
     },
+    // Full wipe (clinic, league, clubs, etc.) when a different user logs in
+    resetCommunityState: () => initialState,
   },
   extraReducers: (builder) => {
     setThunkActionStatus(builder, getAllConnect);

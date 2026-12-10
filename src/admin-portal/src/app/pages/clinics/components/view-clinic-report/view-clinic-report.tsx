@@ -29,6 +29,7 @@ import { useUserRole } from '../../../../hooks/useUserRole';
 export interface PointsReportSummaryDto {
   leagueRanking: number;
   pointsTotal: number;
+  maxPointsTotal?: number;
   totalHCWs: number;
 
   momsTargetPerc: number;

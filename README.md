@@ -63,12 +63,14 @@ Currently there is no integration with any reporting tool, i.e. single sign-on o
 -   [Ionic React](https://ionicframework.com/docs/react)  using Functional components, to support possible future migration to a native mobile application
 -   [Redux Toolkit](https://redux-toolkit.js.org/)  for state management with persistence
 -   [TypeScript](https://www.typescriptlang.org/)  for improved syntax support
+-   [Vite](https://vite.dev/)  for the dev server, builds and tests (Vitest)
 -   [Tailwind UI](https://tailwindui.com/)  for Form layouts, tables, modal windows for clean & modern look
 -   [heroicons](https://heroicons.com/)  for SVG icons
 
 ## Admin Portal website tech stack
 
 -   React using Functional components
+-   [Vite](https://vite.dev/)  for the dev server, builds and tests (Vitest)
 -   Using  [Apollo Client](https://www.apollographql.com/docs/react/)  GraphQL for declarative data fetching
 -   [Tailwind UI](https://tailwindui.com/)  for Form layouts, tables, modal windows for clean & modern look
 -   [heroicons](https://heroicons.com/)  for SVG icons
@@ -145,7 +147,7 @@ Training courses have been developed for the CHW Connect offering.  Email the em
 7.  Run  `yarn bootstrap`. This will install all packages for the sub packages and src projects. After that it will build the packages for use and add them to the node modules of the projects have them as dependencies.
 
 ### Backend
-1.  Install PostgreSQL and create a database, e.g. ecdconnect. Run the  **sqlscripts/database.sql**  to create the initial database.
+1.  Install PostgreSQL and create a database, e.g. ecdconnect. Run  **sqlscripts/database.sql**  against it (psql, or pgAdmin's Query Tool) to create the tables and initial data. PostgreSQL 17 or later is required.
 2.  Install VS 2026 Community Edition.
 3.  VS solution file can be found in src/api.
 4.  Update src/api/core-api/appsettings.json with the correct values for the database connection string.
@@ -278,7 +280,7 @@ To configure the system to allow for the sending of emails, edit the  `Notificat
 
 -   Create a PostgreSQL Flexible Server resource, e.g. sql-myapp, in rg-myapp.
     -   Add a database.
-    -   Use pgAdmin or another tool to restore the database using your own backup or sqlscripts/database.sql.
+    -   Use pgAdmin or another tool to restore your own backup, or run sqlscripts/database.sql against it.
 
 -   Create an App Service Plan, e.g. asp-myapp, in rg-myapp.
     -   Operating System: Linux

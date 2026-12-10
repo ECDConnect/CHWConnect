@@ -5,7 +5,7 @@ export const menu = 'w-full';
 export const icon = 'h-6 w-6 pr-2';
 export const iconClear = 'h-6 w-6 mr-2';
 export const menuItems = 'rounded-md bg-white shadow-card';
-export const menuItem = 'flex flex-row py-2 px-2 cursor-pointer h-12';
+export const menuItem = 'flex flex-row items-center py-3 px-2 cursor-pointer';
 export const menuItemWrapper = 'py-1';
 export const enter = 'transition ease-out duration-100';
 export const enterFrom = 'transform opacity-0 scale-95';
@@ -55,7 +55,7 @@ export const getButtonStyles = (
 };
 
 export const getDropDownIcon = (colour: Colours, isSelected: boolean) => {
-  const baseStyle = `h-6 w-6 ml-1 mr-2`;
+  const baseStyle = `h-6 w-6 ml-1 mr-2 flex-shrink-0`;
   const styles = classNames(
     baseStyle,
     `text-${isSelected ? colour : 'uiLight'}`

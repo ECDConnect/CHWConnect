@@ -23,7 +23,9 @@ interface SharedPanelProps extends SharedPanelOptions {
   onClose: () => void;
 }
 
-export const SharedPanel: React.FC<SharedPanelProps> = ({
+export const SharedPanel: React.FC<
+  React.PropsWithChildren<SharedPanelProps>
+> = ({
   open,
   title,
   render,
@@ -81,7 +83,7 @@ export const SharedPanel: React.FC<SharedPanelProps> = ({
                       </Dialog.Title>
                       <div className="ml-3 flex h-7 items-center">
                         <button
-                          className="focus:outline-none focus:ring-primary rounded-md bg-white text-gray-400 hover:text-gray-500 focus:ring-2 focus:ring-offset-2"
+                          className="focus:ring-primary rounded-md bg-white text-gray-400 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-offset-2"
                           onClick={() =>
                             !!onCancelCallback
                               ? onCancelCallback(onClose)

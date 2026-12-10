@@ -1,4 +1,8 @@
-import { classNames } from '../../utils/style-class.utils';
+import {
+  classNames,
+  utilityGroups,
+  withoutOverriddenBy,
+} from '../../utils/style-class.utils';
 import { TypographyType } from './models/TypographyTypes';
 
 export const h1 = 'font-semibold text-2xl ';
@@ -84,6 +88,17 @@ export const getFontStyleByType = (
         getHoverStyle(hover)
       );
     default:
-      return body;
+      // h5, h6 and span. Their tags also add `font-body`, which beat `font-h1`
+      // under Tailwind 2's class order, so `font-h1` is left out here.
+      return 'text-base';
   }
 };
+
+// A caller's className beat the type's own size, weight and font family under
+// Tailwind 2's class order, so the type's default gives way to it.
+export const withoutOverridden = (styles: string, className?: string) =>
+  withoutOverriddenBy(styles, className, [
+    utilityGroups.fontSize,
+    utilityGroups.fontWeight,
+    utilityGroups.fontFamily,
+  ]);

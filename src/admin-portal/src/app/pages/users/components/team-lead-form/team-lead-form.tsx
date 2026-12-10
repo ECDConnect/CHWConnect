@@ -10,7 +10,7 @@ export interface TeamLeadFormProps {
   register: UseFormRegister<any>;
 }
 
-const TeamLeadForm: React.FC<TeamLeadFormProps> = ({
+const TeamLeadForm: React.FC<React.PropsWithChildren<TeamLeadFormProps>> = ({
   formKey,
   errors,
   register,
@@ -22,7 +22,7 @@ const TeamLeadForm: React.FC<TeamLeadFormProps> = ({
   return (
     <form key={formKey} className="space-y-4 divide-y divide-gray-200">
       <div className="space-y-8 divide-y divide-gray-200">
-        <div className="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
+        <div className="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-6">
           <div className="sm:col-span-3">
             <FormSelectorField
               label="Clinic"

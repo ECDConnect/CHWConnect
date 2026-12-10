@@ -8,7 +8,7 @@ import {
   FormInput,
 } from '@ecdlink/ui';
 import { useForm, useFormState } from 'react-hook-form';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   EditPregnantContactInformationProps,
   yesNoOptions,
@@ -18,18 +18,37 @@ import {
   PregnantContactInformationModel,
 } from '@/schemas/pregnant/pregnant-contact-information';
 
+const getInitialWhatsappState = (
+  existingContactInfo?: Partial<PregnantContactInformationModel>
+) => {
+  if (!existingContactInfo?.cellphone) return null;
+
+  if (
+    existingContactInfo.whatsapp &&
+    existingContactInfo.cellphone !== existingContactInfo.whatsapp
+  ) {
+    return false;
+  }
+
+  return true;
+};
+
 export const ContactInformation: React.FC<
-  EditPregnantContactInformationProps
-> = ({ onSubmit, details }) => {
+  React.PropsWithChildren<EditPregnantContactInformationProps>
+> = ({ onSubmit, details, existingContactInfo }) => {
   const {
     getValues: getMomContactInformationFormValues,
     setValue: setMomContactInformationFormValue,
     register: consentFormRegister,
     control: momContactInformationControl,
+    trigger,
   } = useForm<PregnantContactInformationModel>({
     resolver: yupResolver(pregnantContactInformationModelSchema),
     mode: 'onBlur',
-    // defaultValues: playgroup,
+    defaultValues: {
+      cellphone: existingContactInfo?.cellphone || '',
+      whatsapp: existingContactInfo?.whatsapp || '',
+    },
     reValidateMode: 'onChange',
   });
 
@@ -37,7 +56,27 @@ export const ContactInformation: React.FC<
     control: momContactInformationControl,
   });
 
-  const [hasWhatsapp, setHasWhatsapp] = useState<any>(null);
+  const [hasWhatsapp, setHasWhatsapp] = useState<any>(
+    getInitialWhatsappState(existingContactInfo)
+  );
+
+  useEffect(() => {
+    if (existingContactInfo) {
+      if (existingContactInfo.cellphone) {
+        setMomContactInformationFormValue(
+          'cellphone',
+          existingContactInfo.cellphone
+        );
+      }
+      if (existingContactInfo.whatsapp) {
+        setMomContactInformationFormValue(
+          'whatsapp',
+          existingContactInfo.whatsapp
+        );
+      }
+      trigger();
+    }
+  }, [existingContactInfo, setMomContactInformationFormValue, trigger]);
 
   return (
     <>
@@ -76,6 +115,7 @@ export const ContactInformation: React.FC<
           <div className="mt-2">
             <ButtonGroup<boolean>
               options={yesNoOptions}
+              selectedOptions={hasWhatsapp}
               onOptionSelected={(value: boolean | boolean[]) => {
                 setMomContactInformationFormValue('whatsapp', '');
                 setHasWhatsapp(value);

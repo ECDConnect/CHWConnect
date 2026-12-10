@@ -21,9 +21,9 @@ interface TeamMeetingsMainPageProps {
   clinicId?: string;
 }
 
-export const TeamMeetingsMainPage: React.FC<TeamMeetingsMainPageProps> = ({
-  clinicId,
-}) => {
+export const TeamMeetingsMainPage: React.FC<
+  React.PropsWithChildren<TeamMeetingsMainPageProps>
+> = ({ clinicId }) => {
   const { user } = useUser();
   const panel = usePanel();
   const today = new Date();
@@ -168,7 +168,7 @@ export const TeamMeetingsMainPage: React.FC<TeamMeetingsMainPageProps> = ({
   };
 
   return (
-    <div className="bg-adminPortalBg h-100vh p-4">
+    <div className="h-100vh bg-adminPortalBg p-4">
       <div className="bg-adminPortalBg">
         {!monthMeetingSubmitted && availableDateToAddReport && (
           <div className="flex w-full items-center justify-between">
@@ -396,7 +396,7 @@ export const TeamMeetingsMainPage: React.FC<TeamMeetingsMainPageProps> = ({
             )}
             {!currentTopic && !loadingTopicData && (
               <Alert
-                className="mt-5 mb-3"
+                className="mb-3 mt-5"
                 message={`Knowledge sharing have not been added yet.`}
                 type="warning"
               />
@@ -525,7 +525,7 @@ export const TeamMeetingsMainPage: React.FC<TeamMeetingsMainPageProps> = ({
 
             {!currentTopic && !loadingTopicData && (
               <Alert
-                className="mt-5 mb-3"
+                className="mb-3 mt-5"
                 message={`Self care tips have not been added yet.`}
                 type="warning"
               />
@@ -535,7 +535,7 @@ export const TeamMeetingsMainPage: React.FC<TeamMeetingsMainPageProps> = ({
         {!monthMeetingSubmitted && availableDateToAddReport && (
           <div className="mb-8">
             <Button
-              className={`rounded-2xl py-4 px-8`}
+              className={`rounded-2xl px-8`}
               type={'filled'}
               color={'secondary'}
               onClick={displayEditPanel}

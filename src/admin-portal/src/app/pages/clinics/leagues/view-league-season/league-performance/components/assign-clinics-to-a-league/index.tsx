@@ -113,7 +113,8 @@ export const AssignClinicsToALeague = ({
     } catch (error) {
       setNotification({
         title: 'Failed to assign clinics to league',
-        message: error,
+        // Rendered as a React child, so it must not be the Error object itself.
+        message: error instanceof Error ? error.message : String(error),
         variant: NOTIFICATION.ERROR,
       });
     } finally {
@@ -124,7 +125,7 @@ export const AssignClinicsToALeague = ({
   return (
     <>
       <Typography type="help" color="textMid" text="Step 1 of 1" />
-      <Divider dividerType="dashed" className="mt-5 mb-9" />
+      <Divider dividerType="dashed" className="mb-9 mt-5" />
       <Alert
         className="rounded-2xl"
         type="warning"

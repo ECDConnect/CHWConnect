@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo } from 'react';
-import { useWindowSize } from '@reach/window-size';
+import { useWindowSize } from 'react-use';
 
 import {
   ActionModal,
@@ -52,7 +52,7 @@ import { v4 as uuidv4 } from 'uuid';
 
 const HEADER_HEIGHT = 64;
 
-export const Visits: React.FC = () => {
+export const Visits: React.FC<React.PropsWithChildren<unknown>> = () => {
   const { height } = useWindowSize();
 
   const { isOnline } = useOnlineStatus();
@@ -388,7 +388,7 @@ export const Visits: React.FC = () => {
     if (!wasAddingAdditionalVisit && isAddingAdditionalVisit) {
       return dialog({
         color: 'transparent',
-        render: () => {},
+        render: () => null,
       });
     }
   }, [dialog, isAddingAdditionalVisit, wasAddingAdditionalVisit]);
@@ -470,7 +470,6 @@ export const Visits: React.FC = () => {
                 weight="skinny"
                 text="Use this if the client needs additional support from you"
                 color="textMid"
-                className="text-sm"
               />
             </div>
             <Button
@@ -486,7 +485,7 @@ export const Visits: React.FC = () => {
           <Divider dividerType="dashed" />
         </div>
       )}
-      <div className="mx-4 mt-7 mb-4 flex h-full items-end">
+      <div className="mx-4 mb-4 mt-7 flex h-full items-end">
         <Button
           id={getStringFromClassNameOrId(walkthroughSteps[2].target)}
           type="outlined"

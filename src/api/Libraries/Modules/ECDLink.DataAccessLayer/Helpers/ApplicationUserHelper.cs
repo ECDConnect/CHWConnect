@@ -15,10 +15,9 @@ namespace ECDLink.DataAccessLayer.Helpers
             user.Surname = "Retracted";
             user.FullName = "Retracted";
             user.UserName = username;
-            user.NormalizedUserName = username;
+            user.NormalizedUserName = username.ToUpperInvariant();
             user.PhoneNumber = "";
             user.NormalizedEmail = "";
-            user.NormalizedUserName = "";
             user.IdNumber = "";
             user.InsertedDate = DateTime.MinValue;
         }

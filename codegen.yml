@@ -2,6 +2,11 @@ overwrite: true
 schema:
   'http://localhost:5000/graphql?sdl':
     handleAsSDL: true
+    headers:
+      # The API resolves its tenant from Referer (then Host), and localhost:5000 matches no
+      # tenant - without this the request fails. The tenant also decides which Setting_* and CMS
+      # types are generated, so use the address of the client you are generating for.
+      Referer: 'http://localhost:3001/'
 debug: true
 verbose: true
 generates:
@@ -12,3 +17,8 @@ generates:
       - 'typescript-react-apollo'
     config:
       withHooks: true
+hooks:
+  # Keeps the generated file in the repository's prettier style, so a regeneration diff shows
+  # schema changes rather than reformatting.
+  afterAllFileWrite:
+    - prettier --write

@@ -4,7 +4,6 @@ import {
   CmsVisitDataInputModelInput,
   HealthPromotion,
   Infographics,
-  DangerSign,
   MoreInformation,
   Progress_VisitDataStatus,
   VisitVideos,
@@ -23,7 +22,6 @@ export const VisitActions = {
   GET_HEALTH_PROMOTION: 'getHealthPromotion',
   GET_VISIT_VIDEOS: 'getVisitVideos',
   GET_INFO_GRAPHICS: 'getInfographics',
-  GET_DANGER_SIGNS: 'getDangerSigns',
   GET_DANGER_TRANSLATION: 'getDangerSignsTranslation',
   GET_MORE_INFORMATION: 'getMoreInformation',
   GET_PREVIOUS_VISIT_INFORMATION_FOR_INFANT:
@@ -169,34 +167,6 @@ export const getInfographics = createAsyncThunk<
         const [content] = await new VisitService(
           userAuth?.auth_token ?? ''
         ).getInfographics(section, locale);
-
-        return content;
-      } else {
-        return rejectWithValue('no access token, profile check required');
-      }
-    } catch (err) {
-      return rejectWithValue(err);
-    }
-  }
-);
-
-// in use
-export const getDangerSigns = createAsyncThunk<
-  DangerSign,
-  { section: string; locale: string },
-  ThunkApiType<RootState>
->(
-  VisitActions.GET_DANGER_SIGNS,
-  async ({ locale, section }, { getState, rejectWithValue }) => {
-    const {
-      auth: { userAuth },
-    } = getState();
-
-    try {
-      if (userAuth?.auth_token) {
-        const [content] = await new VisitService(
-          userAuth?.auth_token ?? ''
-        ).getDangerSigns(section, locale);
 
         return content;
       } else {

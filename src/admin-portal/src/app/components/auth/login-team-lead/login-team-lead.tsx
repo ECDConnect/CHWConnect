@@ -12,7 +12,6 @@ import { useHistory } from 'react-router-dom';
 import { useAuth } from '../../../hooks/useAuth';
 import FormField from '../../form-field/form-field';
 import logo from '../../../../assets/logo.png';
-import { ArrowRightIcon } from '@heroicons/react/solid';
 import { PasswordInput } from '../../password-input/password-input';
 import ROUTES from '../../../routes/app.routes-constants';
 
@@ -77,7 +76,7 @@ export default function LoginTeamLead() {
   };
   return (
     <div className="darkBackground flex min-h-screen items-center justify-center">
-      <div className="m-8 rounded-xl bg-white py-8 px-2 shadow sm:h-screen sm:overflow-y-scroll md:h-full md:w-1/3 md:overflow-y-scroll">
+      <div className="m-8 rounded-xl bg-white p-8 shadow sm:max-h-screen sm:overflow-y-auto md:h-full md:w-1/3 md:overflow-y-auto">
         <div className="flex flex-shrink-0 items-center justify-center">
           {getLogoUrl()}
         </div>
@@ -86,7 +85,7 @@ export default function LoginTeamLead() {
         </div>
         <div className="mt-8">
           <div className="mt-6">
-            <form className="space-y-2">
+            <form className="space-y-6">
               {idFieldVisible && (
                 <div className="mb-2">
                   <FormField
@@ -146,37 +145,35 @@ export default function LoginTeamLead() {
                   nameProp={'password'}
                   value={formValues.password}
                   register={register}
-                  className="mb-4"
+                  className="mb-9"
                 />
               </div>
 
               <Button
-                className={
-                  ' focus:outline-none my-2 inline-flex w-5/12 items-center rounded-md border border-transparent px-4 py-2 text-sm font-medium text-white '
-                }
-                type="ghost"
+                className={'my-6'}
+                type="outlined"
+                shape="round"
                 color="secondary"
+                size="small"
                 onClick={() => history.push(ROUTES.TEAM_LEAD_RESET_PASSWORD)}
               >
                 <Typography
                   type="help"
                   color="secondary"
-                  text={' Forgot password?'}
-                  className="text-start"
+                  text={'Forgot my password'}
                 ></Typography>
-                <ArrowRightIcon className="text-secondary ml-2 h-5 w-5" />
               </Button>
 
               {displayError && (
                 <Alert
-                  className={'mt-5 mb-3'}
+                  className={'mb-3 mt-5'}
                   message={'Password or Username incorrect. Please try again'}
                   type={'error'}
                 />
               )}
               <div>
                 <Button
-                  className={'mt-2 mb-3 w-full rounded'}
+                  className={'mt-3 w-full rounded'}
                   type="filled"
                   isLoading={isLoading}
                   color="secondary"

@@ -13,7 +13,7 @@ import {
 import { format } from 'date-fns';
 import { useHistory, useLocation } from 'react-router';
 import { ComparativeMessage } from '../components/comparative-message';
-import { ReactComponent as Badge } from '@ecdlink/ui/src/assets/badge/badge_neutral.svg';
+import Badge from '@ecdlink/ui/src/assets/badge/badge_neutral.svg?react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import PregnantIcon from '@/assets/svg/pregnant';
 import InfantIcon from '@/assets/svg/infant';
@@ -197,7 +197,9 @@ export const IndividualPointsMonthView = () => {
   const pointsToEarn = useMemo((): {
     imageUrl?: string;
     icon?: string;
-    svgIcon?: React.ComponentType<React.SVGProps<SVGSVGElement>>;
+    svgIcon?: React.ComponentType<
+      React.PropsWithChildren<React.SVGProps<SVGSVGElement>>
+    >;
     description: string;
     currentPoints: number;
     maxPoints: number;

@@ -1,6 +1,6 @@
 import { UserPointsAcitivtyDto } from '@ecdlink/core';
 import { Divider, PointsDetailsCard, Typography } from '@ecdlink/ui';
-import { ReactComponent as Badge } from '@ecdlink/ui/src/assets/badge/badge_neutral.svg';
+import Badge from '@ecdlink/ui/src/assets/badge/badge_neutral.svg?react';
 import { format } from 'date-fns';
 
 export const PointsMonthSummary = ({
@@ -14,7 +14,7 @@ export const PointsMonthSummary = ({
 
   return (
     <>
-      <Divider dividerType="dashed" className="mt-6 mb-4" />
+      <Divider dividerType="dashed" className="mb-4 mt-6" />
       <Typography
         type="h4"
         color="textDark"
@@ -34,6 +34,7 @@ export const PointsMonthSummary = ({
           key={item.pointsActivityId + index}
           pointsEarned={item?.pointsTotal}
           activityCount={item?.timesScored}
+          completionPercentage={item?.completionPercentage}
           title={item?.activityName}
           size="medium"
           className="mb-1"

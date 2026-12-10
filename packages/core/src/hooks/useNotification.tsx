@@ -83,7 +83,7 @@ export function NotificationsProvider({ children }: any) {
 
   // Set up interval to auto-expire notifications
   const handleExpireNotifications = React.useCallback(
-    (currentTime) => {
+    (currentTime: any) => {
       if (notifications.length) {
         const expiredIds = notifications.reduce((acc, n: any) => {
           const isExpired =

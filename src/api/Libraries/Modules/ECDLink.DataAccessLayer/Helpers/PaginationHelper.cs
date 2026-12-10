@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using static Microsoft.Extensions.Logging.EventSource.LoggingEventSource;
 
 namespace ECDLink.DataAccessLayer.Helpers
@@ -24,7 +25,7 @@ namespace ECDLink.DataAccessLayer.Helpers
 
             foreach (var filter in inputFilter)
             {
-                var fieldType = typeof(T).GetProperty(filter?.FieldName)?.PropertyType;
+                var fieldType = GetFieldType(typeof(T), filter?.FieldName);
 
                 // This filter is not actually a field type and was handled seperately.
                 if (_customFilterTypes.Contains(filter?.FieldName?.ToLowerInvariant()))
@@ -105,6 +106,30 @@ namespace ECDLink.DataAccessLayer.Helpers
             }
 
             return newQuery;
+        }
+
+        // Type.GetProperty(name) throws AmbiguousMatchException when a derived type (e.g.
+        // ApplicationUser) redeclares a property that its base type already declares
+        // (e.g. ApplicationIdentityUser.InsertedDate), since reflection sees both as
+        // distinct members with the same name. Walking from the most-derived type up
+        // resolves to the declaration actually used by queries against that type, and
+        // unwrapping Nullable<T> keeps it comparable to the raw typeof(DateTime) etc.
+        // checks below.
+        private static Type GetFieldType(Type type, string propertyName)
+        {
+            PropertyInfo property = null;
+            for (var current = type; current != null && property is null; current = current.BaseType)
+            {
+                property = current.GetProperty(
+                    propertyName,
+                    BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly);
+            }
+
+            var propertyType = property?.PropertyType;
+            if (propertyType is null)
+                return null;
+
+            return Nullable.GetUnderlyingType(propertyType) ?? propertyType;
         }
 
         private static object CastInputToFieldType(in object inputValue, in Type castToType)

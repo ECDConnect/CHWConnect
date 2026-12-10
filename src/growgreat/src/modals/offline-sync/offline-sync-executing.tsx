@@ -8,13 +8,9 @@ export type OfflineSyncExecutingProps = {
   onSyncIssueClick?: () => void;
 };
 
-export const OfflineSyncExecuting: React.FC<OfflineSyncExecutingProps> = ({
-  title,
-  step,
-  stepTotal,
-  error,
-  onSyncIssueClick,
-}) => {
+export const OfflineSyncExecuting: React.FC<
+  React.PropsWithChildren<OfflineSyncExecutingProps>
+> = ({ title, step, stepTotal, error, onSyncIssueClick }) => {
   return (
     <ActionModal
       icon={error ? 'ExclamationCircleIcon' : 'SwitchVerticalIcon'}
@@ -26,7 +22,7 @@ export const OfflineSyncExecuting: React.FC<OfflineSyncExecutingProps> = ({
           : 'Syncing your app'
       }
     >
-      <div className="flex flex-col align-center">
+      <div className="align-center flex flex-col">
         <LoadingSpinner
           className="mt-6"
           size={'medium'}

@@ -8,7 +8,7 @@ import {
   ImageWithFallback,
 } from '../image-with-fallback/image-with-fallback';
 
-export const RoundIcon: React.FC<RoundIconProps> = ({
+export const RoundIcon: React.FC<React.PropsWithChildren<RoundIconProps>> = ({
   icon,
   iconSize,
   size,

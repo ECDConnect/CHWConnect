@@ -13,7 +13,7 @@ import ROUTES from '@/routes/routes';
 import Pregnant from '@/assets/pregnant.svg';
 import { getAvatarColor } from '@ecdlink/core';
 import { IconInformationIndicator } from '@/components/icon-information-indicator/icon-information-indicator';
-import { ReactComponent as BinocularsIcon } from '@/assets/binocularsIcon.svg';
+import BinocularsIcon from '@/assets/binocularsIcon.svg?react';
 import SearchHeader from '@/components/search-header/search-header';
 import {
   ageOptions,
@@ -28,7 +28,9 @@ import {
 } from '../../clients-tab/filters';
 import { useVisitsDueThisWeek } from '@/hooks/useVisitsDueThisWeek';
 
-export const PregnancyVisits: React.FC = () => {
+export const PregnancyVisits: React.FC<
+  React.PropsWithChildren<unknown>
+> = () => {
   const [search, setSearch] = useState('');
   const [searchTextActive, setSearchTextActive] = useState(false);
   const [infantsList, setInfantsList] = useState<

@@ -27,7 +27,9 @@ interface DeactivateUserProps {
   isAdministrator?: boolean;
 }
 
-export const DeactivateUser: React.FC<DeactivateUserProps> = ({
+export const DeactivateUser: React.FC<
+  React.PropsWithChildren<DeactivateUserProps>
+> = ({
   userData,
   chwData,
   refetchUserData,

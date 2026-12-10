@@ -22,6 +22,8 @@ export const communityWalkthroughSteps: Step[] = [
     disableBeacon: true,
     spotlightClicks: true,
     placement: 'bottom',
+    spotlightPadding: 8,
+    disableOverlay: false,
   },
   {
     target: '#walkthrough-community-step-1',
@@ -33,6 +35,8 @@ export const communityWalkthroughSteps: Step[] = [
     disableCloseOnEsc: true,
     disableBeacon: true,
     placement: 'bottom',
+    spotlightPadding: 8,
+    disableOverlay: false,
   },
   {
     target: '#walkthrough-community-step-2',
@@ -44,6 +48,9 @@ export const communityWalkthroughSteps: Step[] = [
     disableCloseOnEsc: true,
     spotlightClicks: true,
     disableBeacon: true,
+    placement: 'top',
+    spotlightPadding: 8,
+    disableOverlay: false,
   },
   {
     target: '#walkthrough-community-step-3',
@@ -54,6 +61,8 @@ export const communityWalkthroughSteps: Step[] = [
     disableOverlayClose: true,
     disableCloseOnEsc: true,
     disableBeacon: true,
+    spotlightPadding: 8,
+    disableOverlay: false,
   },
   {
     target: '#walkthrough-community-step-4',
@@ -64,6 +73,8 @@ export const communityWalkthroughSteps: Step[] = [
     disableOverlayClose: true,
     disableCloseOnEsc: true,
     disableBeacon: true,
+    spotlightPadding: 8,
+    disableOverlay: false,
   },
   {
     target: '#walkthrough-community-step-5',
@@ -74,6 +85,8 @@ export const communityWalkthroughSteps: Step[] = [
     disableOverlayClose: true,
     disableCloseOnEsc: true,
     disableBeacon: true,
+    spotlightPadding: 8,
+    disableOverlay: false,
   },
   {
     target: '#walkthrough-community-step-6',
@@ -84,6 +97,8 @@ export const communityWalkthroughSteps: Step[] = [
     disableOverlayClose: true,
     disableCloseOnEsc: true,
     disableBeacon: true,
+    spotlightPadding: 8,
+    disableOverlay: false,
   },
   {
     target: '#walkthrough-community-step-7',
@@ -94,13 +109,15 @@ export const communityWalkthroughSteps: Step[] = [
     disableOverlayClose: true,
     disableCloseOnEsc: true,
     disableBeacon: true,
+    spotlightPadding: 8,
+    disableOverlay: false,
   },
   {
     target: '#walkthrough-last-step',
     content: communityWalkthrough['Great job, you’re ready to start!'],
     disableOverlayClose: true,
     disableCloseOnEsc: true,
-    placement: 'bottom',
+    placement: 'center',
     disableBeacon: true,
   },
 ];

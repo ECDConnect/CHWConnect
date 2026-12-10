@@ -8,10 +8,9 @@ interface TeamLeadSummaryReportProps {
   clinicIds?: string[];
 }
 
-export const TeamLeadSummary: React.FC<TeamLeadSummaryReportProps> = ({
-  teamLeadReportData,
-  clinicIds,
-}) => {
+export const TeamLeadSummary: React.FC<
+  React.PropsWithChildren<TeamLeadSummaryReportProps>
+> = ({ teamLeadReportData, clinicIds }) => {
   const history = useHistory();
   const goToCHWs = () => {
     history.push(ROUTES.USERS.HEALTH_CARE_WORKERS, {
@@ -21,8 +20,8 @@ export const TeamLeadSummary: React.FC<TeamLeadSummaryReportProps> = ({
 
   return (
     <div>
-      <div className="border-l-secondary  border-secondary m-10 mb-10  rounded-2xl border-2 border-l-8  bg-white lg:min-w-0 lg:flex-1">
-        <div className="h-full py-2 px-4 sm:px-6 lg:px-8">
+      <div className="border-secondary  border-l-secondary m-10 mb-10  rounded-2xl border-2 border-l-8  bg-white lg:min-w-0 lg:flex-1">
+        <div className="h-full px-4 py-2 sm:px-6 lg:px-8">
           {/* Start main area*/}
           <div className="flex flex-row border-b-4 border-dashed pb-0">
             <Typography
@@ -100,7 +99,7 @@ export const TeamLeadSummary: React.FC<TeamLeadSummaryReportProps> = ({
             icon="UsersIcon"
             type="filled"
             color="secondary"
-            text="See CHW's"
+            text="See CHWs"
             textColor="white"
             onClick={() => {
               goToCHWs();

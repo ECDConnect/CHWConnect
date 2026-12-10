@@ -10,7 +10,7 @@ export interface AvatarProps extends ComponentBaseProps {
   borderColor?: string;
 }
 
-export const Avatar: React.FC<AvatarProps> = ({
+export const Avatar: React.FC<React.PropsWithChildren<AvatarProps>> = ({
   dataUrl,
   size = 'lg',
   displayBorder = false,

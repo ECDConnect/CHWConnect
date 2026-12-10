@@ -25,12 +25,15 @@ import {
 } from '@/schemas/infant/infant-road-to-health';
 import { MaternalRecordExample } from './maternalRecordExampleDialog';
 
-export const InfantRoadToHealth: React.FC<PregnantMaternalCaseRecordProps> = ({
+export const InfantRoadToHealth: React.FC<
+  React.PropsWithChildren<PregnantMaternalCaseRecordProps>
+> = ({
   onSubmit,
   infantDetails,
   weightAtBirth,
   lengthAtBirth,
   roadToHealthBook,
+  notRoadToHealthBook,
   isFromClientProfile,
 }) => {
   const {
@@ -48,7 +51,7 @@ export const InfantRoadToHealth: React.FC<PregnantMaternalCaseRecordProps> = ({
       weightAtBirth: weightAtBirth || undefined,
       lengthAtBirth: lengthAtBirth || undefined,
       roadToHealthBook: roadToHealthBook || undefined,
-      notRoadToHealthBook: undefined,
+      notRoadToHealthBook: notRoadToHealthBook || undefined,
     },
   });
 
@@ -60,6 +63,7 @@ export const InfantRoadToHealth: React.FC<PregnantMaternalCaseRecordProps> = ({
   const determineInitialHasRecord = () => {
     if (isFromClientProfile) return true;
     if (roadToHealthBook) return true;
+    if (notRoadToHealthBook) return false;
     return null;
   };
 
@@ -81,7 +85,9 @@ export const InfantRoadToHealth: React.FC<PregnantMaternalCaseRecordProps> = ({
   const [maternalRecordExampleVisible, setMaternalRecordExampleVisible] =
     useState(false);
 
-  const [confirmHasNoRecord, setConfirmHasNoRecord] = useState(false);
+  const [confirmHasNoRecord, setConfirmHasNoRecord] = useState(
+    !!notRoadToHealthBook
+  );
 
   const setPhotoUrl = (imageUrl: string) => {
     setRoadToHealthFormValue('roadToHealthBook', imageUrl);
@@ -116,6 +122,21 @@ export const InfantRoadToHealth: React.FC<PregnantMaternalCaseRecordProps> = ({
       }
     }
   }, [roadToHealthBook, setRoadToHealthFormValue, isFromClientProfile]);
+
+  useEffect(() => {
+    if (notRoadToHealthBook) {
+      setRoadToHealthFormValue('notRoadToHealthBook', true);
+      setConfirmHasNoRecord(true);
+      if (!isFromClientProfile && !roadToHealthBook) {
+        setHasMaternalCaseRecord(false);
+      }
+    }
+  }, [
+    notRoadToHealthBook,
+    roadToHealthBook,
+    setRoadToHealthFormValue,
+    isFromClientProfile,
+  ]);
 
   useEffect(() => {
     if (isFromClientProfile) {

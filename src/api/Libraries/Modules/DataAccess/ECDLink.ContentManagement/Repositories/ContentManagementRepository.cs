@@ -460,46 +460,40 @@ namespace ECDLink.ContentManagement.Repositories
 
         public IEnumerable<object> GetContentByTitleAndSection(string contentType, string section, Guid localeId, string title)
         {
-            var contentQuery = _context.Contents
+            // Build once with full predicates so we only materialize a second time on tenant miss.
+            // Match field name + value on the same ContentValue row (equality, not ILIKE).
+            IQueryable<Content> BuildQuery(Guid? tenantId)
+            {
+                var query = _context.Contents
                     .Include(i => i.ContentType)
                     .Include(i => i.ContentValues)
                         .ThenInclude(ti => ti.ContentTypeField)
-                    .Where(x => x.TenantId == TenantExecutionContext.Tenant.Id
+                    .Where(x => x.TenantId == tenantId
                             && x.ContentType.Name == contentType
                             && x.IsActive
                             && x.ContentValues.Any(y => y.LocaleId == localeId)
-                            && x.ContentValues.Any(y => y.ContentTypeField.FieldName == "title")
-                            && x.ContentValues.Any(y => EF.Functions.ILike(y.Value, section)));
+                            && x.ContentValues.Any(y =>
+                                y.ContentTypeField.FieldName == "title"
+                                && y.Value == section));
 
-            if (title != null && title != "")
-            {
-                contentQuery = contentQuery.Where(x => x.ContentValues.Any(y => y.ContentTypeField.FieldName == "section")
-                                                    && x.ContentValues.Any(y => EF.Functions.ILike(y.Value,title)));
+                if (!string.IsNullOrEmpty(title))
+                {
+                    query = query.Where(x =>
+                        x.ContentValues.Any(y =>
+                            y.ContentTypeField.FieldName == "section"
+                            && y.Value == title));
+                }
+
+                return query;
             }
 
-
-            var content = contentQuery.ToList();
+            var content = BuildQuery(TenantExecutionContext.Tenant.Id).ToList();
 
             // Use global tenant as a fallback, mostly for static and dynamic links
-            contentQuery = content?.Any() ?? false ? contentQuery
-                    : _context.Contents
-                        .Include(i => i.ContentType)
-                        .Include(i => i.ContentValues)
-                            .ThenInclude(ti => ti.ContentTypeField)
-                        .Where(x => x.TenantId == null
-                                && x.ContentType.Name == contentType
-                                && x.IsActive
-                                && x.ContentValues.Any(y => y.LocaleId == localeId)
-                                && x.ContentValues.Any(y => y.ContentTypeField.FieldName == "title")
-                                && x.ContentValues.Any(y => y.Value == section));
-
-            if (title != null && title != "")
+            if (!content.Any())
             {
-                contentQuery = contentQuery.Where(x => x.ContentValues.Any(y => y.ContentTypeField.FieldName == "section")
-                                                    && x.ContentValues.Any(y => y.Value == title));
+                content = BuildQuery(null).ToList();
             }
-
-            content = contentQuery.ToList();
 
             // No Content Found
             if (content == default || !content.Any())

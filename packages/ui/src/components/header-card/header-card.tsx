@@ -12,7 +12,10 @@ export interface HeaderCardProps extends ComponentBaseProps {
   slide: HeaderSlide;
 }
 
-export const HeaderCard: React.FC<HeaderCardProps> = ({ slide, className }) => {
+export const HeaderCard: React.FC<React.PropsWithChildren<HeaderCardProps>> = ({
+  slide,
+  className,
+}) => {
   const getChipStatusText = (status?: ChipStatus): string => {
     switch (status) {
       case 1:

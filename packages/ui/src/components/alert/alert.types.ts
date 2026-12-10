@@ -10,7 +10,8 @@ export type AlertType =
   | 'success'
   | 'warning'
   | 'error'
-  | 'successLight';
+  | 'successLight'
+  | 'accent';
 
 export interface AlertProps extends ComponentBaseProps {
   type: AlertType;

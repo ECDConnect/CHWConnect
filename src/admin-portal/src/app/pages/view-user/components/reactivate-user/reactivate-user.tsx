@@ -17,10 +17,9 @@ interface ReactivateUserProps {
   isAdministrator?: boolean;
 }
 
-export const ReactivateUser: React.FC<ReactivateUserProps> = ({
-  userData,
-  refetchUserData,
-}) => {
+export const ReactivateUser: React.FC<
+  React.PropsWithChildren<ReactivateUserProps>
+> = ({ userData, refetchUserData }) => {
   const dialog = useDialog();
   const { setNotification } = useNotifications();
   const [reactivateMultipleUser] = useMutation(ReactivateMultipleUsers);

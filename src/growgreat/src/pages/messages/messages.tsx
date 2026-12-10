@@ -20,7 +20,7 @@ import {
 import { MessageActionConfig } from '@models/messages/messages';
 import { notificationTagConfig } from '@/constants/notifications';
 
-export const Messages: React.FC = () => {
+export const Messages: React.FC<React.PropsWithChildren<unknown>> = () => {
   const history = useHistory();
   const { isOnline } = useOnlineStatus();
   let notifications = useSelector(

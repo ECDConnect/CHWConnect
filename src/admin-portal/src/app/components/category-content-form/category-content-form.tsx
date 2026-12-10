@@ -22,7 +22,9 @@ export interface CategoryContentFormProps {
   content?: any;
 }
 
-const CategoryContentForm: React.FC<CategoryContentFormProps> = ({
+const CategoryContentForm: React.FC<
+  React.PropsWithChildren<CategoryContentFormProps>
+> = ({
   contentValue,
   languageId,
   title,
@@ -145,7 +147,7 @@ const CategoryContentForm: React.FC<CategoryContentFormProps> = ({
   }, [currentIds, defaultIds, tableData]);
 
   const onChange = useCallback(
-    (e, idx, propName) => {
+    (e: any, idx: any, propName: any) => {
       let tempArray = [...subcategoriesFilt];
 
       let item = { ...tempArray[idx] };
@@ -181,7 +183,7 @@ const CategoryContentForm: React.FC<CategoryContentFormProps> = ({
   );
 
   const onSecondColumnChange = useCallback(
-    (e, idx, propName) => {
+    (e: any, idx: any, propName: any) => {
       let tempArray = [...subcategoriesFiltB];
 
       let item = { ...tempArray[idx] };

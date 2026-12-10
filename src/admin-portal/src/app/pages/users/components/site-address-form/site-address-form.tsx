@@ -11,11 +11,9 @@ export interface SiteAddressFormProps {
   register: UseFormRegister<any>;
 }
 
-const SiteAddressForm: React.FC<SiteAddressFormProps> = ({
-  formKey,
-  errors,
-  register,
-}) => {
+const SiteAddressForm: React.FC<
+  React.PropsWithChildren<SiteAddressFormProps>
+> = ({ formKey, errors, register }) => {
   const { data } = useQuery(GetAllProvince, {
     fetchPolicy: 'cache-and-network',
   });
@@ -23,7 +21,7 @@ const SiteAddressForm: React.FC<SiteAddressFormProps> = ({
   return (
     <form key={formKey} className="space-y-8 divide-y divide-gray-200">
       <div className="space-y-8 divide-y divide-gray-200">
-        <div className="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
+        <div className="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-6">
           <div className="sm:col-span-3">
             <FormField
               label={'Ward'}

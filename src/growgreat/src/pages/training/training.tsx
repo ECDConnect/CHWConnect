@@ -11,7 +11,7 @@ import { userSelectors } from '@store/user';
 import { UserService } from '@/services/UserService';
 import { OfflineCard } from '@/components/offline-card/offline-card';
 
-export const Training: React.FC = () => {
+export const Training: React.FC<React.PropsWithChildren<unknown>> = () => {
   const { isOnline } = useOnlineStatus();
   const history = useHistory();
   const userData = useSelector(userSelectors.getUser);
@@ -59,12 +59,12 @@ export const Training: React.FC = () => {
 
   return (
     <BannerWrapper
-      size="medium"
+      size="small"
       renderBorder={true}
       onBack={() => history.goBack()}
       title="Training"
       backgroundColour="white"
-      // displayOffline={!isOnline}
+      onClose={() => history.goBack()}
     >
       {!isOnline ? (
         <div>

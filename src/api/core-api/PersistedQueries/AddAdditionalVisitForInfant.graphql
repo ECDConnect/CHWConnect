@@ -8,7 +8,7 @@ mutation AddAdditionalVisitForInfant($input: VisitModelInput) {
             id,
             risk
             comment
-            clientId
+            clientId: infantId
             visitType{
               id
               order

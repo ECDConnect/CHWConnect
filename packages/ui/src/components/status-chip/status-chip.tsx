@@ -22,7 +22,7 @@ export interface StatusChipProps extends ComponentBaseProps {
   padding?: string;
 }
 
-export const StatusChip: React.FC<StatusChipProps> = ({
+export const StatusChip: React.FC<React.PropsWithChildren<StatusChipProps>> = ({
   borderColour,
   textColour,
   backgroundColour,

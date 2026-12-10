@@ -8,7 +8,7 @@ import {
   RoundIcon,
   Typography,
 } from '@ecdlink/ui';
-import { useWindowSize } from '@reach/window-size';
+import { useWindowSize } from 'react-use';
 import { useHistory, useLocation, useParams } from 'react-router';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store/types';
@@ -34,11 +34,12 @@ import {
   usePrevious,
 } from '@ecdlink/core';
 import { VisitDataStatus, VisitDataStatusFilterInput } from '@ecdlink/graphql';
-import { ReactComponent as PollyImpressed } from '@/assets/celebrateIcon.svg';
+import PollyImpressed from '@/assets/celebrateIcon.svg?react';
 import { format } from 'date-fns';
 import ROUTES from '@/routes/routes';
 import { CheckCircleIcon } from '@heroicons/react/solid';
 import { referralsSteps } from './walkthrough/steps';
+import { dummyInfantReferralsData } from '../walkthrough/profile-dummy';
 import { useWalkthrough } from '@/context/walkthroughHookContext';
 import { useThunkFetchCall } from '@/hooks/useThunkFetchCall';
 import { InfantActions } from '@/store/infant/infant.actions';
@@ -65,7 +66,7 @@ export interface InfantParams {
   id: string;
 }
 
-export const ReferralsTab: React.FC = () => {
+export const ReferralsTab: React.FC<React.PropsWithChildren<unknown>> = () => {
   const { height } = useWindowSize();
   const history = useHistory();
   const location = useLocation();
@@ -195,6 +196,25 @@ export const ReferralsTab: React.FC = () => {
       ) && item?.message?.action?.includes(infantId)
   );
 
+  // gg-multiple-referrals uses CTA [[SeeReferrals]] — match exactly so we don't
+  // also pick up SeeReferralsDangerSigns, SeeReferralsGrowthIssues, etc.
+  const multipleReferralNotifications = notifications?.filter((item) => {
+    const normalizedCta = item?.message?.cta?.replace(/\[\[|\]\]/g, '') ?? '';
+    return (
+      normalizedCta === (notificationTagConfig?.SeeReferrals.cta ?? '') &&
+      item?.message?.action?.includes(infantId)
+    );
+  });
+
+  const maternalDistressNotifications = useSelector(
+    notificationsSelectors.getAllNotifications
+  ).filter(
+    (item) =>
+      item?.message?.cta?.includes(
+        notificationTagConfig?.MaternalDistressReferral.cta ?? ''
+      ) && item?.message?.action?.includes(infantId)
+  );
+
   const previousVisit = useSelector((state: RootState) =>
     getInfantNearestPreviousVisitByOrderDate(state, currentVisit, infant?.id!)
   );
@@ -290,6 +310,9 @@ export const ReferralsTab: React.FC = () => {
           const index = newState.findIndex((element) => element.id === item.id);
           if (index !== -1) {
             newState[index].isCompleted = item.isCompleted;
+            if (item.comment != null) {
+              newState[index].comment = item.comment;
+            }
           } else {
             newState.push(item);
           }
@@ -430,6 +453,30 @@ export const ReferralsTab: React.FC = () => {
           ) {
             removeNotifications(clinicReferralNotifications);
           }
+
+          const removeMaternalDistressNotification = newState.find(
+            (item) =>
+              item.isCompleted &&
+              String(item.comment).includes(
+                'are struggling and need some support'
+              )
+          );
+
+          if (
+            maternalDistressNotifications &&
+            removeMaternalDistressNotification
+          ) {
+            removeNotifications(maternalDistressNotifications);
+          }
+
+          // gg-multiple-referrals: clear only once every open referral has been checked
+          if (
+            multipleReferralNotifications?.length &&
+            referralsForInfant?.length &&
+            totalCompleted === referralsForInfant.length
+          ) {
+            removeNotifications(multipleReferralNotifications);
+          }
         }
 
         return newState;
@@ -445,6 +492,7 @@ export const ReferralsTab: React.FC = () => {
       infantCaregiver?.firstName,
       infant?.firstName,
       moderateChildMuacNotifications,
+      multipleReferralNotifications,
       redAlertNotifications,
       referralsForInfant?.length,
       removeNotifications,
@@ -470,37 +518,18 @@ export const ReferralsTab: React.FC = () => {
     return groupedData;
   }, [referralsForInfant]) as GroupedData;
 
+  // Fixed dummy referrals for walkthrough — not the real infant's data.
   const walkthroughData = {
-    sections: [
-      {
-        label: 'Clinic referrals:',
-        value: 'clinicReferrals',
-      },
-    ],
+    sections: dummyInfantReferralsData.sections,
     questions: {
-      clinicReferrals: [
-        {
-          id: '01',
-          comment: 'MUAC is less than 22cm',
-          isCompleted: false,
-          insertedDate: new Date().toISOString(),
-        },
-        {
-          id: '02',
-          comment: 'Immunisations and Vitamin A not up to date',
-          isCompleted: false,
-          insertedDate: new Date().toISOString(),
-        },
-      ],
+      clinicReferrals: dummyInfantReferralsData.questions.clinicReferrals.map(
+        (item) => ({
+          ...item,
+          insertedDate: item.insertedDate.toISOString(),
+        })
+      ),
     },
-    completedReferrals: [
-      {
-        id: '01',
-        comment: 'MUAC is less than 22cm',
-        isCompleted: false,
-        insertedDate: new Date(),
-      },
-    ],
+    completedReferrals: dummyInfantReferralsData.completedReferrals,
   };
 
   // all sections
@@ -535,7 +564,7 @@ export const ReferralsTab: React.FC = () => {
   }, [groupedData]);
 
   const onOptionSelected = useCallback(
-    (value, index) => {
+    (value: any, index: any) => {
       const currentQuestion = questions[index];
 
       const updatedAnswers = currentQuestion?.map((question) => {
@@ -594,10 +623,13 @@ export const ReferralsTab: React.FC = () => {
         updatedAnswers[sectionIndex] = updatedSectionQuestions;
       }
 
+      // Include comment so notification cleanup can match referral types
+      // (growth issues, danger signs, MUAC, etc.) the same as single-checkbox updates.
       const formattedQuestions = sections.flatMap((section) =>
         updatedAnswers[section.value].map((item) => ({
           id: item.id,
           isCompleted: item.isCompleted as any,
+          comment: item.comment ? { eq: item.comment } : undefined,
         }))
       );
 
@@ -647,7 +679,7 @@ export const ReferralsTab: React.FC = () => {
   }, []);
 
   const onUpdateBackReferral = useCallback(
-    (id) => {
+    (id: any) => {
       history.push(`${location.pathname}/update-back-referral/${id}`, {
         activeTabIndex: ROUTES.CLIENTS.MOM_PROFILE.REFERRAL_TAB,
       });
@@ -702,7 +734,6 @@ export const ReferralsTab: React.FC = () => {
                     'dd MMM yyyy'
                   )}`}
                   color="textMid"
-                  className="text-sm"
                 />
               </div>
 
@@ -761,7 +792,6 @@ export const ReferralsTab: React.FC = () => {
                     'dd MMM yyyy'
                   )}`}
                   color="textLight"
-                  className="text-sm"
                 />
               </div>
               <CheckCircleIcon
@@ -1003,7 +1033,7 @@ export const ReferralsTab: React.FC = () => {
         isReferralsView &&
         referralsForInfant?.length === 0 && (
           <div className="px-4 pb-4 pt-7">
-            <div className="text-textMid flex w-full flex-wrap justify-center rounded-2xl py-6 px-4">
+            <div className="text-textMid flex w-full flex-wrap justify-center rounded-2xl px-4 py-6">
               <div className="bg-tertiary flex h-24 w-24 items-center justify-center rounded-full">
                 <img src={thumbsUpImage} alt="momImage" className="h-26 w-29" />
               </div>
@@ -1056,7 +1086,7 @@ export const ReferralsTab: React.FC = () => {
             {isShowCompletedItems ? (
               renderBackReferralsList()
             ) : (
-              <div className="text-textMid flex w-full flex-wrap justify-center rounded-2xl py-6 px-4">
+              <div className="text-textMid flex w-full flex-wrap justify-center rounded-2xl px-4 py-6">
                 <div className="bg-tertiary flex h-24 w-24 items-center justify-center rounded-full">
                   <img
                     src={thumbsUpImage}

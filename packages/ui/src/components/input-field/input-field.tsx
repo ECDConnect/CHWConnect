@@ -24,7 +24,9 @@ export interface InputFieldProps extends ComponentBaseProps {
   passwordStrengthMessage?: string;
 }
 
-export const InputField: React.FC<InputFieldProps> = (props) => {
+export const InputField: React.FC<React.PropsWithChildren<InputFieldProps>> = (
+  props
+) => {
   const [inputValue, setInputValue] = React.useState(() =>
     props.preFillValue ? props.preFillValue : ''
   );

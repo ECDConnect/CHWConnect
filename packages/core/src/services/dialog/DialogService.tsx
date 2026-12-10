@@ -24,9 +24,9 @@ export const useDialog = () => React.useContext(DialogServiceContext);
 
 let nextId = 0;
 
-export const DialogServiceProvider: React.FC<{ children: React.ReactNode }> = ({
-  children,
-}) => {
+export const DialogServiceProvider: React.FC<
+  React.PropsWithChildren<{ children: React.ReactNode }>
+> = ({ children }) => {
   const [dialogState, setDialogState] = React.useState<DialogState | null>(
     null
   );

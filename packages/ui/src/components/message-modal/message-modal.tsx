@@ -12,7 +12,9 @@ export interface MessageModalProps extends ComponentBaseProps {
   onClose: () => void;
 }
 
-export const MessageModal: React.FC<MessageModalProps> = ({
+export const MessageModal: React.FC<
+  React.PropsWithChildren<MessageModalProps>
+> = ({
   icon = '',
   title = '',
   message = '',

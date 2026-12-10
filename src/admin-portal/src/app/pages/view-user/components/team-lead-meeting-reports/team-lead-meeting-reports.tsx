@@ -9,10 +9,9 @@ interface TeamLeadMeetingReportProps {
   clinicIds?: string[];
 }
 
-export const TeamLeadMeetingReport: React.FC<TeamLeadMeetingReportProps> = ({
-  teamLeadReportData,
-  clinicIds,
-}) => {
+export const TeamLeadMeetingReport: React.FC<
+  React.PropsWithChildren<TeamLeadMeetingReportProps>
+> = ({ teamLeadReportData, clinicIds }) => {
   const history = useHistory();
   const goToTLReports = () => {
     history.push(ROUTES.TL_MEETINGS.REPORTS.SEE_REPORTS, {
@@ -22,8 +21,8 @@ export const TeamLeadMeetingReport: React.FC<TeamLeadMeetingReportProps> = ({
 
   return (
     <div>
-      <div className="border-l-secondary  border-secondary m-10 mb-10  rounded-2xl border-2 border-l-8  bg-white lg:min-w-0 lg:flex-1">
-        <div className="h-full py-2 px-4 sm:px-6 lg:px-8">
+      <div className="border-secondary  border-l-secondary m-10 mb-10  rounded-2xl border-2 border-l-8  bg-white lg:min-w-0 lg:flex-1">
+        <div className="h-full px-4 py-2 sm:px-6 lg:px-8">
           {/* Start main area*/}
           <div className="flex flex-row border-b-4 border-dashed pb-0">
             <Typography
