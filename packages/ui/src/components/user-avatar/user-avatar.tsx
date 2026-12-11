@@ -15,7 +15,7 @@ export interface UserAvatarProps extends ComponentBaseProps {
   borderColour?: Colours;
 }
 
-export const UserAvatar: React.FC<UserAvatarProps> = ({
+export const UserAvatar: React.FC<React.PropsWithChildren<UserAvatarProps>> = ({
   size = 'lg',
   text = '',
   avatarColor = '',

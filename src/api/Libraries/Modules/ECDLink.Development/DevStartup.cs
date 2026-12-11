@@ -1,8 +1,5 @@
 using ECDLink.Abstractrions.Notifications;
-using ECDLink.Abstractrions.Services;
-using ECDLink.Core.Models;
 using ECDLink.DataAccessLayer.Entities;
-using ECDLink.Development.Holidays;
 using ECDLink.Development.Notifications;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -21,16 +18,6 @@ namespace ECDLink.Development
            if (env.IsDevelopment()) {
                 OverrideNotifications(services);
             }
-            OverrideHolidayService(services);
-
-        }
-
-        private static void OverrideHolidayService(IServiceCollection services)
-        {
-            var holidayService = services.FirstOrDefault(x => x.ServiceType == typeof(IHolidayService<>));
-            services.Remove(holidayService);
-
-            services.AddTransient(typeof(IHolidayService<Holiday>), typeof(HolidayServiceOverride));
         }
 
         private static void OverrideNotifications(IServiceCollection services)

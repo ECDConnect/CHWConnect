@@ -36,7 +36,7 @@ namespace EcdLink.Api.CoreApi.Services.Notifications.Portal
 
         public bool ShouldRunToday()
         {
-            return DateTime.Now.Month == 10 && DateTime.Now.Month == 11;
+            return DateTime.Now.Month == 7 && DateTime.Now.Day == 31;
         }
 
         public async Task SendNotifications()

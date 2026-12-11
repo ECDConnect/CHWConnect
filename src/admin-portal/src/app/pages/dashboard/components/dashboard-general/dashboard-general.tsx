@@ -2,7 +2,6 @@ import { useQuery } from '@apollo/client';
 import { settingGrafanaReport } from '@ecdlink/graphql';
 import { useEffect, useState } from 'react';
 import { useUser } from '../../../../hooks/useUser';
-import { Button } from '@ecdlink/ui';
 
 export default function GeneralDashboard() {
   const { user } = useUser();
@@ -37,7 +36,7 @@ export default function GeneralDashboard() {
             <button
               onClick={goToDashboard}
               type="button"
-              className="focus:outline-none inline-flex items-center rounded-md border border-transparent bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+              className="inline-flex items-center rounded-md border border-transparent bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
             >
               See dashboard
             </button>
@@ -45,15 +44,5 @@ export default function GeneralDashboard() {
         </div>
       </div>
     </div>
-
-    //         {/* <iframe
-    //           title="General Dashboard"
-    //           className="dashboard-container w-full"
-    //           src={iframeUrl}
-    //           width={`100%`}
-    //           height={`100%`}
-    //         ></iframe> */}
-    //       </div>
-    //     </div>
   );
 }

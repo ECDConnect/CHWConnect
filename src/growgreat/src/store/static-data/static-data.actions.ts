@@ -1,7 +1,6 @@
 import {
   EducationLevelDto,
   GenderDto,
-  HolidayDto,
   LanguageDto,
   ReasonForLeavingDto,
   ProvinceDto,
@@ -15,7 +14,6 @@ import { createAsyncThunk } from '@reduxjs/toolkit';
 import { DocumentTypeService } from '@services/DocumentTypeService';
 import { EducationLevelService } from '@services/EducationLevelService';
 import { GenderService } from '@services/GenderService';
-import { HolidayService } from '@services/HolidayService';
 import { LanguageService } from '@services/LanguageService';
 import { ProvinceService } from '@services/ProvinceService';
 import { RaceService } from '@services/RaceService';
@@ -263,65 +261,6 @@ export const getEducationLevels = createAsyncThunk<
     }
   } else {
     return educationLevelsCache;
-  }
-});
-
-export const getHolidays = createAsyncThunk<
-  HolidayDto[],
-  { year: number },
-  ThunkApiType<RootState>
->('getHolidays', async ({ year }, { getState, rejectWithValue }) => {
-  const {
-    auth: { userAuth },
-    staticData: { holidays: holidaysCache },
-  } = getState();
-
-  // If cache exists, check if it's for the requested year
-  if (holidaysCache?.length) {
-    const cachedYear = new Date(holidaysCache[0].day).getFullYear();
-
-    if (cachedYear !== year) {
-      // year changed → ignore cache → fetch new holidays
-      try {
-        if (!userAuth?.auth_token) {
-          return rejectWithValue('no access token, profile check required');
-        }
-
-        const holidays = await new HolidayService(
-          userAuth.auth_token
-        ).getHolidaysByYear(year);
-
-        if (!holidays) {
-          return rejectWithValue('Error getting Holidays');
-        }
-
-        return holidays;
-      } catch (err) {
-        return rejectWithValue(err);
-      }
-    }
-
-    // year matches → use cache
-    return holidaysCache;
-  }
-
-  // No cache → fetch normally
-  try {
-    if (!userAuth?.auth_token) {
-      return rejectWithValue('no access token, profile check required');
-    }
-
-    const holidays = await new HolidayService(
-      userAuth.auth_token
-    ).getHolidaysByYear(year);
-
-    if (!holidays) {
-      return rejectWithValue('Error getting Holidays');
-    }
-
-    return holidays;
-  } catch (err) {
-    return rejectWithValue(err);
   }
 });
 

@@ -30,7 +30,7 @@ import { CalendarAddEventParticipantFormModel } from '../calendar-add-event/cale
 import { communitySelectors } from '@/store/community';
 
 export const CalendarSearchParticipant: React.FC<
-  CalendarSearchParticipantProps
+  React.PropsWithChildren<CalendarSearchParticipantProps>
 > = ({ currentParticipantUsers, onBack, onDone }) => {
   const [filteredData, setFilteredData] = useState<ListDataItem[]>([]);
   const [selectedData, setSelectedData] = useState<ListDataItem[]>([]);

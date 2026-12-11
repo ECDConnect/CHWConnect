@@ -17,7 +17,9 @@ import {
 import ROUTES from '@routes/routes';
 import { InfantRouteState } from '../infant.types';
 
-export const InfantRegister: React.FC = () => {
+export const InfantRegister: React.FC<
+  React.PropsWithChildren<unknown>
+> = () => {
   const { isOnline } = useOnlineStatus();
   const history = useHistory();
   const location = useLocation<InfantRouteState>();
@@ -46,9 +48,9 @@ export const InfantRegister: React.FC = () => {
           className="w-ful mb-7 pt-6"
         />
 
-        <div className="text-textMid bg-uiBg ml-1/2 relative z-40 flex justify-center rounded-2xl py-4 shadow-md">
+        <div className="ml-1/2 bg-uiBg text-textMid relative z-40 flex justify-center rounded-2xl py-4 shadow-md">
           <div className="flex w-11/12 flex-wrap items-center justify-center">
-            <div className="bg-tertiary mt-1 mb-3 flex h-24 w-24 justify-center rounded-full">
+            <div className="bg-tertiary mb-3 mt-1 flex h-24 w-24 justify-center rounded-full">
               <img src={momImage} alt="cebisa" className="h-24 w-24" />
             </div>
             <div className="flex w-full justify-center">

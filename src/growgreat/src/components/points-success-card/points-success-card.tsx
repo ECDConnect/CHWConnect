@@ -3,7 +3,9 @@ import { classNames, renderIcon, Typography } from '@ecdlink/ui';
 import * as styles from './points-success-card.styles';
 import { PointsSuccessCardProps } from './points-success-card.types';
 
-export const PointsSuccessCard: React.FC<PointsSuccessCardProps> = ({
+export const PointsSuccessCard: React.FC<
+  React.PropsWithChildren<PointsSuccessCardProps>
+> = ({
   icon = '',
   message = '',
   prePointsText,

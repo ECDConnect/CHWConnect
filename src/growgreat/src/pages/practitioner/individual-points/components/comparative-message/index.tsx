@@ -1,9 +1,9 @@
 import { Alert, AlertProps } from '@ecdlink/ui';
 import { useMemo } from 'react';
 
-import { ReactComponent as PollyHappy } from '@/assets/pollyHappy.svg';
-import { ReactComponent as PollyImpressed } from '@/assets/pollyImpressed.svg';
-import { ReactComponent as PollyCasual } from '@/assets/pollyCasual.svg';
+import PollyHappy from '@/assets/pollyHappy.svg?react';
+import PollyImpressed from '@/assets/pollyImpressed.svg?react';
+import PollyCasual from '@/assets/pollyCasual.svg?react';
 import { useSelector } from 'react-redux';
 import { healthCareWorkerSelectors } from '@/store/healthCareWorker';
 import { MaxIndividualPoints } from '@/constants/Community';
@@ -79,7 +79,7 @@ export const ComparativeMessage = ({
         'You are one of the top points earners in your team. Keep it up!';
     } else if (isComparativeMessageC) {
       Icon = PollyHappy;
-      type = 'info';
+      type = 'accent';
       title = `Wow, great job ${firstName}!`;
       message = 'You have more points than most other CHWs in your team!';
     } else if (isComparativeMessageD) {
@@ -94,7 +94,7 @@ export const ComparativeMessage = ({
       message = 'You’re doing well, keep it up!';
     } else if (isAlternativeMessageB) {
       Icon = PollyHappy;
-      type = 'info';
+      type = 'accent';
       title = `Wow, great job ${firstName}!`;
       message =
         'You’re doing well, keep it up! You can still earn more points this month.';

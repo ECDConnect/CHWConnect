@@ -27,7 +27,7 @@ interface RouteParams {
   userId: string;
 }
 
-const App: React.FC = () => {
+const App: React.FC<React.PropsWithChildren<unknown>> = () => {
   const { authenticatedUser, getAccessTokenPromise, logout } = useAuth();
   const { setNotification } = useNotifications();
   const [client, setClient] = useState<ApolloClient<any>>();
@@ -46,7 +46,7 @@ const App: React.FC = () => {
       const linkError = onError(({ graphQLErrors, networkError }) => {
         if (graphQLErrors)
           graphQLErrors.forEach(({ message, locations, path, extensions }) => {
-            const errorMessage = extensions?.message;
+            const errorMessage = extensions?.message as string | undefined;
             console.log(
               `[GraphQL error]: Message: ${errorMessage}, Location: ${locations}, Path: ${path}`
             );

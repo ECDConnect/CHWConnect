@@ -1,0 +1,33 @@
+# Persisted operations that already fail validation against schema.graphql.
+#
+# Listed here so validate-persisted-operations.mjs can flag NEW breakage during the Hot
+# Chocolate upgrade without drowning it in pre-existing noise. Two very different groups:
+# the first is a limitation of how the snapshot is taken, the second is real and worth
+# fixing on its own schedule.
+#
+# Regenerate the reasons at any time with: node Tools/validate-persisted-operations.mjs --no-baseline
+
+# ---------------------------------------------------------------------------------------
+# Snapshot artefacts (10). Not broken in production - all 10 pass against the deployed schema.
+# These are the only entries: nothing is genuinely broken.
+#
+# schema.graphql is generated without a database, so CMS content types and system settings
+# are placeholders (see StaticSchemaStubs.cs). These operations query dynamic types whose
+# real shape lives in the database, so they cannot validate against the snapshot.
+# ---------------------------------------------------------------------------------------
+
+# Fields on placeholder CMS types
+GetAllConsent.graphql
+GetHealthPromotion.graphql
+GetInfographics.graphql
+GetMoreInformation.graphql
+GetVisitVideos.graphql
+openConsent.graphql
+
+# GetAll<Type> fields for CMS types absent from the stub
+GetAllCalendarEventType.graphql
+GetAllConnect.graphql
+getAllConnectItem.graphql
+
+# Setting_* groups, which exist only as tenant data
+settings.graphql

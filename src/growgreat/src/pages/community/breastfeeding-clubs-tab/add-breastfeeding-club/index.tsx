@@ -30,7 +30,9 @@ import {
 import { disableBackendNotification } from '@/store/notifications/notifications.actions';
 import { notificationTagConfig } from '@/constants/notifications';
 
-export const AddBreastfeedingClub: React.FC = () => {
+export const AddBreastfeedingClub: React.FC<
+  React.PropsWithChildren<unknown>
+> = () => {
   const [date, setDate] = useState<Date | null>();
   const [attendance, setAttendance] = useState<AttendanceListDataItem[]>([]);
   const [checkboxChecked, setCheckboxChecked] = useState(false);

@@ -15,7 +15,9 @@ export interface ProfileAvatarProps extends ComponentBaseProps {
   onPressed?: () => void;
 }
 
-export const ProfileAvatar: React.FC<ProfileAvatarProps> = ({
+export const ProfileAvatar: React.FC<
+  React.PropsWithChildren<ProfileAvatarProps>
+> = ({
   dataUrl,
   size,
   userAvatarText = '',

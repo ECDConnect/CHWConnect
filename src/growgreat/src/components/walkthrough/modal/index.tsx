@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ActionModal, Dropdown } from '@ecdlink/ui';
 
-import { ReactComponent as PollyNeutral } from '@/assets/pollyNeutral.svg';
-import { ReactComponent as PollyInformational } from '@/assets/pollyInformational.svg';
+import PollyNeutral from '@/assets/pollyNeutral.svg?react';
+import PollyInformational from '@/assets/pollyInformational.svg?react';
 import { useSelector } from 'react-redux';
 import { staticDataSelectors } from '@/store/static-data';
 import { WalkthroughModalProps } from './types';

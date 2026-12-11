@@ -10,7 +10,7 @@ import {
   UserAlertListDataItem,
 } from '@ecdlink/ui';
 import { NoCommunityFound } from '../0-components/no-community-found';
-import { useWindowSize } from '@reach/window-size';
+import { useWindowSize } from 'react-use';
 import { format } from 'date-fns';
 import { useHistory } from 'react-router';
 import ROUTES from '@/routes/routes';
@@ -42,10 +42,11 @@ import {
 import { dummy } from './dummy';
 import { useCalendarAddEvent } from '@/pages/calendar/components/calendar-add-event/calendar-add-event';
 import { userSelectors } from '@/store/user';
-import { CommunityWalkthrough } from '../walkthrough';
 import { useWalkthroughContext } from '@/context/walkthrougContext';
 
-export const BreastfeedingClubsTab: React.FC = () => {
+export const BreastfeedingClubsTab: React.FC<
+  React.PropsWithChildren<unknown>
+> = () => {
   const [isToShowAll, setIsToShowAll] = useState(false);
 
   const clinic = useAppSelector(communitySelectors.getClinicSelector);
@@ -57,8 +58,9 @@ export const BreastfeedingClubsTab: React.FC = () => {
   const { showMessage } = useSnackbar();
 
   const {
-    state: { run: isWalkthrough },
+    state: { run: isWalkthrough, tourActive },
   } = useWalkthroughContext();
+  const useWalkthroughData = isWalkthrough || tourActive;
 
   const {
     isLoading: isLoadingBreastFeedingClubs,
@@ -112,10 +114,9 @@ export const BreastfeedingClubsTab: React.FC = () => {
     'MMM'
   )} ${currentYear}`;
 
+  // Always use dummy clubs during walkthrough so QA is not caseload-dependent.
   const monthData = groupBreastfeedingClubByMonth(
-    isWalkthrough && !breastfeedingClubs?.length
-      ? dummy
-      : breastfeedingClubs ?? []
+    useWalkthroughData ? dummy : breastfeedingClubs ?? []
   );
 
   const isToAddCurrentMonthData = !monthData?.some((item) => {
@@ -248,7 +249,7 @@ export const BreastfeedingClubsTab: React.FC = () => {
     });
   };
 
-  if (isLoading && !isWalkthrough) {
+  if (isLoading && !useWalkthroughData) {
     return (
       <LoadingSpinner
         className="mt-6"
@@ -267,23 +268,24 @@ export const BreastfeedingClubsTab: React.FC = () => {
     <div
       className="overflow-auto p-4 pt-6"
       style={{
-        height: isWalkthrough ? height : height - headerHeight,
+        height: useWalkthroughData ? height : height - headerHeight,
       }}
     >
-      <CommunityWalkthrough />
       <div
         id={getStringFromClassNameOrId(
           communityWalkthroughSteps[COMMUNITY_WALKTHROUGH_STEPS.EIGHT].target
         )}
         className="flex flex-col"
-        style={isWalkthrough ? { height: 'fit-content' } : { height: '100%' }}
+        style={
+          useWalkthroughData ? { height: 'fit-content' } : { height: '100%' }
+        }
       >
         <Typography type="h2" text={title} />
         <Typography
           type="h3"
           color="textDark"
           text="Past breastfeeding clubs:"
-          className="mt-7 mb-5"
+          className="mb-5 mt-7"
         />
         <div>
           <StackedList
@@ -291,7 +293,7 @@ export const BreastfeedingClubsTab: React.FC = () => {
             className="flex flex-col gap-2"
             type={'UserAlertList' as StackedListType}
             listItems={
-              isWalkthrough
+              useWalkthroughData
                 ? pastBreastfeedingClubs.slice(0, 2)
                 : pastBreastfeedingClubs
             }

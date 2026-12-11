@@ -25,7 +25,7 @@ import ROUTES from '@routes/routes';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { OfflineCard } from '@/components/offline-card/offline-card';
 
-export const PasswordReset: React.FC = () => {
+export const PasswordReset: React.FC<React.PropsWithChildren<unknown>> = () => {
   const [userPhoneNumberEnding, setUserPhoneNumberEnding] =
     useState<string>('XXXX');
   const [displayError, setDisplayError] = useState<boolean>(false);
@@ -217,7 +217,7 @@ export const PasswordReset: React.FC = () => {
                           ></Typography>
                         </Button>
                       )}
-                      <Divider className={'mt-3 mb-3'}></Divider>
+                      <Divider className={'mb-3 mt-3'}></Divider>
                     </div>
                     {displayError && (
                       <Alert
@@ -254,7 +254,7 @@ export const PasswordReset: React.FC = () => {
                   }
                   type={'success'}
                 />
-                <Divider className={'mt-4 mb-5'}></Divider>
+                <Divider className={'mb-5 mt-4'}></Divider>
                 <div>
                   <Button
                     className={styles.submitButton}

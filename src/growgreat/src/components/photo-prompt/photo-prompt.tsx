@@ -34,13 +34,19 @@ export interface PhotoPromptProps extends ComponentBaseProps {
   onClose?: () => void;
   onDelete?: () => void;
   onAction?: (imageBaseString: string) => void;
+  /** Fired when camera/gallery is opened (before the picker returns). */
+  onPickerOpen?: () => void;
+  /** Fired when camera/gallery is cancelled or fails (no image returned). */
+  onPickerCancel?: () => void;
 }
 
 /**
  * Refactor proposal: Pass action list as sub component instead. This will remove the need to call the get actions method in the useEffect. HG
  **/
 
-export const PhotoPrompt: React.FC<PhotoPromptProps> = ({
+export const PhotoPrompt: React.FC<
+  React.PropsWithChildren<PhotoPromptProps>
+> = ({
   acceptedMimeFormats,
   title,
   hideEmojiOption,
@@ -48,6 +54,8 @@ export const PhotoPrompt: React.FC<PhotoPromptProps> = ({
   onClose,
   onAction,
   onDelete,
+  onPickerOpen,
+  onPickerCancel,
 }) => {
   const [actions, setActions] = useState<
     ActionSelectItem<PhotoPromptActionType>[]
@@ -102,24 +110,41 @@ export const PhotoPrompt: React.FC<PhotoPromptProps> = ({
     setActions(actionsList);
   };
 
+  // Defer delivering the image so residual clicks from pwa-camera-modal /
+  // native pickers are handled while Save is still blocked.
+  const deliverPhoto = (imageBaseString: string) => {
+    if (!onAction) return;
+    window.setTimeout(() => onAction(imageBaseString), 50);
+  };
+
   const openCamera = async () => {
+    onPickerOpen?.();
     const imageBaseString = await getImageSourceFromCamera(
       acceptedMimeFormats,
       resolutionLimit
     );
-    if (imageBaseString && onAction) {
-      onAction(imageBaseString);
+    if (imageBaseString) {
+      deliverPhoto(imageBaseString);
+    } else {
+      // User cancelled or capture failed — unlock Save/Skip, keep prompt open.
+      onPickerCancel?.();
     }
   };
 
   const openGallery = () => {
+    onPickerOpen?.();
     getImageSourceFromFileSystem(acceptedMimeFormats, resolutionLimit)
       .then((dataUrl) => {
-        if (dataUrl && onAction) {
-          onAction(dataUrl);
+        if (dataUrl) {
+          deliverPhoto(dataUrl);
+        } else {
+          onPickerCancel?.();
         }
       })
-      .catch((error: unknown) => console.error(error));
+      .catch((error: unknown) => {
+        console.error(error);
+        onPickerCancel?.();
+      });
   };
 
   const deletePhoto = () => {
@@ -137,20 +162,11 @@ export const PhotoPrompt: React.FC<PhotoPromptProps> = ({
   const actionSelected = (value: PhotoPromptActionType) => {
     switch (value) {
       case 'camera':
+        // Do not CSS-mirror the pwa-camera <video> preview.
+        // A previous scaleX(-1) hack only flipped the live view; the captured
+        // image (Camera.getPhoto) was unflipped, so document photos (e.g. Road
+        // to Health Book) looked mirrored while framing and correct after save.
         openCamera();
-        // added logic to flip camera using JS and CSS
-        // some logic from: https://github.com/ionic-team/pwa-elements/issues/11
-        // some logic from CSS knowledge
-        setTimeout(() => {
-          const video = document
-            .querySelector('pwa-camera-modal-instance')
-            .shadowRoot.querySelector('pwa-camera')
-            .shadowRoot.querySelector('video');
-          if (video !== null) {
-            video.style.transform = 'none';
-            video.style.transform = 'scaleX(-1)';
-          }
-        }, 100);
         break;
       case 'delete':
         deletePhoto();

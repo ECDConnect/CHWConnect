@@ -8,16 +8,14 @@ export type DateRangeModalProps = {
   onCancel: () => void;
 };
 
-const DateRangeModal: React.FC<DateRangeModalProps> = ({
-  title,
-  onSubmit,
-  onCancel,
-}) => {
+const DateRangeModal: React.FC<
+  React.PropsWithChildren<DateRangeModalProps>
+> = ({ title, onSubmit, onCancel }) => {
   const [startMonth, setStartMonth] = useState<Date>();
   const [endMonth, setEndMonth] = useState<Date>();
 
   return (
-    <div className="px-4 py-4 bg-white overflow-hidden">
+    <div className="overflow-hidden bg-white px-4 py-4">
       {title?.length > 0 && (
         <div data-testid="title-wrapper">
           <Typography
@@ -30,14 +28,14 @@ const DateRangeModal: React.FC<DateRangeModalProps> = ({
       )}
 
       <div className="mt-8">
-        <div className="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
+        <div className="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-6">
           <div className="sm:col-span-6">
             <label className="block text-sm font-medium text-gray-700">
               From
             </label>
             <DatePicker
               placeholderText={'Please select a date'}
-              className="z-50 mt-1 w-full border-gray-300 rounded-md text-sm focus:border-primary focus:ring-primary shadow-sm"
+              className="focus:border-primary focus:ring-primary z-50 mt-1 w-full rounded-md border-gray-300 text-sm shadow-sm"
               selected={startMonth ? startMonth : undefined}
               onChange={(date: Date) => setStartMonth(date)}
               dateFormat="EEE, dd MMM yyyy"
@@ -52,7 +50,7 @@ const DateRangeModal: React.FC<DateRangeModalProps> = ({
             </label>
             <DatePicker
               placeholderText={'Please select a date'}
-              className="z-50 mt-1 w-full border-gray-300 rounded-md text-sm focus:border-primary focus:ring-primary shadow-sm"
+              className="focus:border-primary focus:ring-primary z-50 mt-1 w-full rounded-md border-gray-300 text-sm shadow-sm"
               selected={endMonth ? endMonth : undefined}
               onChange={(date: Date) => setEndMonth(date)}
               dateFormat="EEE, dd MMM yyyy"
@@ -63,7 +61,7 @@ const DateRangeModal: React.FC<DateRangeModalProps> = ({
           </div>
         </div>
 
-        <div className="flex mt-56">
+        <div className="mt-56 flex">
           <Button
             className={`w-full `}
             type={'filled'}
@@ -81,7 +79,7 @@ const DateRangeModal: React.FC<DateRangeModalProps> = ({
           </Button>
 
           <Button
-            className={`w-full ml-2`}
+            className={`ml-2 w-full`}
             type={'filled'}
             color={'primary'}
             onClick={onCancel}

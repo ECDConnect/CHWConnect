@@ -1,5 +1,5 @@
 import { Alert, DialogPosition, Dialog } from '@ecdlink/ui';
-import { ReactComponent as PollyHappy } from '@/assets/pollyHappy.svg';
+import PollyHappy from '@/assets/pollyHappy.svg?react';
 import { Header, TipCard } from '@/pages/infant/infant-profile/components';
 import P2 from '@/assets/pillar/p2.svg';
 import { DynamicFormProps } from '../../dynamic-form';

@@ -6,10 +6,9 @@ export type OnlineOnlyModalProps = {
   overrideText?: string;
 };
 
-const OnlineOnlyModal: React.FC<OnlineOnlyModalProps> = ({
-  onSubmit,
-  overrideText,
-}) => {
+const OnlineOnlyModal: React.FC<
+  React.PropsWithChildren<OnlineOnlyModalProps>
+> = ({ onSubmit, overrideText }) => {
   return (
     <ActionModal
       icon={'ExclamationCircleIcon'}

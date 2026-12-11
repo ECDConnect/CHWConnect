@@ -13,7 +13,9 @@ interface DialogModalProps extends DialogModalOptions {
   onClose: () => void;
 }
 
-export const DialogModal: React.FC<DialogModalProps> = ({
+export const DialogModal: React.FC<
+  React.PropsWithChildren<DialogModalProps>
+> = ({
   open,
   render,
   onSubmit,

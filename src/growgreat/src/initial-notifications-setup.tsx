@@ -23,7 +23,9 @@ export const IntialNotificationSetupContext =
     {} as IntialNotificationSetupContextValues
   );
 
-const InitialNotificationSetup: React.FC = ({ children }) => {
+const InitialNotificationSetup: React.FC<React.PropsWithChildren<unknown>> = ({
+  children,
+}) => {
   const isMounted = useRef(true);
   useEffect(() => {
     return () => {

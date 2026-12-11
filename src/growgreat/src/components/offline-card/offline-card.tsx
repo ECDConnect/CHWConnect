@@ -1,6 +1,6 @@
 import { Typography } from '@ecdlink/ui';
-import { ReactComponent as ConnectionIcon } from '@/assets/connectionIcon.svg';
-export const OfflineCard: React.FC = () => {
+import ConnectionIcon from '@/assets/connectionIcon.svg?react';
+export const OfflineCard: React.FC<React.PropsWithChildren<unknown>> = () => {
   return (
     <div className={'flex flex-col items-center'}>
       <ConnectionIcon className="my-4 h-28 w-28" />

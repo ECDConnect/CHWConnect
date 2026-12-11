@@ -18,7 +18,7 @@ interface Step3Props {
   inFieldSupportVisits?: string;
   loadingHCWs?: boolean;
 }
-export const Step3: React.FC<Step3Props> = ({
+export const Step3: React.FC<React.PropsWithChildren<Step3Props>> = ({
   healthCareWorkers,
   handleSaveMeetingReport,
   setParticipantsInFields,
@@ -55,14 +55,12 @@ export const Step3: React.FC<Step3Props> = ({
         />
       )}
       {!loadingHCWs && (
-        <div className="my-8 mr-2 flex w-full items-center gap-2">
+        <div className="relative my-8 mr-2 flex w-full items-center gap-2">
           <SearchDropDown<string>
-            displayMenuOverlay={true}
-            className={'mr-1 w-full'}
+            className={'w-full'}
             menuItemClassName={
-              'w-full left-4 overflow-y-scroll bg-adminPortalBg'
+              'absolute left-0 right-0 z-30 mt-1 max-h-72 overflow-y-auto border border-gray-200 shadow-lg'
             }
-            overlayTopOffset={'3'}
             options={healthCareWorkers}
             selectedOptions={participantsInFields}
             onChange={setParticipantsInFields}
@@ -82,7 +80,7 @@ export const Step3: React.FC<Step3Props> = ({
         <Button
           type="filled"
           color="secondary"
-          className={'mt-1 mb-2 w-full'}
+          className={'mb-2 mt-1 w-full'}
           onClick={handleSaveMeetingReport}
           disabled={disableButton}
         >

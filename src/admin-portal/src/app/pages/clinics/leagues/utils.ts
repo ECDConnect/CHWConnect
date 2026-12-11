@@ -15,3 +15,17 @@ export const checkIfIsNextSeasonManagement = () => {
     today <= new Date(endDateNextSeasonManagement)
   );
 };
+
+/** Display labels for the currently active league season (Oct–Sep). */
+export const getLatestActiveLeagueSeason = () => {
+  const today = new Date();
+  const currentYear = today.getFullYear();
+  const lastYear = currentYear - 1;
+  const nextYear = currentYear + 1;
+  const isAfterSeptember = today.getMonth() >= 9;
+
+  return {
+    startDate: isAfterSeptember ? `Oct ${currentYear}` : `Oct ${lastYear}`,
+    endDate: isAfterSeptember ? `Sep ${nextYear}` : `Sep ${currentYear}`,
+  };
+};

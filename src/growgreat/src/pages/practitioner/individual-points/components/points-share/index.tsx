@@ -7,10 +7,10 @@ import {
   Typography,
 } from '@ecdlink/ui';
 import { useSelector } from 'react-redux';
-import { ReactComponent as PollyInformational } from '@/assets/pollyInformational.svg';
-import { ReactComponent as Badge } from '@ecdlink/ui/src/assets/badge/badge_neutral.svg';
-import { ReactComponent as CelebrateIconLight } from '@/assets/celebrateIconLight.svg';
-import { ReactComponent as AwardIconDark } from '@/assets/awardIconDark.svg';
+import PollyInformational from '@/assets/pollyInformational.svg?react';
+import Badge from '@ecdlink/ui/src/assets/badge/badge_neutral.svg?react';
+import CelebrateIconLight from '@/assets/celebrateIconLight.svg?react';
+import AwardIconDark from '@/assets/awardIconDark.svg?react';
 import { useEffect, useMemo, useRef } from 'react';
 import { format } from 'date-fns';
 import { communitySelectors } from '@/store/community';
@@ -166,6 +166,7 @@ export const PointsShare = ({ viewMode }: { viewMode: 'year' | 'month' }) => {
               key={item.pointsActivityId + index}
               pointsEarned={item?.pointsTotal}
               activityCount={item?.timesScored}
+              completionPercentage={item?.completionPercentage}
               title={item?.activityName}
               size="medium"
               className="mb-1"

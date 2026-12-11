@@ -129,10 +129,14 @@ export const getInfants = createAsyncThunk<
   const {
     auth: { userAuth },
     infants: { infants: cache },
+    user: { user: userCache },
   } = getState();
 
-  // Return cached data immediately if present
-  if (cache && cache.length > 0) {
+  const cacheBelongsToAuthUser =
+    !!userAuth?.id && (!userCache?.id || userCache.id === userAuth.id);
+
+  // Return cached data immediately if present and for this user
+  if (cacheBelongsToAuthUser && cache && cache.length > 0) {
     return cache;
   }
 

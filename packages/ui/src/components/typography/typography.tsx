@@ -25,7 +25,7 @@ export interface TypographyProps extends ComponentBaseProps {
   onClick?: () => void;
 }
 
-export const Typography: React.FC<TypographyProps> = ({
+export const Typography: React.FC<React.PropsWithChildren<TypographyProps>> = ({
   type,
   text,
   color = 'black',
@@ -73,7 +73,10 @@ export const Typography: React.FC<TypographyProps> = ({
             ref={inputRef}
             onClick={onClick}
             className={classNames(
-              styles.getFontStyleByType(type, weight),
+              styles.withoutOverridden(
+                styles.getFontStyleByType(type, weight),
+                className
+              ),
               className,
               `${align ? `text-${align}` : ''}`,
               `text-${color}`,
@@ -89,7 +92,10 @@ export const Typography: React.FC<TypographyProps> = ({
             ref={inputRef}
             onClick={onClick}
             className={classNames(
-              styles.getFontStyleByType(type, weight),
+              styles.withoutOverridden(
+                styles.getFontStyleByType(type, weight),
+                className
+              ),
               className,
               `${align ? `text-${align}` : ''}`,
               `text-${color}`,
@@ -107,7 +113,10 @@ export const Typography: React.FC<TypographyProps> = ({
             ref={inputRef}
             onClick={onClick}
             className={classNames(
-              styles.getFontStyleByType(type),
+              styles.withoutOverridden(
+                styles.getFontStyleByType(type),
+                className
+              ),
               className,
               `${align ? `text-${align}` : ''}`,
               `text-${color}`,
@@ -125,7 +134,10 @@ export const Typography: React.FC<TypographyProps> = ({
             ref={inputRef}
             onClick={onClick}
             className={classNames(
-              styles.getFontStyleByType(type),
+              styles.withoutOverridden(
+                styles.getFontStyleByType(type),
+                className
+              ),
               className,
               `${align ? `text-${align}` : ''}`,
               `text-${color}`,
@@ -142,7 +154,10 @@ export const Typography: React.FC<TypographyProps> = ({
           <h5
             onClick={onClick}
             className={classNames(
-              styles.getFontStyleByType(type),
+              styles.withoutOverridden(
+                styles.getFontStyleByType(type),
+                className
+              ),
               className,
               `${align ? `text-${align}` : ''}`,
               `text-${color}`,
@@ -160,7 +175,10 @@ export const Typography: React.FC<TypographyProps> = ({
             ref={inputRef}
             onClick={onClick}
             className={classNames(
-              styles.getFontStyleByType(type),
+              styles.withoutOverridden(
+                styles.getFontStyleByType(type),
+                className
+              ),
               className,
               `${align ? `text-${align}` : ''}`,
               `text-${color}`,
@@ -178,7 +196,10 @@ export const Typography: React.FC<TypographyProps> = ({
             ref={inputRef}
             onClick={onClick}
             className={classNames(
-              styles.getFontStyleByType(type, weight, underline, hover),
+              styles.withoutOverridden(
+                styles.getFontStyleByType(type, weight, underline, hover),
+                className
+              ),
               className,
               `${align ? `text-${align}` : ''}`,
               `text-${color}`,
@@ -197,7 +218,10 @@ export const Typography: React.FC<TypographyProps> = ({
             onClick={onClick}
             className={classNames(
               className,
-              styles.getFontStyleByType(type, weight, underline, hover),
+              styles.withoutOverridden(
+                styles.getFontStyleByType(type, weight, underline, hover),
+                className
+              ),
               `${fontSize ? `text-${fontSize}` : ''}`,
               `${align ? `text-${align}` : ''}`,
               `text-${color}`,
@@ -216,7 +240,10 @@ export const Typography: React.FC<TypographyProps> = ({
             onClick={onClick}
             className={classNames(
               `${fontSize ? `text-${fontSize}` : ''}`,
-              styles.getFontStyleByType(type, weight, underline, hover),
+              styles.withoutOverridden(
+                styles.getFontStyleByType(type, weight, underline, hover),
+                className
+              ),
               className,
               `${align ? `text-${align}` : ''}`,
               `text-${color}`,
@@ -238,7 +265,10 @@ export const Typography: React.FC<TypographyProps> = ({
             onClick={onClick}
             className={classNames(
               `${fontSize ? `text-${fontSize}` : ''}`,
-              styles.getFontStyleByType(type, weight, underline, hover),
+              styles.withoutOverridden(
+                styles.getFontStyleByType(type, weight, underline, hover),
+                className
+              ),
               className,
               `${align ? `text-${align}` : ''}`,
               `text-${color}`,

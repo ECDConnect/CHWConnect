@@ -13,10 +13,9 @@ export interface UserAlertListItemProps {
   onClickItem?: (item: any) => void;
 }
 
-export const UserAlertListItem: React.FC<UserAlertListItemProps> = ({
-  item,
-  onClickItem,
-}) => {
+export const UserAlertListItem: React.FC<
+  React.PropsWithChildren<UserAlertListItemProps>
+> = ({ item, onClickItem }) => {
   const hasClickHandler =
     (!!onClickItem || !!item.onActionClick) && !item.noClick;
 

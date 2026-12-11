@@ -11,7 +11,7 @@ import P5 from '@/assets/pillar/p5.svg';
 import { DynamicFormProps } from '../../dynamic-form';
 import { useCallback, useMemo, useState, useEffect } from 'react';
 import { activitiesColours } from '../../../activities-list';
-import { ReactComponent as Polly } from '@/assets/momImageSvg.svg';
+import Polly from '@/assets/momImageSvg.svg?react';
 import { replaceBraces } from '@ecdlink/core';
 import { HealthPromotion } from '../../components/health-promotion';
 import { useSelector } from 'react-redux';
@@ -72,7 +72,7 @@ export const HIVCareAndMedicationStep = ({
   const question = useMemo(() => HIVQuestion, []);
 
   const onOptionSelected = useCallback(
-    (value) => {
+    (value: any) => {
       setAnswer(value);
       setQuestions &&
         setQuestions([

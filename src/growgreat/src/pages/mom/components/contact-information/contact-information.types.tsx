@@ -7,6 +7,7 @@ export interface EditPregnantContactInformationProps
   cellphone?: string;
   whatsapp?: string;
   details?: PregnantDetailsModel;
+  existingContactInfo?: Partial<PregnantContactInformationModel>;
 }
 
 export const yesNoOptions = [

@@ -2,7 +2,7 @@ import { Alert } from '@ecdlink/ui';
 import { Header } from '@/pages/infant/infant-profile/components';
 import Pregnant from '@/assets/pregnant.svg';
 import { useLayoutEffect, useMemo } from 'react';
-import { ReactComponent as PollyTime } from '@/assets/pollyTime.svg';
+import PollyTime from '@/assets/pollyTime.svg?react';
 import { useSelector } from 'react-redux';
 import { getPreviousVisitInformationForInfantSelector } from '@/store/visit/visit.selectors';
 import { DynamicFormProps } from '../../../dynamic-form';

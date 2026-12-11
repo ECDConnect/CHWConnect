@@ -31,6 +31,10 @@ namespace EcdLink.Api.CoreApi.GraphApi.Models.CHWConnect
         public bool IsNewAtClinic { get; set; }
         public DateTime InsertedDate { get; set; }
 
+        // TESTING AID ONLY. Populated only when "Security:ExposeInvitationLinkForTesting" is enabled
+        // for the environment, which must never be Production - see GetHealthCareWorkerByUserId.
+        public string InvitationLink { get; set; }
+
         public HealthCareWorkerModel(HealthCareWorker entity, DateTime? invitationDate) : 
             base(entity.IsActive, entity.IsRegistered, entity.User.LastSeen, entity.User.UpdatedDate, invitationDate)
         {

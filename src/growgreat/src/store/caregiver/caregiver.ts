@@ -5,7 +5,6 @@ import {
   createCaregiver,
   getAllCaregiverClients,
   getCaregiverClients,
-  getCaregivers,
   getCaregiversForHealthCareWorker,
   updateCaregiver,
   upsertCareGivers,
@@ -20,9 +19,8 @@ const caregiverSlice = createSlice({
   name: 'caregiver',
   initialState,
   reducers: {
-    resetCaregiverState: (state) => {
-      state.caregivers = initialState.caregivers;
-    },
+    // Full wipe — must clear clients list too (used after a different user logs in)
+    resetCaregiverState: () => initialState,
     clearSyncStatus: (state) => {
       if (state.caregivers) {
         for (let i = 0; i < state.caregivers.length; i++) {
@@ -93,17 +91,6 @@ const caregiverSlice = createSlice({
   extraReducers: (builder) => {
     setThunkActionStatus(builder, getCaregiverClients);
     setThunkActionStatus(builder, upsertCareGivers);
-    builder.addCase(getCaregivers.fulfilled, (state, action) => {
-      if (!state.caregivers) {
-        const caregivers = Object.assign([], action.payload) as CaregiverDto[];
-
-        for (const element of caregivers) {
-          element.isActive = true;
-        }
-
-        state.caregivers = caregivers;
-      }
-    });
     builder.addCase(
       getCaregiversForHealthCareWorker.fulfilled,
       (state, action) => {

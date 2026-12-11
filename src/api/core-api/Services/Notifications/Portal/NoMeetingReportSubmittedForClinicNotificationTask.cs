@@ -77,8 +77,10 @@ namespace EcdLink.Api.CoreApi.Services.Notifications.Portal
                 {
                     new TagsReplacements()
                     {
+                        // The frontend's teamLeadById lookup takes the TeamLead's *user* id, not
+                        // ClinicTeamLead.TeamLeadId (the TeamLead entity's own id) - use the former.
                         FindValue = "TeamLeadId",
-                        ReplacementValue = teamLead.TeamLeadId.ToString()
+                        ReplacementValue = teamLead.TeamLead.UserId.ToString()
                     },
                     new TagsReplacements()
                     {
@@ -121,7 +123,7 @@ namespace EcdLink.Api.CoreApi.Services.Notifications.Portal
                 var groupingId = Guid.NewGuid();
                 foreach (var user in adminUsers)
                 {
-                    await _notificationService.SendNotificationAsync(null, TemplateTypeConstants.NoMeetingReportSubmittedForClinic, DateTime.Now.Date, user, "", MessageStatusConstants.Red, replacements, DateTime.Now.AddMonths(1),
+                    await _notificationService.SendNotificationAsync(null, TemplateTypeConstants.NoMeetingReportSubmittedForClinic, DateTime.Now.Date, user, "", MessageStatusConstants.Amber, replacements, DateTime.Now.AddMonths(1),
                         groupingId: groupingId,
                         relatedEntities: relatedEntities);
                 }

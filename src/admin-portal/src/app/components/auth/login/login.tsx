@@ -13,7 +13,6 @@ import { useHistory } from 'react-router-dom';
 import { useAuth } from '../../../hooks/useAuth';
 import FormField from '../../form-field/form-field';
 import logo from '../../../../assets/logo.png';
-import { ArrowRightIcon } from '@heroicons/react/solid';
 import { PasswordInput } from '../../password-input/password-input';
 
 export default function Login() {
@@ -99,25 +98,23 @@ export default function Login() {
               </div>
 
               <Button
-                className={
-                  ' focus:outline-none my-6 inline-flex w-5/12 items-center rounded-md border border-transparent px-4 py-2 text-sm font-medium text-white '
-                }
-                type="ghost"
+                className={'my-6'}
+                type="outlined"
+                shape="round"
                 color="secondary"
+                size="small"
                 onClick={() => history.push('/forgot-password')}
               >
                 <Typography
                   type="help"
                   color="secondary"
-                  text={' Forgot password?'}
-                  className="text-start"
+                  text={'Forgot my password'}
                 ></Typography>
-                <ArrowRightIcon className="text-secondary ml-2 h-5 w-5" />
               </Button>
 
               {displayError && (
                 <Alert
-                  className={'mt-5 mb-3'}
+                  className={'mb-3 mt-5'}
                   message={'Password or Username incorrect. Please try again'}
                   type={'error'}
                 />

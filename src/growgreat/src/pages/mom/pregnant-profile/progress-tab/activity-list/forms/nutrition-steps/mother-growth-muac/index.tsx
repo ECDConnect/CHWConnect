@@ -4,7 +4,7 @@ import NutritionCare from '@/assets/nutritionCare.svg';
 import { DynamicFormProps } from '../../dynamic-form';
 import { ChangeEvent, useEffect, useState } from 'react';
 import { SuccessCard } from '@/components/success-card/success-card';
-import { ReactComponent as CelebrateIcon } from '@/assets/celebrateIcon.svg';
+import CelebrateIcon from '@/assets/celebrateIcon.svg?react';
 import { replaceBraces } from '@ecdlink/core';
 
 export const muacQuestion = `What is {client} mid-upper arm circumference (MUAC) today?`;

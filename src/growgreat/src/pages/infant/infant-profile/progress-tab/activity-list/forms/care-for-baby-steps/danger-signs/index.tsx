@@ -11,7 +11,7 @@ import {
 } from '@ecdlink/ui';
 import { Header, Label } from '@/pages/infant/infant-profile/components';
 import Infant from '@/assets/infant.svg';
-import { ReactComponent as Translation } from '@/assets/translation.svg';
+import Translation from '@/assets/translation.svg?react';
 import { DynamicFormProps } from '../../dynamic-form';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { replaceBraces, useDialog } from '@ecdlink/core';
@@ -62,6 +62,7 @@ export const DangerSignsStep = ({
   const [optionList, setOptionList] = useState<
     {
       name: string;
+      id?: string;
       disabled?: boolean;
     }[]
   >(options);
@@ -71,10 +72,11 @@ export const DangerSignsStep = ({
   const onCheckboxChange = useCallback(
     (event: CheckboxChange) => {
       if (event.checked) {
-        if (
-          (event.value === noneOption && answers?.length) ||
-          answers?.includes(noneOption)
-        ) {
+        // Popup only when danger signs are already selected and user taps "None of the above"
+        const hasDangerSignsSelected = answers?.some(
+          (item) => item !== noneOption
+        );
+        if (event.value === noneOption && hasDangerSignsSelected) {
           return dialog({
             blocking: false,
             position: DialogPosition.Middle,
@@ -102,6 +104,11 @@ export const DangerSignsStep = ({
               );
             },
           });
+        }
+
+        // "None of the above" already selected — other options should be disabled
+        if (answers?.includes(noneOption)) {
+          return;
         }
 
         const currentAnswers = answers
@@ -207,7 +214,7 @@ export const DangerSignsStep = ({
           text={replaceBraces(question, name)}
           color="black"
         />
-        {options.map((item, index) => (
+        {optionList.map((item, index) => (
           <CheckboxGroup
             checkboxColor="primary"
             className="mt-2"
@@ -217,7 +224,10 @@ export const DangerSignsStep = ({
             checked={answers?.some((option) => option === item.name)}
             value={item.name}
             onChange={onCheckboxChange}
-            {...(options.length - 1 > index && {
+            // Keep "None of the above" clickable when danger signs are selected so the popup can show.
+            // Disable all other options when "None of the above" is selected.
+            disabled={item.name !== noneOption && !!item.disabled}
+            {...(optionList.length - 1 > index && {
               extraChildren: (
                 <button
                   className="ml-auto"

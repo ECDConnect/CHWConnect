@@ -15,12 +15,14 @@ interface SendInviteProps {
   userData: UserDto;
   chwData: HealthCareWorkerDto;
   refetchUserData?: () => void;
+  refetchCHW?: () => void;
 }
 
-export const SendInvite: React.FC<SendInviteProps> = ({
+export const SendInvite: React.FC<React.PropsWithChildren<SendInviteProps>> = ({
   userData,
   chwData,
   refetchUserData,
+  refetchCHW,
 }) => {
   const dialog = useDialog();
   const [sendInviteToApplication] = useMutation(SendInviteToApplication);
@@ -54,6 +56,7 @@ export const SendInvite: React.FC<SendInviteProps> = ({
             })
               .then(() => {
                 refetchUserData();
+                refetchCHW?.();
                 setNotification({
                   title: 'Successfully Sent Invite!',
                   variant: NOTIFICATION.SUCCESS,

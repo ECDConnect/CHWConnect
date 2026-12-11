@@ -38,7 +38,9 @@ import { communitySelectors } from '@/store/community';
 import Pregnant from '@/assets/pregnantBlack.svg';
 import Infant from '@/assets/infantBlack.svg';
 
-export const CalendarViewEvent: React.FC<CalendarViewEventProps> = (props) => {
+export const CalendarViewEvent: React.FC<
+  React.PropsWithChildren<CalendarViewEventProps>
+> = (props) => {
   const { isOnline } = useOnlineStatus();
   const history = useHistory();
   const appDispatch = useAppDispatch();
@@ -181,7 +183,7 @@ export const CalendarViewEvent: React.FC<CalendarViewEventProps> = (props) => {
       const imageUrl = p.participantUser.type === 'mother' ? Pregnant : Infant;
       return (
         <img
-          className={'text-textDark mt-1 mr-4 h-4 w-4'}
+          className={'text-textDark mr-4 mt-1 h-4 w-4'}
           src={imageUrl}
           title={p.participantUser.type}
         />
@@ -215,7 +217,7 @@ export const CalendarViewEvent: React.FC<CalendarViewEventProps> = (props) => {
                 color="textDark"
                 text={event.name}
                 weight="bold"
-                className="px-4 pt-4 pb-4"
+                className="px-4 pb-4 pt-4"
               />
             </div>
             {!!canEdit && (
@@ -242,7 +244,7 @@ export const CalendarViewEvent: React.FC<CalendarViewEventProps> = (props) => {
               </div>
             )}
           </div>
-          <div className="flex flex-row px-4 pt-4 pb-4">
+          <div className="flex flex-row px-4 pb-4 pt-4">
             <div className="w-10">
               {renderIcon('CalendarIcon', 'mt-1 h-5 w-5 text-textDark mr-4')}
             </div>
@@ -334,7 +336,7 @@ export const CalendarViewEvent: React.FC<CalendarViewEventProps> = (props) => {
               </div>
             </div>
           ))}
-          <div className="flex flex-row px-4 pt-2 pb-4">
+          <div className="flex flex-row px-4 pb-4 pt-2">
             <div className="w-10">
               {renderIcon(
                 'ClipboardListIcon',

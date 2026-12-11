@@ -1,16 +1,13 @@
 using AngleSharp.Common;
 using EcdLink.Api.CoreApi.GraphApi.Models.CHWConnect;
-using EcdLink.Api.CoreApi.Managers.Users.CHWConnect;
 using ECDLink.Abstractrions.Enums;
 using ECDLink.Abstractrions.GraphQL.Enums;
 using ECDLink.DataAccessLayer.Context;
 using ECDLink.DataAccessLayer.Entities;
 using ECDLink.EGraphQL.Authorization;
 using ECDLink.Security;
-using ECDLink.Security.Extensions;
 using HotChocolate;
 using HotChocolate.Types;
-using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -26,9 +23,7 @@ namespace EcdLink.Api.CoreApi.GraphApi.Queries.CHWConnect
     {
         [Permission(PermissionGroups.USER, GraphActionEnum.View)]
         public async Task<List<UserStatusModel>> GetMotherStatusInfoForIdsAsync(
-            [Service] IHttpContextAccessor contextAccessor,
             [Service] AuthenticationDbContext dbContext,
-            [Service] MotherManager motherManager,
             List<Guid> motherUserIds)
         {
             if (motherUserIds == null)
@@ -36,20 +31,7 @@ namespace EcdLink.Api.CoreApi.GraphApi.Queries.CHWConnect
                 return null;
             }
 
-            var currentUserId = contextAccessor.HttpContext.GetUser().Id;
-
-            // Archive mothers missing maternal records >60 days
-            var archivedIdsRaw = await motherManager.ArchiveMotherProfilesWithoutMaternalRecord(currentUserId);
-
-            // Safely convert List<Guid?> → HashSet<Guid> (skip nulls)
-            var archivedIds = archivedIdsRaw?
-                .Where(id => id.HasValue)
-                .Select(id => id.Value)
-                .ToHashSet() ?? new HashSet<Guid>();
-
-            var activeMotherIds = motherUserIds
-                .Except(archivedIds)
-                .ToHashSet();
+            var activeMotherIds = motherUserIds.ToHashSet();
 
             if (!activeMotherIds.Any())
                 return new List<UserStatusModel>();

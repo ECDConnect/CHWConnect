@@ -1,7 +1,6 @@
 export * from './education-level.dto';
 export * from './gender.dto';
 export * from './grant.dto';
-export * from './holiday.dto';
 export * from './language.dto';
 export * from './province.dto';
 export * from './race.dto';

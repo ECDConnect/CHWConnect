@@ -42,7 +42,7 @@ export const SicknessStep = ({
   ];
 
   const onOptionSelected = useCallback(
-    (value) => {
+    (value: any) => {
       setAnswer(value);
       setQuestions?.([
         {

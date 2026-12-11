@@ -9,11 +9,9 @@ export interface SliderPaginationProps extends ComponentBaseProps {
   activeIndex: number;
 }
 
-export const SliderPagination: React.FC<SliderPaginationProps> = ({
-  totalItems,
-  activeIndex,
-  className,
-}) => {
+export const SliderPagination: React.FC<
+  React.PropsWithChildren<SliderPaginationProps>
+> = ({ totalItems, activeIndex, className }) => {
   const [paginationItems, setPaginationItems] = useState<number[]>([]);
 
   const generateArray = (total: number): number[] => {

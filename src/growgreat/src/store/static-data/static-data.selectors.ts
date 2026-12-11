@@ -2,7 +2,6 @@ import {
   DocumentTypeDto,
   EducationLevelDto,
   GenderDto,
-  HolidayDto,
   LanguageDto,
   ProvinceDto,
   RaceDto,
@@ -30,9 +29,6 @@ export const getEducationLevels = (state: RootState): EducationLevelDto[] =>
 
 export const getProvinces = (state: RootState): ProvinceDto[] =>
   state.staticData.provinces || [];
-
-export const getHolidays = (state: RootState): HolidayDto[] =>
-  state.staticData.holidays || [];
 
 export const getReasonsForLeaving = (
   state: RootState

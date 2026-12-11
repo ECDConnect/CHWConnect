@@ -10,6 +10,7 @@ export const GetAllTeamLead = gql`
     $pagingInput: PagedQueryInput
     $order: [PortalUsersTLModelSortInput!]
     $subDistrictSearch: [String]
+    $isActive: Boolean
   ) {
     allTeamLeads(
       search: $search
@@ -20,6 +21,7 @@ export const GetAllTeamLead = gql`
       pagingInput: $pagingInput
       order: $order
       subDistrictSearch: $subDistrictSearch
+      isActive: $isActive
     ) {
       id
       insertedDate

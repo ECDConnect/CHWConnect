@@ -3,7 +3,7 @@ import { BannerWrapper, Button } from '@ecdlink/ui';
 
 interface PreviewProps {}
 
-export const Preview: React.FC<PreviewProps> = () => {
+export const Preview: React.FC<React.PropsWithChildren<PreviewProps>> = () => {
   return (
     <div className={styles.wrapper}>
       <div className={styles.card}>

@@ -25,7 +25,7 @@ import ROUTES from '@/routes/routes';
 
 import { activitiesList, activitiesTypes } from './activities-list';
 import { Form } from './forms';
-import { useWindowSize } from '@reach/window-size';
+import { useWindowSize } from 'react-use';
 import { referralThunkActions } from '@/store/referral';
 import { useAppDispatch } from '@/store';
 
@@ -34,7 +34,7 @@ import { useThunkFetchCall } from '@/hooks/useThunkFetchCall';
 import { VisitActions } from '@/store/visit/visit.actions';
 import { DevelopmentalScreeningVisitSection } from './forms/pillar-2-steps/developmental-screening-weeks';
 import { staticDataSelectors } from '@/store/static-data';
-import { ReactComponent as PollyImpressed } from '@/assets/pollyImpressed.svg';
+import PollyImpressed from '@/assets/pollyImpressed.svg?react';
 import { userSelectors } from '@/store/user';
 import { ActivityInfoPage } from './activity-info-page';
 import { InfantProfileParams } from '../../infant-profile.types';
@@ -71,7 +71,7 @@ export const INFANT_PROFILE_TABS = {
 
 export const currentActivityKey = 'selectedOption';
 
-export const ActivityList: React.FC = () => {
+export const ActivityList: React.FC<React.PropsWithChildren<unknown>> = () => {
   const [showForm, setShowForm] = useState(false);
   const [isShowCompletedForms, setIsShowCompletedForms] = useState(false);
   const [isStartVisit, setIsStartVisit] = useState(false);
@@ -680,7 +680,7 @@ export const ActivityList: React.FC = () => {
                 weight="bold"
                 text={`Well done ${user?.firstName}`}
                 color="textDark"
-                className="w- mt-6 mb-2"
+                className="w- mb-2 mt-6"
               />
               <Typography
                 type="body"
@@ -706,7 +706,7 @@ export const ActivityList: React.FC = () => {
                 weight="bold"
                 text="Tap a button below to get started"
                 color="textDark"
-                className="mt-6 mb-4"
+                className="mb-4 mt-6"
               />
               {isFollowUp && uncompletedForms.length === 0 && (
                 <StackedList

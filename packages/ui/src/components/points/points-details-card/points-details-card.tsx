@@ -2,10 +2,13 @@ import { classNames } from '../../../utils';
 import Typography from '../../typography/typography';
 import { PointsDetailsCardProps } from './points-details-card.types';
 
-export const PointsDetailsCard: React.FC<PointsDetailsCardProps> = ({
+export const PointsDetailsCard: React.FC<
+  React.PropsWithChildren<PointsDetailsCardProps>
+> = ({
   id,
   pointsEarned,
   activityCount,
+  completionPercentage,
   title,
   description,
   size = 'medium',
@@ -17,6 +20,11 @@ export const PointsDetailsCard: React.FC<PointsDetailsCardProps> = ({
   textColour = 'textMid',
   hideActivityCount,
 }) => {
+  const activityCountLabel =
+    completionPercentage != null
+      ? `${completionPercentage}%`
+      : String(activityCount);
+
   return (
     <div
       id={id}
@@ -31,7 +39,7 @@ export const PointsDetailsCard: React.FC<PointsDetailsCardProps> = ({
         ${isShare ? 'mb-11' : ''}
         font-semibold text-${textColour}`}
         >
-          {activityCount}
+          {activityCountLabel}
         </p>
       )}
       <div

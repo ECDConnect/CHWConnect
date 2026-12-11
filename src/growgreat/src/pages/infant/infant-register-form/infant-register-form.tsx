@@ -53,7 +53,7 @@ import { MotherDetailsProps } from '../components/mother-details/mother-details.
 import { useStaticData } from '@/hooks/useStaticData';
 import { FileTypeEnum, WorkflowStatusEnum } from '@ecdlink/graphql';
 import { documentActions, documentThunkActions } from '@/store/document';
-import { useWindowSize } from '@reach/window-size';
+import { useWindowSize } from 'react-use';
 import { MotherDetailsModel } from '@/schemas/infant/mother-details';
 import { useThunkFetchCall } from '@/hooks/useThunkFetchCall';
 import { usePrevious } from '@ecdlink/core/lib/hooks/usePrevious';
@@ -103,7 +103,9 @@ const getChildKey = (child: MultipleChildrenProps): string => {
   return `${child.firstName}-${child.dateOfBirth?.getTime()}-${child.genderId}`;
 };
 
-export const InfantRegisterForm: React.FC = () => {
+export const InfantRegisterForm: React.FC<
+  React.PropsWithChildren<unknown>
+> = () => {
   const [label, setLabel] = useState('');
   const { isOnline } = useOnlineStatus();
   const appDispatch = useAppDispatch();
@@ -416,6 +418,7 @@ export const InfantRegisterForm: React.FC = () => {
         age: caregiverDetails?.age || details?.age || '',
         siteAddress: siteAddress,
         isActive: true,
+        isMother: isMotherCaregiver,
         insertedDate: new Date().toISOString(),
         relationId: isMotherCaregiver
           ? motherRelationshipType?.id
@@ -557,6 +560,10 @@ export const InfantRegisterForm: React.FC = () => {
                 infantRoadToHealthBook?.roadToHealthBook ||
                 existingChildRTH?.roadToHealthBook
               }
+              notRoadToHealthBook={
+                infantRoadToHealthBook?.notRoadToHealthBook ??
+                existingChildRTH?.notRoadToHealthBook
+              }
               onSubmit={(value) => {
                 setInfantRoadToHealthBook(value);
 
@@ -643,6 +650,7 @@ export const InfantRegisterForm: React.FC = () => {
             <InfantAddress
               details={details}
               infantDetails={infantDetails}
+              address={address}
               onSubmit={(value) => {
                 setLabel(`step 6 of 6`);
                 setAddress(value.address);
@@ -656,28 +664,49 @@ export const InfantRegisterForm: React.FC = () => {
             <ConsentAgreement
               multipleChildren={multipleChildren}
               setMultipleChildren={setMultipleChildren}
+              hasConsent={hasConsent?.hasConsent}
+              numberOfChildren={hasConsent?.numberOfChildren}
               onSubmit={(value) => {
+                const previousCount =
+                  hasConsent?.numberOfChildren ?? (hasConsent ? 1 : undefined);
+                const nextCount = multipleChildren
+                  ? value?.numberOfChildren
+                  : 1;
+
+                if (
+                  previousCount !== undefined &&
+                  previousCount !== nextCount
+                ) {
+                  processedChildrenRef.current.clear();
+                  setMultipleChildrenArray([]);
+                  setCurrentChildIndex(0);
+                  setInfantDetails(undefined);
+                  setInfantRoadToHealthBook(undefined);
+                  setInfantVisits(undefined);
+                  setMultipleChildrenCount(1);
+                }
+
                 setActiveStep(InfantRegisterSteps.infantDetails);
                 setHasConsent(value as any);
                 setLabel(`step 2 of 6`);
-                // Reset processed children when starting fresh
-                processedChildrenRef.current.clear();
-                setMultipleChildrenArray([]);
-                setCurrentChildIndex(0);
               }}
             />
           );
       }
     },
     [
+      address,
       caregiverInfoFromRecordEvent,
       completeAllSteps,
+      contactInformation,
       currentChildIndex,
       details,
       handleExistingUser,
       handleMultipleChildrenSteps,
       infantDetails,
+      hasConsent,
       infantRoadToHealthBook?.lengthAtBirth,
+      infantRoadToHealthBook?.notRoadToHealthBook,
       infantRoadToHealthBook?.roadToHealthBook,
       infantRoadToHealthBook?.weightAtBirth,
       infantVisits,
@@ -1014,6 +1043,7 @@ export const InfantRegisterForm: React.FC = () => {
               weightAtBirth: previousChild.weightAtBirth,
               lengthAtBirth: previousChild.lengthAtBirth,
               roadToHealthBook: previousChild.roadToHealthBook,
+              notRoadToHealthBook: previousChild.notRoadToHealthBook,
             });
             setInfantVisits(previousChild.visits);
           }
@@ -1055,6 +1085,7 @@ export const InfantRegisterForm: React.FC = () => {
               weightAtBirth: lastChild.weightAtBirth,
               lengthAtBirth: lastChild.lengthAtBirth,
               roadToHealthBook: lastChild.roadToHealthBook,
+              notRoadToHealthBook: lastChild.notRoadToHealthBook,
             });
             setInfantDetails({
               firstName: lastChild.firstName,

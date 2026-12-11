@@ -6,7 +6,7 @@ export interface PregnantMaternalCaseRecordProps
   extends FormComponentProps<PregnantRegisterModel> {
   deliveryDate?: Date;
   maternalCaseRecord?: string;
-  notHaveAMaternalRecord?: false;
+  notHaveAMaternalRecord?: boolean;
   details?: PregnantDetailsModel;
   isFromClientProfile?: boolean;
 }

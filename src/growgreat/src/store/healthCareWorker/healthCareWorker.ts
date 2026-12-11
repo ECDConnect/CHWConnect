@@ -23,9 +23,8 @@ const healthCareWorkerSlice = createSlice({
   name: 'healthCareWorker',
   initialState,
   reducers: {
-    resetHealthCareWorkerState: (state) => {
-      state.healthCareWorker = initialState.healthCareWorker;
-    },
+    // Full wipe of HCW + points so a different login cannot keep the previous CHW bag
+    resetHealthCareWorkerState: () => initialState,
     updateHealthCareWorker: (
       state,
       action: PayloadAction<UpdateHealthCareWorkerInputModelInput>

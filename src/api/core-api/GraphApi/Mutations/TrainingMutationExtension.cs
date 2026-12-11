@@ -12,11 +12,11 @@ namespace EcdLink.Api.CoreApi.GraphApi.Mutations
         {
         }
 
-        public async Task<bool> SyncCompletedTrainingCourses(
-          [Service] ITrainingService trainingService)
-        {
-            await trainingService.SyncCompletedCourses();
-            return true;
-        }
+        // public async Task<bool> SyncCompletedTrainingCourses(
+        //   [Service] ITrainingService trainingService)
+        // {
+        //     await trainingService.SyncCompletedCourses();
+        //     return true;
+        // }
     }
 }

@@ -13,7 +13,7 @@ import Pregnant from '@/assets/pregnant.svg';
 import { TipCard } from '@/pages/mom/pregnant-profile/components';
 import { HealthPromotion } from '../../../../components/health-promotion';
 import { replaceBraces } from '@ecdlink/core';
-import { ReactComponent as Polly } from '@/assets/momImageSvg.svg';
+import Polly from '@/assets/momImageSvg.svg?react';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store/types';
 import {
@@ -61,7 +61,7 @@ export const HivCareAndMedicationStep = ({
   const question = useMemo(() => HIVQuestion, []);
 
   const onOptionSelected = useCallback(
-    (value) => {
+    (value: any) => {
       setAnswer(value);
       setQuestions &&
         setQuestions([

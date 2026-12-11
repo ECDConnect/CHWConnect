@@ -1,9 +1,5 @@
 import { Button, Colours, Divider, ProgressBar, Typography } from '@ecdlink/ui';
-import {
-  MotherDto,
-  getStringFromClassNameOrId,
-  getWeeksDiff,
-} from '@ecdlink/core';
+import { MotherDto, getStringFromClassNameOrId } from '@ecdlink/core';
 import { useCallback } from 'react';
 import { VisitDataStatus } from '@/../../../packages/graphql/lib';
 import { progressSteps } from './steps';
@@ -22,7 +18,10 @@ import P5 from '@/assets/pillar/p5.svg';
 import Pregnant from '@/assets/pregnant.svg';
 import Infant from '@/assets/infant.svg';
 import { Header } from '../../components';
-import { date } from 'yup';
+import {
+  DUMMY_MOTHER_FIRST_NAME,
+  dummyMotherProgressData,
+} from '../../walkthrough/profile-dummy';
 
 export interface FollowUpWalkthroughData {
   progressBar: {
@@ -55,18 +54,20 @@ interface Status {
 type StatusType = keyof Status;
 
 export const ProgressDummy = ({ mother }: FollowUpComponentProps) => {
+  // Ignore real mother metrics; always show stable dummy walkthrough content.
+  void mother;
   const walkthroughData: FollowUpWalkthroughData = {
     progressBar: {
-      message: `Lethabo is doing well!`,
-      label: '6/6',
-      value: 100,
-      primaryColour: 'successMain',
-      secondaryColour: 'successBg',
+      message: dummyMotherProgressData.progressBar.message,
+      label: dummyMotherProgressData.progressBar.label,
+      value: dummyMotherProgressData.progressBar.value,
+      primaryColour: dummyMotherProgressData.progressBar.primaryColour,
+      secondaryColour: dummyMotherProgressData.progressBar.secondaryColour,
     },
     infoCard: {
       success: [
         {
-          comment: `No danger signs for Lethabo`,
+          comment: dummyMotherProgressData.infoCard.success[0].comment,
           section: 'Clinic visits',
           visitData: { visitName: activitiesTypes.dangerSigns },
         },
@@ -123,36 +124,21 @@ export const ProgressDummy = ({ mother }: FollowUpComponentProps) => {
     }
   };
 
-  const diffDates = !!mother?.expectedDateOfDelivery
-    ? getWeeksDiff(new Date(), new Date(mother?.expectedDateOfDelivery))
-    : '';
-
-  const actualGestationWeek = !!diffDates ? 40 - diffDates : '';
-
   return (
     <>
       <Header
         backgroundColor="tertiary"
         customIcon={Infant}
-        title={
-          mother?.user?.firstName ?? `Summary of your last visit with Lethabo`
-        }
-        {...(!!actualGestationWeek
-          ? {
-              subTitle: `${actualGestationWeek} ${
-                actualGestationWeek > 1 ? 'weeks' : 'week'
-              }`,
-            }
-          : {})}
-        description={`Your last home visit: ${
-          date
-            ? new Date(String(date)).toLocaleDateString('en-ZA', {
-                year: 'numeric',
-                month: 'long',
-                day: 'numeric',
-              })
-            : 'None'
-        }`}
+        title={`Summary of your last visit with ${DUMMY_MOTHER_FIRST_NAME}`}
+        subTitle="28 weeks"
+        description={`Your last home visit: ${new Date().toLocaleDateString(
+          'en-ZA',
+          {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+          }
+        )}`}
       />
       <div
         className="p-4 pt-8"
@@ -181,10 +167,10 @@ export const ProgressDummy = ({ mother }: FollowUpComponentProps) => {
       <Typography
         className="mb-8"
         type="h4"
-        text={`Here is a summary of how Lethabo is doing:`}
+        text={`Here is a summary of how ${DUMMY_MOTHER_FIRST_NAME} is doing:`}
       />
 
-      <Divider dividerType="dashed" className="mt-4 mb-8" />
+      <Divider dividerType="dashed" className="mb-8 mt-4" />
 
       <div id={getStringFromClassNameOrId(progressSteps[1].target)}>
         {!!walkthroughData.infoCard &&

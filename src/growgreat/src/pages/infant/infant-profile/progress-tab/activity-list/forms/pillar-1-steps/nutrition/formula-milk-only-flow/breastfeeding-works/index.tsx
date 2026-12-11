@@ -1,5 +1,5 @@
 import { Alert, DialogPosition, Dialog } from '@ecdlink/ui';
-import { ReactComponent as PollyNeutral } from '@/assets/pollyNeutral.svg';
+import PollyNeutral from '@/assets/pollyNeutral.svg?react';
 import { Header, TipCard } from '@/pages/infant/infant-profile/components';
 import P1 from '@/assets/pillar/p1.svg';
 import { DynamicFormProps } from '../../../../dynamic-form';

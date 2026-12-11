@@ -1,15 +1,14 @@
 import { ActionModal } from '@ecdlink/ui';
-import { ReactComponent as PollyInformational } from '@/assets/pollyInformational.svg';
+import PollyInformational from '@/assets/pollyInformational.svg?react';
 
 interface AddPhotoDialogProps {
   onSubmit: () => void;
   onClose: () => void;
 }
 
-export const AddPhotoDialog: React.FC<AddPhotoDialogProps> = ({
-  onSubmit,
-  onClose,
-}) => {
+export const AddPhotoDialog: React.FC<
+  React.PropsWithChildren<AddPhotoDialogProps>
+> = ({ onSubmit, onClose }) => {
   return (
     <ActionModal
       className="bg-white"

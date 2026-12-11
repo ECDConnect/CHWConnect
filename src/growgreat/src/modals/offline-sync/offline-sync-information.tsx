@@ -10,7 +10,9 @@ export type OfflineSyncInformationProps = {
   recommendationTextOveride?: string;
 };
 
-export const OfflineSyncInformation: React.FC<OfflineSyncInformationProps> = ({
+export const OfflineSyncInformation: React.FC<
+  React.PropsWithChildren<OfflineSyncInformationProps>
+> = ({
   isOnline,
   isManual,
   generalMessageOveride,

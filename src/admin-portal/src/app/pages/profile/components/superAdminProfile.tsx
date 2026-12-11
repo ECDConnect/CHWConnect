@@ -5,9 +5,9 @@ interface SuperAdminProfileProps {
   user: UserContextType;
 }
 
-export const SuperAdminProfile: React.FC<SuperAdminProfileProps> = ({
-  user,
-}) => {
+export const SuperAdminProfile: React.FC<
+  React.PropsWithChildren<SuperAdminProfileProps>
+> = ({ user }) => {
   return (
     <div className="flex items-center gap-2">
       <Typography

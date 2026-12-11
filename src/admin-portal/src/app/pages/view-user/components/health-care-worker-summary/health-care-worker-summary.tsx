@@ -6,11 +6,11 @@ interface HealthCareWorkerSummaryProps {
 }
 
 export const HealthCareWorkerSummary: React.FC<
-  HealthCareWorkerSummaryProps
+  React.PropsWithChildren<HealthCareWorkerSummaryProps>
 > = ({ summaryData }) => {
   return (
-    <div className="border-l-secondary border-secondary my-6 rounded-2xl border-2  border-l-8 bg-white lg:min-w-0 lg:flex-1">
-      <div className="h-full py-6 px-4 sm:px-6 lg:px-8">
+    <div className="border-secondary border-l-secondary my-6 rounded-2xl border-2  border-l-8 bg-white lg:min-w-0 lg:flex-1">
+      <div className="h-full px-4 py-6 sm:px-6 lg:px-8">
         {/* Start main area*/}
         <Typography type="h2" text={'Clients summary'} color={'textMid'} />
         <Divider dividerType="dashed" className="my-4" />

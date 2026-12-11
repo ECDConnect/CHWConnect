@@ -10,18 +10,15 @@ import {
 } from '@ecdlink/ui';
 import { useEffect, useMemo, useState } from 'react';
 import { DynamicFormProps } from '../../../dynamic-form';
-import { ReactComponent as Polly } from '@/assets/momImageSvg.svg';
+import Polly from '@/assets/momImageSvg.svg?react';
 import { SuccessCard } from '@/components/success-card/success-card';
-import { ReactComponent as CelebrateIcon } from '@/assets/celebrateIcon.svg';
+import CelebrateIcon from '@/assets/celebrateIcon.svg?react';
 import { muacFormSection, muacQuestion } from '../form';
 import { useSelector } from 'react-redux';
 import { GrowthMonitoring } from '../..';
 import { usePrevious } from '@ecdlink/core';
 import { VisitData } from '@ecdlink/graphql';
-import {
-  getGrowthDataForInfantSelector,
-  getReferralsForInfantSelector,
-} from '@/store/infant/infant.selectors';
+import { getGrowthDataForInfantSelector } from '@/store/infant/infant.selectors';
 import { RootState } from '@/store/types';
 
 interface MUACData {
@@ -37,11 +34,6 @@ export const MidUpperArmCircumferenceResultStep = ({
   setEnableButton,
   setGrowthMonitoring,
 }: DynamicFormProps) => {
-  const referrals = useSelector(getReferralsForInfantSelector);
-  const MUACsReferrals = referrals?.filter((item) =>
-    item.comment?.toLocaleLowerCase().includes('muac')
-  );
-
   const muac = useMemo(
     () =>
       sectionQuestions?.find(
@@ -64,7 +56,7 @@ export const MidUpperArmCircumferenceResultStep = ({
 
   const [MUACs, setMUACs] = useState<MUACData[]>([
     {
-      actionTaken: 'None',
+      actionTaken: Number(muac) < 12.5 ? 'Referred' : 'None',
       date: new Date().toLocaleDateString('en-ZA', {
         day: 'numeric',
         month: 'short',
@@ -136,12 +128,9 @@ export const MidUpperArmCircumferenceResultStep = ({
       previousMuacs?.length !== previousOfPreviousMuacs?.length
     ) {
       const formattedMuacs = previousMuacs.map((item): MUACData => {
-        const muacReferral = MUACsReferrals?.find(
-          (muac) => muac.visitData?.id === item.visit?.id
-        );
-
         return {
-          actionTaken: Boolean(muacReferral?.isCompleted) ? 'Referred' : 'None',
+          actionTaken:
+            Number(item?.questionAnswer) < 12.5 ? 'Referred' : 'None',
           date: new Date(item.visit?.plannedVisitDate).toLocaleDateString(
             'en-ZA',
             {
@@ -157,7 +146,7 @@ export const MidUpperArmCircumferenceResultStep = ({
 
       setMUACs((prevState) => [...prevState, ...formattedMuacs]);
     }
-  }, [MUACsReferrals, previousMuacs, previousOfPreviousMuacs?.length]);
+  }, [previousMuacs, previousOfPreviousMuacs?.length]);
 
   useEffect(() => {
     setEnableButton?.(true);
@@ -247,7 +236,7 @@ export const MidUpperArmCircumferenceResultStep = ({
         <table className="text-textDark mb-6 border border-gray-100">
           <thead>
             <tr className="bg-uiBg border-primary border-b text-left">
-              <th className={'py-4 px-6'}>DATE</th>
+              <th className={'px-6 py-4'}>DATE</th>
               <th>MUAC</th>
               <th>ACTION TAKEN</th>
             </tr>

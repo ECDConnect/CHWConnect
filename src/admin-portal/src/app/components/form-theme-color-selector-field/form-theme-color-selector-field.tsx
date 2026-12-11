@@ -11,12 +11,9 @@ export interface FormSelectorFieldProps {
   setValue: UseFormSetValue<any>;
 }
 
-const FormThemeColorSelectorField: React.FC<FormSelectorFieldProps> = ({
-  label,
-  nameProp,
-  options,
-  setValue,
-}) => {
+const FormThemeColorSelectorField: React.FC<
+  React.PropsWithChildren<FormSelectorFieldProps>
+> = ({ label, nameProp, options, setValue }) => {
   const [selected, setSelected] = useState({
     value: `Please select a ${nameProp}`,
   });
@@ -32,7 +29,7 @@ const FormThemeColorSelectorField: React.FC<FormSelectorFieldProps> = ({
         {label}
       </Listbox.Label>
       <div className="relative mt-1">
-        <Listbox.Button className="focus:outline-none focus:ring-primary focus:border-primary relative w-full cursor-default rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 text-left shadow-sm focus:ring-1 sm:text-sm">
+        <Listbox.Button className="focus:border-primary focus:ring-primary relative w-full cursor-default rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 text-left shadow-sm focus:outline-none focus:ring-1 sm:text-sm">
           <div className="flex items-center">
             <span
               style={{ backgroundColor: selected?.value }}
@@ -54,7 +51,7 @@ const FormThemeColorSelectorField: React.FC<FormSelectorFieldProps> = ({
           leaveFrom="opacity-100"
           leaveTo="opacity-0"
         >
-          <Listbox.Options className="focus:outline-none absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 sm:text-sm">
+          <Listbox.Options className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
             {options.map((option) => (
               <Listbox.Option
                 key={option.key}

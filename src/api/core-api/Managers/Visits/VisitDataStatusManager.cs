@@ -141,6 +141,8 @@ namespace EcdLink.Api.CoreApi.Managers.Visits
             DateTime today = DateTime.Today;
             var totalMonthsOld = ((today.Year - dob.Year) * 12) + today.Month - dob.Month;
             var totalDaysOld = (today - dob).TotalDays;
+            // Count referrals raised on this visit only (not across visits)
+            var referralCountBefore = GetReferralDataForVisitId(visitId.ToString()).Count;
 
             // Get all referral types
             var referralTypes = _referralTypeRepo.GetAll().ToDictionary(x => x.Name, x => x);
@@ -616,6 +618,13 @@ namespace EcdLink.Api.CoreApi.Managers.Visits
             {
                 ManageImmunisationData(immunisationsData.OrderBy(x => x.Question).ToList(), firstName, referralTypes);
             }
+
+            SendMultipleReferralsNotificationIfNeeded(
+                infantUserId.ToString(),
+                firstName,
+                $"/clients/infant-profile/{infantUserId}",
+                visitId,
+                referralCountBefore);
         }
         private void ManageVisitDataStatusForMother(List<VisitData> allVisitData, string firstName, Guid motherId, Guid visitId)
         {
@@ -624,6 +633,9 @@ namespace EcdLink.Api.CoreApi.Managers.Visits
             var idDocs = new List<VisitData>();
             var comment = "";
             var mother = _motherRepo.GetById(motherId);
+            var motherUserId = mother.UserId?.ToString();
+            // Count referrals raised on this visit only (not across visits)
+            var referralCountBefore = GetReferralDataForVisitId(visitId.ToString()).Count;
             // Get all referral types
             var referralTypes = _referralTypeRepo.GetAll().ToDictionary(x => x.Name, x => x);
 
@@ -808,7 +820,64 @@ namespace EcdLink.Api.CoreApi.Managers.Visits
             {
                 ManageIdDocs(idDocs, firstName, referralTypes);
             }
+
+            if (!string.IsNullOrEmpty(motherUserId))
+            {
+                SendMultipleReferralsNotificationIfNeeded(
+                    motherUserId,
+                    firstName,
+                    $"/clients/mom-profile/{motherUserId}",
+                    visitId,
+                    referralCountBefore);
+            }
         }
+
+        /// <summary>
+        /// When 2+ referrals are raised for a client on the same visit (antenatal or postnatal),
+        /// also send GGMultipleReferrals alongside the specific referral notifications.
+        /// Scope is this visit only — not open referrals from other visits.
+        /// </summary>
+        private void SendMultipleReferralsNotificationIfNeeded(
+            string clientUserId,
+            string clientFirstName,
+            string profileUrl,
+            Guid visitId,
+            int referralCountBefore)
+        {
+            var visitReferrals = GetReferralDataForVisitId(visitId.ToString());
+            if (visitReferrals == null || visitReferrals.Count < 2)
+            {
+                return;
+            }
+
+            // Only fire when this processing added at least one new referral for the visit
+            // (avoids re-sending when visit data is re-saved without new referrals)
+            if (visitReferrals.Count <= referralCountBefore)
+            {
+                return;
+            }
+
+            var latestReferralId = visitReferrals
+                .OrderByDescending(r => r.InsertedDate)
+                .Select(r => r.Id)
+                .FirstOrDefault();
+
+            if (latestReferralId == Guid.Empty)
+            {
+                return;
+            }
+
+            _notificationManager.SendGGMultipleReferralsNotification(
+                _userManager,
+                _notificationService,
+                _applicationUserId.ToString(),
+                clientFirstName,
+                visitReferrals.Count,
+                profileUrl,
+                clientUserId,
+                latestReferralId).Wait();
+        }
+
         private void ManageMaternalDistressScreening(List<VisitData> maternalDistressScreening, string firstName, Guid clientId, string clientType, Dictionary<string, ReferralType> referralTypes, Guid visitId)
         {
             var q1 = maternalDistressScreening.OrderBy(x => x.Id).FirstOrDefault(x => x.Question == GGSettings.q_stop_worry);
@@ -874,6 +943,10 @@ namespace EcdLink.Api.CoreApi.Managers.Visits
                     if (clientType == GGSettings.client_mother)
                     {
                         _notificationManager.SendGGMaternalDistressNotification(_userManager, _notificationService, _applicationUserId.ToString(), firstName, mother.UserId.ToString(), referralGuid).Wait();
+                    }
+                    else
+                    {
+                        _notificationManager.SendGGMaternalDistressInfantNotification(_userManager, _notificationService, _applicationUserId.ToString(), firstName, infant.UserId.ToString(), referralGuid).Wait();
                     }
                 }
 
@@ -1394,16 +1467,19 @@ namespace EcdLink.Api.CoreApi.Managers.Visits
 
 
             // Collect the domains the infant is struggling with
+            var matchedDomains = new HashSet<string>();
             foreach (var item in developmentScreening)
             {
                 foreach (var group in questionGroups)
                 {
-                    if (group.Key.Contains(item.Question) && !names.Contains(group.Value))
-                    {
-                        names += group.Value;
-                    }
+                    if (group.Key.Contains(item.Question))
+                        matchedDomains.Add(group.Value);
                 }
             }
+
+            // Always append domains alphabetically: brain, hearing, moving, seeing
+            var orderedDomains = new[] { _brain, _hearing, _moving, _seeing };
+            names = string.Concat(orderedDomains.Where(d => matchedDomains.Contains(d)));
 
             var questionOne = developmentScreening.First();
 

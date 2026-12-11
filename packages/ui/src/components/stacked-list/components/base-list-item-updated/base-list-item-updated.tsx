@@ -24,7 +24,9 @@ interface BaseListItemPropsUpdated extends ComponentBaseProps {
   overwritePostSlotRender?: () => JSX.Element;
 }
 
-export const BaseListItemUpdated: React.FC<BaseListItemPropsUpdated> = ({
+export const BaseListItemUpdated: React.FC<
+  React.PropsWithChildren<BaseListItemPropsUpdated>
+> = ({
   className = '',
   dividerType = 'none',
   dividerColor = 'uiLight',

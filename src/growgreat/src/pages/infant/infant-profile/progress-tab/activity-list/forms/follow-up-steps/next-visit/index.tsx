@@ -1,7 +1,7 @@
 import { useLayoutEffect, useMemo } from 'react';
 import { Alert, Button } from '@ecdlink/ui';
 import { Header } from '@/pages/infant/infant-profile/components';
-import { ReactComponent as Polly } from '@/assets/momImageSvg.svg';
+import Polly from '@/assets/momImageSvg.svg?react';
 
 import { activitiesColours } from '../../../activities-list';
 import { DynamicFormProps } from '../../dynamic-form';

@@ -16,7 +16,9 @@ interface ContactPersonProps extends ComponentBaseProps {
   displayHeader?: boolean;
 }
 
-export const ContactPerson: React.FC<ContactPersonProps> = ({
+export const ContactPerson: React.FC<
+  React.PropsWithChildren<ContactPersonProps>
+> = ({
   name,
   surname,
   contactNumber,

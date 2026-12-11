@@ -7,7 +7,7 @@ import {
   renderIcon,
 } from '@ecdlink/ui';
 import { SuccessCard } from '@/components/success-card/success-card';
-import { ReactComponent as CelebrateIcon } from '@/assets/celebrateIcon.svg';
+import CelebrateIcon from '@/assets/celebrateIcon.svg?react';
 import {
   Label,
   Header,
@@ -46,7 +46,7 @@ export const ClinicCheckupStep = ({
   ];
 
   const onOptionSelected = useCallback(
-    (value) => {
+    (value: any) => {
       setAnswer(value);
       setQuestions &&
         setQuestions([

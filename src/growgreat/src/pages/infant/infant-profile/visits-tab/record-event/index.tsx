@@ -51,7 +51,7 @@ import { notificationTagConfig } from '@/constants/notifications';
 import { eventNames } from './index.types';
 import { newGuid } from '@utils/common/uuid.utils';
 
-export const RecordEvent: React.FC = () => {
+export const RecordEvent: React.FC<React.PropsWithChildren<unknown>> = () => {
   const [isChangeCaregiver, setIsChangeCaregiver] = useState(false);
 
   const { isOnline } = useOnlineStatus();

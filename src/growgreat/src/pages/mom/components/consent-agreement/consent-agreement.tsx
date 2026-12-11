@@ -10,9 +10,9 @@ import {
 } from '@/schemas/pregnant/pregnant-consent';
 import Article from '@/components/article/article';
 
-export const ConsentAgreement: React.FC<EditConsentAgreementProps> = ({
-  onSubmit,
-}) => {
+export const ConsentAgreement: React.FC<
+  React.PropsWithChildren<EditConsentAgreementProps>
+> = ({ onSubmit, hasConsent }) => {
   const {
     getValues: getConsentFormValues,
     // formState: consentFormState,
@@ -23,13 +23,15 @@ export const ConsentAgreement: React.FC<EditConsentAgreementProps> = ({
   } = useForm<PregnantConsentModel>({
     resolver: yupResolver(pregnantConsentModelSchema),
     mode: 'onBlur',
-    // defaultValues: playgroup,
+    defaultValues: {
+      hasConsent: !!hasConsent,
+    },
     reValidateMode: 'onChange',
   });
   const [contentConsentTypeEnum, setContentConsentTypeEnum] =
     useState<ContentConsentTypeEnum>(ContentConsentTypeEnum.PhotoPermissions);
   const [presentArticle, setPresentArticle] = useState<boolean>(false);
-  const [accept, setAccept] = useState(false);
+  const [accept, setAccept] = useState(!!hasConsent);
 
   const handleConsentAccept = () => {
     setConsentFormValue('hasConsent', !accept);
@@ -71,6 +73,7 @@ export const ConsentAgreement: React.FC<EditConsentAgreementProps> = ({
         <div className="flex flex-row items-center justify-around gap-3">
           <input
             type="checkbox"
+            checked={accept}
             className={accept ? 'bg-secondary' : 'bg-uiBg'}
             onChange={() => {
               setAccept(!accept);

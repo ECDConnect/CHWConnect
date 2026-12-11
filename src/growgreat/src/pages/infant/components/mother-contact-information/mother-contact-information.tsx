@@ -19,7 +19,7 @@ import {
 } from '@/schemas/infant/mother-contact-information';
 
 export const MotherContactInformation: React.FC<
-  MotherContactInformationProps
+  React.PropsWithChildren<MotherContactInformationProps>
 > = ({ onSubmit, details, existingContactInfo }) => {
   const {
     getValues: getMotherContactInformationFormValues,

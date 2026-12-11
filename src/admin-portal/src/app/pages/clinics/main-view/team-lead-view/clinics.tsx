@@ -11,11 +11,9 @@ interface ClinicsTeamLeadViewProps {
   clinicId?: string;
 }
 
-export const ClinicsTeamLeadView: React.FC<ClinicsTeamLeadViewProps> = ({
-  setSelectedTabId,
-  isFromTeamMeetings,
-  clinicId,
-}) => {
+export const ClinicsTeamLeadView: React.FC<
+  React.PropsWithChildren<ClinicsTeamLeadViewProps>
+> = ({ setSelectedTabId, isFromTeamMeetings, clinicId }) => {
   const [selectedClinicId, setSelectedClinicId] = useState<string>();
 
   // INFO: Same endpoint because the backend filters the clinics based on the user's role

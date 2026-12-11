@@ -2,7 +2,7 @@ import { Header } from '@/pages/infant/infant-profile/components';
 import { Alert, DialogPosition, Dialog } from '@ecdlink/ui';
 import { useEffect } from 'react';
 import { DynamicFormProps } from '../../../dynamic-form';
-import { ReactComponent as Polly } from '@/assets/momImageSvg.svg';
+import Polly from '@/assets/momImageSvg.svg?react';
 import Pregnant from '@/assets/pregnant.svg';
 import { TipCard } from '@/pages/mom/pregnant-profile/components';
 import { HealthPromotion } from '../../../components/health-promotion';

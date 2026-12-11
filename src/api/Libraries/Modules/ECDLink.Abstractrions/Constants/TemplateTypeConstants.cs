@@ -29,7 +29,7 @@ namespace ECDLink.Abstractrions.Constants
         public const string GGRedAlertMaternalDistressMother = "gg-redalert-maternal-distress-mother";
         public const string GGRedAlertMaternalDistressInfant = "gg-redalert-maternal-distress-infant";
         public const string GGMaternalDistress = "gg-maternal-distress";
-
+        public const string GGMaternalDistressInfant = "gg-maternal-distress-infant";
         public const string GGVisitOverdue = "gg-visit-overdue";
         public const string GGChildMUAC = "gg-child-muac";
         public const string GGChildGrowthIssue = "gg-child-growth-issue"; 

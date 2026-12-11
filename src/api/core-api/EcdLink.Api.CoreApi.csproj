@@ -32,9 +32,13 @@
  
   <ItemGroup>
     
+    <PackageReference Include="Azure.Identity" Version="1.21.0" />
+    
+    <PackageReference Include="Azure.Security.KeyVault.Secrets" Version="4.12.0" />
+    
     <PackageReference Include="DinkToPdf" Version="1.0.8" />
     
-    <PackageReference Include="HotChocolate.Data.EntityFramework" Version="12.12.1" />
+    <PackageReference Include="HotChocolate.Data.EntityFramework" Version="16.7.3" />
     
     <PackageReference Include="HtmlToPdfConverter.Core" Version="2.0.0" />
     

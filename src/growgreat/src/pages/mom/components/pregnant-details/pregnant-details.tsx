@@ -27,29 +27,36 @@ import { RootState } from '@/store/types';
 import { getInfantById } from '@/store/infant/infant.selectors';
 import { validate } from 'graphql';
 
-export const PregnantDetails: React.FC<EditPregnantDetailsProps> = ({
+export const PregnantDetails: React.FC<
+  React.PropsWithChildren<EditPregnantDetailsProps>
+> = ({
   onSubmit,
   setAddress,
   setContactInformation,
   setIsAlreadyClient,
   isAlreadyClient,
+  existingDetails,
 }) => {
   const {
     watch,
     getValues: getPregnantDetailsFormValues,
-    // formState: pregnantDetailsFormState,
     setValue: setPregnantDetailsFormValue,
     register: consentFormRegister,
-    // reset: resetPregnantDetailsFormValue,
     control: momDetailsFormControl,
+    trigger,
   } = useForm<PregnantDetailsModel>({
     resolver: yupResolver(pregnantDetailsModelSchema),
     mode: 'onChange',
-    // defaultValues: playgroup,
+    defaultValues: {
+      name: existingDetails?.name || '',
+      surname: existingDetails?.surname || '',
+      age: existingDetails?.age || '',
+      id: existingDetails?.id || '',
+    },
     reValidateMode: 'onChange',
   });
 
-  const [ageAnswer, setAgeAnswer] = useState('');
+  const [ageAnswer, setAgeAnswer] = useState(existingDetails?.age || '');
   const ageRegex =
     /^(1[1-9](?:\.\d{1,3})?|[2-9]\d(?:\.\d{1,3})?|100(?:\.0{1,3})?)$/;
 
@@ -81,7 +88,7 @@ export const PregnantDetails: React.FC<EditPregnantDetailsProps> = ({
   const caregivers = useSelector(caregiverSelectors.getCaregivers);
 
   const onChangeClient = useCallback(
-    (id) => {
+    (id: any) => {
       const caregiver = caregivers?.find(
         (currentlyCaregiver) => currentlyCaregiver.id === id
       );
@@ -96,17 +103,41 @@ export const PregnantDetails: React.FC<EditPregnantDetailsProps> = ({
   );
 
   const setDataFromRecordAnEvent = useCallback(() => {
-    if (infant?.id) {
+    if (infant?.id && !existingDetails) {
       setPregnantDetailsFormValue('name', infant.caregiver?.firstName);
       setPregnantDetailsFormValue('surname', infant.caregiver?.surname);
       setPregnantDetailsFormValue('age', infant.caregiver?.age);
       setIsAlreadyClient(false);
     }
-  }, [infant, setIsAlreadyClient, setPregnantDetailsFormValue]);
+  }, [
+    existingDetails,
+    infant,
+    setIsAlreadyClient,
+    setPregnantDetailsFormValue,
+  ]);
 
   useEffect(() => {
     setDataFromRecordAnEvent();
   }, [setDataFromRecordAnEvent]);
+
+  useEffect(() => {
+    if (existingDetails) {
+      if (existingDetails.name) {
+        setPregnantDetailsFormValue('name', existingDetails.name);
+      }
+      if (existingDetails.surname) {
+        setPregnantDetailsFormValue('surname', existingDetails.surname);
+      }
+      if (existingDetails.age) {
+        setPregnantDetailsFormValue('age', existingDetails.age);
+        setAgeAnswer(existingDetails.age);
+      }
+      if (existingDetails.id) {
+        setPregnantDetailsFormValue('id', existingDetails.id);
+      }
+      trigger();
+    }
+  }, [existingDetails, setPregnantDetailsFormValue, trigger]);
 
   useEffect(() => {
     watch();
@@ -141,6 +172,7 @@ export const PregnantDetails: React.FC<EditPregnantDetailsProps> = ({
             <div className="mt-2">
               <ButtonGroup<boolean>
                 options={yesNoOptions}
+                selectedOptions={isAlreadyClient}
                 onOptionSelected={(value: boolean | boolean[]) => {
                   setPregnantDetailsFormValue('age', '');
                   setPregnantDetailsFormValue('name', '');
@@ -235,7 +267,7 @@ export const PregnantDetails: React.FC<EditPregnantDetailsProps> = ({
         )}
         {isAlreadyClient !== false && !caregivers?.length && (
           <Alert
-            className={'mt-5 mb-3'}
+            className={'mb-3 mt-5'}
             message={
               "You don't have any clients yet! Choose &quot;No&quot; above to continue."
             }

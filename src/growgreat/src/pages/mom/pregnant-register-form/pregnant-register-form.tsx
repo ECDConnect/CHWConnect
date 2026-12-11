@@ -24,7 +24,7 @@ import momImage from '@/assets/happyMom.svg';
 import { newGuid } from '@/utils/common/uuid.utils';
 import { useStaticData } from '@/hooks/useStaticData';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
-import { useWindowSize } from '@reach/window-size';
+import { useWindowSize } from 'react-use';
 
 import { PregnantAddress } from '@/pages/mom/components/pregnant-address/pregnant-address';
 import { ConsentAgreement } from '@/pages/mom/components/consent-agreement/consent-agreement';
@@ -61,7 +61,9 @@ import { RootState } from '@/store/types';
 
 const BANNER_HEIGHT = 64;
 
-export const PregnantRegisterForm: React.FC = () => {
+export const PregnantRegisterForm: React.FC<
+  React.PropsWithChildren<unknown>
+> = () => {
   const { isOnline } = useOnlineStatus();
 
   const appDispatch = useAppDispatch();
@@ -70,6 +72,7 @@ export const PregnantRegisterForm: React.FC = () => {
   const location = useLocation<PregnantProfileRouteState>();
 
   const [label, setLabel] = useState('');
+  const [hasConsent, setHasConsent] = useState(false);
   const [details, setDetails] = useState<EditPregnantDetailsProps>();
   const [contactInformation, setContactInformation] =
     useState<EditPregnantContactInformationProps>();
@@ -310,6 +313,7 @@ export const PregnantRegisterForm: React.FC = () => {
               setAddress={setAddress}
               setIsAlreadyClient={setIsAlreadyClient}
               isAlreadyClient={isAlreadyClient}
+              existingDetails={details}
               onSubmit={(value) => {
                 setLabel(`step 3 of 5`);
                 setDetails(value as EditPregnantDetailsProps);
@@ -321,6 +325,7 @@ export const PregnantRegisterForm: React.FC = () => {
           return (
             <ContactInformation
               details={details as any}
+              existingContactInfo={contactInformation}
               onSubmit={(value) => {
                 setLabel(`step 4 of 5`);
                 setActiveStep(PregnantRegisterSteps.pregnantAddress);
@@ -334,6 +339,8 @@ export const PregnantRegisterForm: React.FC = () => {
           return (
             <PregnantAddress
               details={details as any}
+              address={address?.address}
+              addressLine1={address?.addressLine1}
               onSubmit={(value) => {
                 setLabel(`step 5 of 5`);
                 setActiveStep(PregnantRegisterSteps.pregnantMaternalRecord);
@@ -345,6 +352,13 @@ export const PregnantRegisterForm: React.FC = () => {
           return (
             <PregnantMaternalCaseRecord
               details={details as any}
+              deliveryDate={pregnantMaternalCaseRecord?.deliveryDate}
+              maternalCaseRecord={
+                pregnantMaternalCaseRecord?.maternalCaseRecord
+              }
+              notHaveAMaternalRecord={
+                pregnantMaternalCaseRecord?.notHaveAMaternalRecord
+              }
               onSubmit={(value) => {
                 setLabel(`step 5 of 5`);
                 setPregnantMaternalCaseRecord(
@@ -357,7 +371,9 @@ export const PregnantRegisterForm: React.FC = () => {
         default:
           return (
             <ConsentAgreement
-              onSubmit={(value) => {
+              hasConsent={hasConsent}
+              onSubmit={() => {
+                setHasConsent(true);
                 setActiveStep(PregnantRegisterSteps.pregnantDetails);
                 setLabel(`step 2 of 5`);
               }}
@@ -365,7 +381,18 @@ export const PregnantRegisterForm: React.FC = () => {
           );
       }
     },
-    [details, handleExistingUser, isAlreadyClient]
+    [
+      address?.address,
+      address?.addressLine1,
+      contactInformation,
+      details,
+      handleExistingUser,
+      hasConsent,
+      isAlreadyClient,
+      pregnantMaternalCaseRecord?.deliveryDate,
+      pregnantMaternalCaseRecord?.maternalCaseRecord,
+      pregnantMaternalCaseRecord?.notHaveAMaternalRecord,
+    ]
   );
 
   const handleOnClose = useCallback(() => {
@@ -414,20 +441,25 @@ export const PregnantRegisterForm: React.FC = () => {
   const handleOnBack = useCallback(() => {
     switch (activeStep) {
       case PregnantRegisterSteps.pregnantDetails:
-        setLabel(`step 1 of 6`);
+        setLabel(`step 1 of 5`);
         setActiveStep(PregnantRegisterSteps.consentAgreement);
         break;
       case PregnantRegisterSteps.pregnantContactInformation:
-        setLabel(`step 2 of 6`);
+        setLabel(`step 2 of 5`);
         setActiveStep(PregnantRegisterSteps.pregnantDetails);
         break;
       case PregnantRegisterSteps.pregnantAddress:
-        setLabel(`step 3 of 6`);
+        setLabel(`step 3 of 5`);
         setActiveStep(PregnantRegisterSteps.pregnantContactInformation);
         break;
       case PregnantRegisterSteps.pregnantMaternalRecord:
-        setLabel(`step 4 of 6`);
-        setActiveStep(PregnantRegisterSteps.pregnantAddress);
+        if (isAlreadyClient) {
+          setLabel(`step 2 of 5`);
+          setActiveStep(PregnantRegisterSteps.pregnantDetails);
+        } else {
+          setLabel(`step 4 of 5`);
+          setActiveStep(PregnantRegisterSteps.pregnantAddress);
+        }
         break;
       case PregnantRegisterSteps.consentAgreement:
         handleOnClose();
@@ -437,7 +469,7 @@ export const PregnantRegisterForm: React.FC = () => {
         break;
     }
     return steps(activeStep);
-  }, [activeStep, handleOnClose, steps]);
+  }, [activeStep, handleOnClose, isAlreadyClient, steps]);
 
   useEffect(() => {
     setLabel('step 1 of 5');

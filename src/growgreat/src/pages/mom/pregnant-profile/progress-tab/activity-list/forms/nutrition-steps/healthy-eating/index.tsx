@@ -6,11 +6,11 @@ import {
   renderIcon,
   Typography,
 } from '@ecdlink/ui';
-import { ReactComponent as PollyNeutral } from '@/assets/pollyNeutral.svg';
-import { ReactComponent as PollyImpressed } from '@/assets/pollyImpressed.svg';
-import { ReactComponent as PollyShock } from '@/assets/pollyShock.svg';
-import { ReactComponent as PollyHappy } from '@/assets/pollyHappy.svg';
-import { ReactComponent as PollyInformational } from '@/assets/pollyInformational.svg';
+import PollyNeutral from '@/assets/pollyNeutral.svg?react';
+import PollyImpressed from '@/assets/pollyImpressed.svg?react';
+import PollyShock from '@/assets/pollyShock.svg?react';
+import PollyHappy from '@/assets/pollyHappy.svg?react';
+import PollyInformational from '@/assets/pollyInformational.svg?react';
 import { Header } from '@/pages/infant/infant-profile/components';
 import { DynamicFormProps } from '../../dynamic-form';
 import { useCallback, useEffect, useMemo } from 'react';

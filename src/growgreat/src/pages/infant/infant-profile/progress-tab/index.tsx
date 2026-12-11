@@ -12,7 +12,7 @@ import { InfantProfileParams } from '../infant-profile.types';
 import { RootState } from '@/store/types';
 import { getPreviousVisitInformationForInfantSelector } from '@/store/visit/visit.selectors';
 import { useAppDispatch } from '@/store';
-import { useWindowSize } from '@reach/window-size';
+import { useWindowSize } from 'react-use';
 import { activitiesTypes } from './activity-list/activities-list';
 import { FollowUpWalkthroughData } from './activity-list/forms/components/follow-up';
 import { useWalkthrough } from '@/context/walkthroughHookContext';
@@ -25,6 +25,7 @@ import { useThunkFetchCall } from '@/hooks/useThunkFetchCall';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { OfflineCard } from '@/components/offline-card/offline-card';
 import { ClientTabIndex } from '@/pages/client/clients-tab/filters';
+import { dummyInfantProgressData } from '../walkthrough/profile-dummy';
 
 const HEADER_HEIGHT = 540;
 
@@ -100,27 +101,21 @@ export const ProgressTab = () => {
     [infantCaregiver?.firstName]
   );
 
+  // Fixed dummy content — never use the real infant's metrics during tour.
   const walkthroughData: FollowUpWalkthroughData = {
     progressBar: {
-      message: `${infantName} need urgent support`,
-      label: '3/7',
-      value: 0,
-      primaryColour: 'errorMain',
-      secondaryColour: 'errorBg',
+      message: dummyInfantProgressData.progressBar.message,
+      label: dummyInfantProgressData.progressBar.label,
+      value: dummyInfantProgressData.progressBar.value,
+      primaryColour: dummyInfantProgressData.progressBar.primaryColour,
+      secondaryColour: dummyInfantProgressData.progressBar.secondaryColour,
     },
-    growCard: {
-      comment: `${infantName} is not growing well`,
-      color: 'error',
-    },
-    weightCard: {
-      value: '4.2',
-      color: 'Error',
-      comment: 'Severely underweight',
-    },
+    growCard: dummyInfantProgressData.growCard,
+    weightCard: dummyInfantProgressData.weightCard,
     infoCard: {
       error: [
         {
-          comment: `${infantName} has a fever and is not feeding`,
+          comment: dummyInfantProgressData.infoCard.error[0].comment,
           visitData: { visitName: activitiesTypes.pillar4 },
         },
       ],
@@ -131,12 +126,7 @@ export const ProgressTab = () => {
     setIsPrint((isPrint) => true);
   };
 
-  useLayoutEffect(() => {
-    if (isWalkthroughSession) {
-      window.sessionStorage.clear();
-      return;
-    }
-  }, [isWalkthroughSession]);
+  // Do not clear sessionStorage — that wiped unrelated app state during tours.
 
   useLayoutEffect(() => {
     history.push(location.pathname, {

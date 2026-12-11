@@ -26,7 +26,7 @@ import {
   pregnantRecordEventModelSchema,
 } from '@/schemas/pregnant/visits/pregnant-record-event';
 import { SuccessCard } from '@/components/success-card/success-card';
-import { ReactComponent as CelebrateIcon } from '@/assets/celebrateIcon.svg';
+import CelebrateIcon from '@/assets/celebrateIcon.svg?react';
 import { useAppDispatch } from '@/store';
 import { motherActions, motherThunkActions } from '@/store/mother';
 import { EventRecordType } from '@ecdlink/graphql';
@@ -50,7 +50,7 @@ const eventNames = {
   born: 'baby_was_born',
 };
 
-export const RecordEvent: React.FC = () => {
+export const RecordEvent: React.FC<React.PropsWithChildren<unknown>> = () => {
   const { register, control, formState, setValue, watch } = useForm({
     resolver: yupResolver(pregnantRecordEventModelSchema),
     defaultValues: initialPregnantRecordEventValues,

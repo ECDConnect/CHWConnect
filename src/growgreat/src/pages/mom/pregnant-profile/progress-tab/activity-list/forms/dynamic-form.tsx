@@ -24,6 +24,11 @@ import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { getMotherStatusInfo } from '@/utils/mom/motherVisitStatus.utils';
 import { motherActions } from '@/store/mother';
 import { transformToVisitDataDtos } from '@/utils/visits/visitDataTransformer.util';
+import {
+  getVisitStepKey,
+  mergeVisitSectionQuestions,
+  useVisitedVisitSteps,
+} from '@/utils/visits/visit-step-state.util';
 
 export interface Question {
   question: string;
@@ -116,40 +121,26 @@ export const DynamicForm = ({
       ) && item?.message?.routeConfig?.route.includes(mother?.userId!)
   );
 
+  const { stepIndex, isRevisit, maxMountedIndex, hasVisitedStep } =
+    useVisitedVisitSteps(currentStep, steps);
+
+  const noopSetEnableButton = useCallback((_enabled: boolean) => undefined, []);
+  const noopSetButtonProperties = useCallback(
+    (_value?: ButtonProps) => undefined,
+    []
+  );
+  const noopSetExtraButtons = useCallback(
+    (_buttons?: JSX.Element[]) => undefined,
+    []
+  );
+
   const handleSetQuestions = useCallback(
     (value: SectionQuestions[]) => {
       setSectionQuestions((prevSections) => {
-        const updatedQuestions = value.flatMap((newObj) => {
-          const { visitSection: newVisitSection, questions: newQuestions } =
-            newObj;
-          const oldSection = prevSections?.find(
-            (oldObj) => oldObj.visitSection === newVisitSection
-          );
-          const questionsFromOldSection = oldSection?.questions || [];
-
-          const filteredQuestions = newQuestions.filter(
-            (newQuestion) =>
-              !questionsFromOldSection.some(
-                (oldQuestion) => oldQuestion.question === newQuestion.question
-              )
-          );
-
-          const otherSections = prevSections?.filter(
-            (item) => item.visitSection !== newVisitSection
-          );
-
-          const mergedQuestions = filteredQuestions.length
-            ? [...questionsFromOldSection, ...newQuestions]
-            : [...newQuestions];
-
-          return [
-            ...(otherSections?.length ? otherSections : []),
-            {
-              visitSection: newVisitSection,
-              questions: mergedQuestions,
-            },
-          ];
-        }, []);
+        const updatedQuestions = mergeVisitSectionQuestions(
+          prevSections,
+          value
+        ) as SectionQuestions[];
 
         setSectionQuestionsForm?.(updatedQuestions);
         return updatedQuestions;
@@ -176,11 +167,12 @@ export const DynamicForm = ({
     []
   );
   const handleOnNext = useCallback(() => {
-    setIsEnableButton(false);
+    const nextIndex = stepIndex + 1;
     setButtonProperties(undefined);
     setExtraButtons(undefined);
+    setIsEnableButton(hasVisitedStep(nextIndex));
     onNextStep?.();
-  }, [onNextStep]);
+  }, [hasVisitedStep, onNextStep, stepIndex]);
 
   const onSubmit = useCallback(async () => {
     if (!canEdit) {
@@ -317,42 +309,58 @@ export const DynamicForm = ({
     motherVisits,
   ]);
 
-  useLayoutEffect(() => {}, []);
+  useLayoutEffect(() => {
+    setButtonProperties(undefined);
+    setExtraButtons(undefined);
+    if (isRevisit) {
+      setIsEnableButton(true);
+    }
+  }, [isRevisit, stepIndex]);
 
   const renderContent = useMemo(() => {
-    if (!steps) return;
+    if (!steps?.length) return;
 
-    const CurrentStep = steps[Number(currentStep)];
+    return steps.map((StepComponent, index) => {
+      if (index > maxMountedIndex || !StepComponent) return null;
 
-    if (!CurrentStep) return;
+      const isActive = index === stepIndex;
 
-    return (
-      <CurrentStep
-        infant={infant}
-        mother={mother}
-        isTipPage={isTipPage}
-        setIsTip={setIsTip}
-        sectionQuestions={sectionQuestions}
-        setSectionQuestions={handleSetQuestions}
-        setReferralsInput={handleSetReferrals}
-        setEnableButton={setIsEnableButton}
-        setButtonProperties={setButtonProperties}
-        setExtraButtons={setExtraButtons}
-        onNextStep={onNextStep}
-        onSubmit={onSubmit}
-      />
-    );
+      return (
+        <div key={getVisitStepKey(StepComponent, index)} hidden={!isActive}>
+          <StepComponent
+            infant={infant}
+            mother={mother}
+            isTipPage={isActive && isTipPage}
+            setIsTip={setIsTip}
+            sectionQuestions={sectionQuestions}
+            setSectionQuestions={handleSetQuestions}
+            setReferralsInput={handleSetReferrals}
+            setEnableButton={isActive ? setIsEnableButton : noopSetEnableButton}
+            setButtonProperties={
+              isActive ? setButtonProperties : noopSetButtonProperties
+            }
+            setExtraButtons={isActive ? setExtraButtons : noopSetExtraButtons}
+            onNextStep={onNextStep}
+            onSubmit={onSubmit}
+          />
+        </div>
+      );
+    });
   }, [
-    currentStep,
     handleSetQuestions,
     handleSetReferrals,
     infant,
     isTipPage,
+    maxMountedIndex,
     mother,
+    noopSetButtonProperties,
+    noopSetEnableButton,
+    noopSetExtraButtons,
     onNextStep,
     onSubmit,
     sectionQuestions,
     setIsTip,
+    stepIndex,
     steps,
   ]);
 

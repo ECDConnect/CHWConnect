@@ -1,6 +1,6 @@
-import { useLazyQuery } from '@apollo/client';
+import { useLazyQuery, useQuery } from '@apollo/client';
 import { UserDto } from '@ecdlink/core';
-import { UserList, SortEnumType } from '@ecdlink/graphql';
+import { UserList, SortEnumType, getUserCount } from '@ecdlink/graphql';
 import {
   DropDownOption,
   Dropdown,
@@ -8,7 +8,7 @@ import {
   SearchDropDownOption,
   Typography,
 } from '@ecdlink/ui';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ContentLoader } from '../../../../components/content-loader/content-loader';
 import UiTable from '../../../../components/ui-table';
 import {
@@ -18,10 +18,9 @@ import {
 } from '@heroicons/react/solid';
 import debounce from 'lodash.debounce';
 import { useHistory } from 'react-router';
-import { format } from 'date-fns';
+import { endOfDay, format, startOfDay } from 'date-fns';
 import DatePicker from 'react-datepicker';
 import { Status } from '../application-admins/applications-admins.types';
-import { filterByValue } from '../../../../utils/string-utils/string-utils';
 import { UserRoles } from '../../../../constants/user';
 import { UsersRouteRedirectTypeEnum } from '../../../view-user/view-user.types';
 
@@ -41,14 +40,16 @@ export default function ApplicationUsers() {
   const [selectedRoleFilter, setSelectedRoleFilter] = useState<string>();
   const [sortDescending, setSortDescending] = useState<boolean>(true);
   const [selectedPage, setSelectedPage] = useState<number>(1);
-  const [selectedPageSize, setSelectedPageSize] = useState<number>(null);
+  const [selectedPageSize] = useState<number>(20);
 
   const [startDate, setStartDate] = useState(null);
   const [endDate, setEndDate] = useState(null);
+  const [pendingStartDate, setPendingStartDate] = useState(null);
+  const [pendingEndDate, setPendingEndDate] = useState(null);
   const onChange = (dates) => {
     const [start, end] = dates;
-    setStartDate(start);
-    setEndDate(end);
+    setPendingStartDate(start);
+    setPendingEndDate(end);
   };
 
   const [filterDateAdded, setFilterDateAdded] = useState(false);
@@ -104,14 +105,43 @@ export default function ApplicationUsers() {
     });
   };
 
+  const isActiveFilter = useMemo(() => {
+    if (statusFilter?.length === 1) {
+      return statusFilter[0]?.value === Status?.ACTIVE;
+    }
+    return null;
+  }, [statusFilter]);
+
+  const getDateFilterBy = (fromDate?: Date | null, toDate?: Date | null) =>
+    fromDate && toDate
+      ? [
+          {
+            fieldName: 'InsertedDate',
+            filterType: 'GREATER_THAN_OR_EQUAL',
+            value: startOfDay(fromDate).toISOString(),
+          },
+          {
+            fieldName: 'InsertedDate',
+            filterType: 'LESS_THAN_OR_EQUAL',
+            value: endOfDay(toDate).toISOString(),
+          },
+        ]
+      : undefined;
+
   const getVariables = (
     search: string,
     sortDescending: boolean,
     currentPage: number,
-    pageSize: number
+    pageSize: number,
+    fromDate?: Date | null,
+    toDate?: Date | null,
+    isActive?: boolean | null
   ) => {
+    const filterBy = getDateFilterBy(fromDate, toDate);
+
     return {
       search: search,
+      isActive: isActive,
       order: [
         { insertedDate: sortDescending ? SortEnumType.Desc : SortEnumType.Asc },
         { fullName: sortDescending ? SortEnumType.Desc : SortEnumType.Asc },
@@ -119,6 +149,7 @@ export default function ApplicationUsers() {
       pagingInput: {
         pageNumber: currentPage,
         pageSize: pageSize,
+        ...(filterBy ? { filterBy } : {}),
       },
     };
   };
@@ -131,13 +162,42 @@ export default function ApplicationUsers() {
   useEffect(() => {
     getAllUsers({
       variables: getVariables(
-        '',
+        searchValue,
         sortDescending,
         selectedPage,
-        selectedPageSize
+        selectedPageSize,
+        startDate,
+        endDate,
+        isActiveFilter
       ),
     });
-  }, [getAllUsers, selectedPage, selectedPageSize, sortDescending]);
+  }, [
+    getAllUsers,
+    searchValue,
+    selectedPage,
+    selectedPageSize,
+    sortDescending,
+    startDate,
+    endDate,
+    isActiveFilter,
+  ]);
+
+  const { data: countData } = useQuery(getUserCount, {
+    variables: {
+      search: searchValue,
+      isActive: isActiveFilter,
+      pagingInput: {
+        pageNumber: 1,
+        ...(getDateFilterBy(startDate, endDate)
+          ? { filterBy: getDateFilterBy(startDate, endDate) }
+          : {}),
+      },
+    },
+    fetchPolicy: 'network-only',
+  });
+  const totalRows: number = countData?.countUsers ?? 0;
+
+  const goToPage = (page: number) => setSelectedPage(Math.max(page, 1));
 
   const [tableData, setTableData] = useState<any[]>([]);
 
@@ -158,77 +218,47 @@ export default function ApplicationUsers() {
         return { ...rest, roles: modifiedRoles };
       });
 
-      const filteredByDateData = modifiedData?.filter((d) => {
-        return (
-          new Date(d?.insertedDate).getTime() >=
-            new Date(startDate)?.getTime() &&
-          new Date(d?.insertedDate).getTime() <= new Date(endDate)?.getTime()
-        );
-      });
-
-      if (startDate && endDate) {
-        if (statusFilter?.length === 1) {
-          if (statusFilter.some((e) => e.value === Status?.ACTIVE)) {
-            const filterByStatusActive = filteredByDateData?.filter(
-              (item) => item?.isActive
-            );
-            setTableData(filterByStatusActive);
-            return;
-          } else {
-            const filterByStatusInactive = filteredByDateData?.filter(
-              (item) => !item?.isActive
-            );
-            setTableData(filterByStatusInactive);
-            return;
-          }
-        }
-        setTableData(filteredByDateData);
-        return;
-      }
-
-      if (statusFilter) {
-        if (statusFilter?.length === 1) {
-          if (statusFilter.some((e) => e.value === Status?.ACTIVE)) {
-            const filterByStatusActive = modifiedData?.filter(
-              (item) => item?.isActive
-            );
-            setTableData(filterByStatusActive);
-            return;
-          } else {
-            const filterByStatusInactive = modifiedData?.filter(
-              (item) => !item?.isActive
-            );
-            setTableData(filterByStatusInactive);
-            return;
-          }
-        }
-      }
       setTableData(modifiedData);
     }
-  }, [data, endDate, startDate, statusFilter]);
+  }, [data]);
 
-  const search = debounce((e: React.ChangeEvent<HTMLInputElement>) => {
-    setSearchValue(e.target.value || '');
-  }, 150);
+  const search = useMemo(
+    () =>
+      debounce((e: React.ChangeEvent<HTMLInputElement>) => {
+        setSearchValue(e.target.value || '');
+        setSelectedPage(1);
+      }, 400),
+    []
+  );
 
   const clearFilters = () => {
     setNameFilter(false);
     setSelectedRoleFilter('');
     setEndDate(null);
     setStartDate(null);
+    setPendingStartDate(null);
+    setPendingEndDate(null);
     setFilterDateAdded(false);
     setStatusFilter([]);
+    setSelectedPage(1);
   };
 
-  const handleSetDateFilter = useCallback(() => {
-    setFilterDateAdded(!filterDateAdded);
-  }, [filterDateAdded]);
+  const openDatePicker = () => {
+    setPendingStartDate(startDate);
+    setPendingEndDate(endDate);
+    setFilterDateAdded(true);
+  };
 
-  useEffect(() => {
-    if (endDate) {
-      handleSetDateFilter();
-    }
-  }, [endDate]);
+  const applyDateFilter = () => {
+    setStartDate(pendingStartDate);
+    setEndDate(pendingEndDate);
+    setFilterDateAdded(false);
+    setSelectedPage(1);
+  };
+
+  const cancelDateFilter = () => {
+    setFilterDateAdded(false);
+  };
 
   const hasDateFilter = useMemo(() => (!startDate ? 0 : 1), [startDate]);
   const numberOfFilters = useMemo(
@@ -261,18 +291,15 @@ export default function ApplicationUsers() {
                     )}
                   </span>
                   <input
-                    className="focus:outline-none sm:text-md block w-full rounded-md bg-white py-3 pl-10 pr-3 leading-5 text-gray-900 placeholder-gray-600 focus:border-white focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-white"
+                    className="sm:text-md block w-full rounded-md bg-white py-3 pl-10 pr-3 leading-5 text-gray-900 placeholder-gray-600 focus:border-white focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-white"
                     placeholder="      Search by name, ID or cellphone..."
                     onChange={search}
                   />
                 </div>
                 {showFilter && (
                   <div className="my-4 flex w-full flex-row items-center ">
-                    {!filterDateAdded && (
-                      <div
-                        className="min-w mr-2 flex items-center gap-2"
-                        onClick={() => setFilterDateAdded(!filterDateAdded)}
-                      >
+                    <div className="min-w relative mr-2 flex items-center gap-2">
+                      <div onClick={openDatePicker}>
                         <Dropdown
                           fillType="filled"
                           textColor={'textLight'}
@@ -284,29 +311,50 @@ export default function ApplicationUsers() {
                           className="w-56 text-sm text-white"
                         />
                       </div>
-                    )}
-                    {filterDateAdded && (
-                      <DatePicker
-                        selected={startDate}
-                        onChange={onChange}
-                        startDate={startDate}
-                        endDate={endDate}
-                        selectsRange={true}
-                        inline
-                        shouldCloseOnSelect={true}
-                      />
-                    )}
-                    <div className="mr-2 flex items-center gap-2">
+                      {filterDateAdded && (
+                        <div className="border-uiLight absolute left-0 top-full z-20 mt-2 rounded-md border bg-white p-3 shadow-lg">
+                          <DatePicker
+                            selected={pendingStartDate}
+                            onChange={onChange}
+                            startDate={pendingStartDate}
+                            endDate={pendingEndDate}
+                            selectsRange={true}
+                            inline
+                            monthsShown={2}
+                            calendarClassName="application-users-date-range-picker"
+                          />
+                          <div className="mt-2 flex justify-end gap-2">
+                            <button
+                              onClick={cancelDateFilter}
+                              type="button"
+                              className="text-textMid inline-flex items-center rounded-md border border-transparent px-4 py-2 text-sm font-medium outline-none hover:bg-gray-100"
+                            >
+                              Cancel
+                            </button>
+                            <button
+                              onClick={applyDateFilter}
+                              disabled={!pendingStartDate || !pendingEndDate}
+                              type="button"
+                              className="bg-secondary hover:bg-uiMid inline-flex items-center rounded-md border border-transparent px-4 py-2 text-sm font-medium text-white outline-none disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                              Apply
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                    <div className="relative mr-2 flex items-center gap-2">
                       <SearchDropDown<string>
-                        displayMenuOverlay={true}
-                        className={'mr-1'}
+                        className={'w-full'}
                         menuItemClassName={
-                          'w-11/12 mx-8 overflow-y-scroll bg-adminPortalBg'
+                          'absolute left-0 right-0 z-30 mt-1 max-h-72 overflow-y-auto border border-gray-200 shadow-lg'
                         }
-                        overlayTopOffset={'12'}
                         options={sortByClientStatusOptions}
                         selectedOptions={statusFilter}
-                        onChange={setStatusFilter}
+                        onChange={(value) => {
+                          setStatusFilter(value);
+                          setSelectedPage(1);
+                        }}
                         placeholder={'Status'}
                         multiple={true}
                         color={'secondary'}
@@ -321,7 +369,7 @@ export default function ApplicationUsers() {
                         <button
                           onClick={clearFilters}
                           type="button"
-                          className="text-secondary hover:bg-secondary outline-none inline-flex w-full items-center rounded-md border border-transparent px-4 py-2 text-sm font-medium hover:text-white "
+                          className="text-secondary hover:bg-secondary inline-flex w-full items-center rounded-md border border-transparent px-4 py-2 text-sm font-medium outline-none hover:text-white "
                         >
                           Clear All
                         </button>
@@ -340,7 +388,7 @@ export default function ApplicationUsers() {
                       numberOfFilters
                         ? ' bg-secondary'
                         : 'border-secondary border-2 bg-white'
-                    } focus:border-secondary focus:outline-none focus:ring-secondary dark:bg-secondary dark:hover:bg-grey-300 dark:focus:ring-secondary inline-flex items-center rounded-lg px-4 py-2.5 text-center text-sm font-medium ${
+                    } focus:border-secondary focus:ring-secondary dark:bg-secondary dark:hover:bg-grey-300 dark:focus:ring-secondary inline-flex items-center rounded-lg px-4 py-2.5 text-center text-sm font-medium focus:outline-none ${
                       numberOfFilters ? 'text-white' : 'text-textMid'
                     } hover:bg-gray-300 focus:ring-2`}
                     type="button"
@@ -395,15 +443,15 @@ export default function ApplicationUsers() {
                     { field: 'insertedDate', use: 'date Invited' },
                     { field: 'isActive', use: 'Status' },
                   ]}
-                  rows={
-                    searchValue !== 'Search by title or content...'
-                      ? filterByValue(tableData, searchValue)
-                      : tableData
-                  }
+                  rows={tableData}
                   component={'administrators'}
                   viewRow={viewSelectedRow}
                   noBulkSelection
                   isLoading={loading}
+                  totalRows={totalRows}
+                  currentPage={selectedPage}
+                  pageSize={selectedPageSize}
+                  onPageChange={goToPage}
                 />
               </div>
             </div>

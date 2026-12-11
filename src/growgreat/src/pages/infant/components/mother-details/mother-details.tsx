@@ -26,7 +26,9 @@ import { staticDataSelectors } from '@/store/static-data';
 
 export const MOTHER_TYPE_ID = '568a219f-f1b9-41ac-bf38-143d8d749a39';
 
-export const MotherDetails: React.FC<MotherDetailsProps> = ({
+export const MotherDetails: React.FC<
+  React.PropsWithChildren<MotherDetailsProps>
+> = ({
   onSubmit,
   setAddress,
   setContactInformation,
@@ -438,7 +440,7 @@ export const MotherDetails: React.FC<MotherDetailsProps> = ({
       </div>
       {isAlreadyClient !== false && !motherAndCaregivers?.length && (
         <Alert
-          className={'mt-5 mb-3'}
+          className={'mb-3 mt-5'}
           message={
             "You don't have any clients yet! Choose &quot;No&quot; above to continue."
           }

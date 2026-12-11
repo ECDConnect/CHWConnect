@@ -2,9 +2,13 @@ import React, { useEffect, useRef, ComponentType, RefAttributes } from 'react';
 
 type WithScrollToTopProps<P> = P;
 
-export function withScrollToTop<P>(WrappedComponent: ComponentType<P>) {
+export function withScrollToTop<P>(
+  WrappedComponent: ComponentType<React.PropsWithChildren<P>>
+) {
   const ScrollToTop: React.FC<
-    WithScrollToTopProps<P> & RefAttributes<HTMLDivElement>
+    React.PropsWithChildren<
+      WithScrollToTopProps<P> & RefAttributes<HTMLDivElement>
+    >
   > = (props) => {
     const componentRef = useRef<HTMLDivElement>(null);
 

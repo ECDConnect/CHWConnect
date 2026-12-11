@@ -7,9 +7,9 @@ import { refreshToken } from '@store/auth/auth.actions';
 import { userActions } from '@/store/user';
 import { TIMEOUTS } from '@/constants/TimeOuts';
 
-const disableGraphqlErrorAlert =
-  process.env.REACT_APP_DISABLE_GRAPHQL_ERROR_ALERT;
-const disableGraphqlLogging = process.env.REACT_APP_DISABLE_GRAPHQL_LOGGING;
+const disableGraphqlErrorAlert = import.meta.env
+  .REACT_APP_DISABLE_GRAPHQL_ERROR_ALERT;
+const disableGraphqlLogging = import.meta.env.REACT_APP_DISABLE_GRAPHQL_LOGGING;
 
 const logGraphQL = (
   logFunc: (message?: string, ...optionalParams: any[]) => void,

@@ -1,19 +1,18 @@
 import { ConfigProvider } from '@ecdlink/core';
-import ReactDOM from 'react-dom';
+import { createRoot } from 'react-dom/client';
 import ConfigWrapper from './app/config-wrapper';
 import './app/i18n';
 import './styles.css';
 
-ReactDOM.render(
+createRoot(document.getElementById('root')!).render(
   <ConfigProvider
     config={{
-      authApi: process.env.REACT_APP_API || '',
-      graphQlApi: process.env.REACT_APP_GRAPHQLAPI || '',
-      themeUrl: process.env.REACT_APP_THEME || '',
-      configUrl: process.env.REACT_REMOTE_CONFIG_URL || '',
+      authApi: import.meta.env.REACT_APP_API || '',
+      graphQlApi: import.meta.env.REACT_APP_GRAPHQLAPI || '',
+      themeUrl: import.meta.env.REACT_APP_THEME || '',
+      configUrl: import.meta.env.REACT_APP_REMOTE_CONFIG_URL || '',
     }}
   >
     <ConfigWrapper />
-  </ConfigProvider>,
-  document.getElementById('root')
+  </ConfigProvider>
 );

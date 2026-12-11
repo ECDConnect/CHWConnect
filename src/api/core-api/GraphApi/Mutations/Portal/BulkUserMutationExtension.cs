@@ -57,13 +57,13 @@ namespace EcdLink.Api.CoreApi.GraphApi.Mutations
 
             if (file is null || currentUserId is null)
             {
-                throw new QueryException("Invalid input.");
+                throw new GraphQLException("Invalid input.");
             }
 
             ApplicationUser currentUser = await userManager.FindByIdAsync(currentUserId);
             var userIsAdmin = await userManager.IsInRoleAsync(currentUser, Roles.ADMINISTRATOR);
             if (!userIsAdmin)
-                throw new QueryException("You do not have permission to use this function.");
+                throw new GraphQLException("You do not have permission to use this function.");
 
             Guid tenantId = TenantExecutionContext.Tenant.Id;
 
@@ -202,6 +202,21 @@ namespace EcdLink.Api.CoreApi.GraphApi.Mutations
                         new InputValidationError(rowNum, new List<string> { }, $"User already exists: {user.UserName}")
                         );
                     continue;
+                }
+
+                if (!string.IsNullOrWhiteSpace(user.IdNumber))
+                {
+                    var normalizedIdNumber = user.IdNumber.Trim().ToLowerInvariant();
+                    var idNumberInUse = userManager.Users.Any(u =>
+                        u.IdNumber != null
+                        && u.IdNumber.ToLower() == normalizedIdNumber);
+
+                    if (idNumberInUse)
+                    {
+                        validationErrors.Add(
+                            new InputValidationError(rowNum, new List<string> { }, $"ID number or passport already exists: {user.IdNumber}")
+                            );
+                    }
                 }
             }
 
@@ -365,12 +380,12 @@ namespace EcdLink.Api.CoreApi.GraphApi.Mutations
 
             if (file is null || currentUserId is null)
             {
-                throw new QueryException("Invalid input.");
+                throw new GraphQLException("Invalid input.");
             }
 
             var userIsAdmin = await userManager.IsInRoleAsync(currentUser, Roles.ADMINISTRATOR);
             if (!userIsAdmin)
-                throw new QueryException("You do not have permission to use this function.");
+                throw new GraphQLException("You do not have permission to use this function.");
 
             Guid tenantId = TenantExecutionContext.Tenant.Id;
             var userImportList = new List<ApplicationUser>();
@@ -491,6 +506,20 @@ namespace EcdLink.Api.CoreApi.GraphApi.Mutations
                     continue;
                 }
 
+                if (!string.IsNullOrWhiteSpace(user.IdNumber))
+                {
+                    var normalizedIdNumber = user.IdNumber.Trim().ToLowerInvariant();
+                    var idNumberInUse = userManager.Users.Any(u =>
+                        u.IdNumber != null
+                        && u.IdNumber.ToLower() == normalizedIdNumber);
+
+                    if (idNumberInUse)
+                    {
+                        validationErrors.Add(
+                            new InputValidationError(rowNum, new List<string> { }, $"ID number or passport already exists: {user.IdNumber}")
+                            );
+                    }
+                }
             }
 
             // Return errors before trying to create users so the list doesn't need to be diff'd for users that were created.

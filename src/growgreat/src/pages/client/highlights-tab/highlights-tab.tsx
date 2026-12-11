@@ -1,13 +1,13 @@
 import { useMemo } from 'react';
 import { useSelector } from 'react-redux';
-import { useWindowSize } from '@reach/window-size';
+import { useWindowSize } from 'react-use';
 
 import { userSelectors } from '@/store/user';
 import { getWeekDate } from '@ecdlink/core';
 import { Alert, Button, Divider, Typography } from '@ecdlink/ui';
 import { SuccessCard } from '@/components/success-card/success-card';
-import { ReactComponent as CelebrateIcon } from '@/assets/celebrateIcon.svg';
-import { ReactComponent as ClipboardIcon } from '@/assets/clipboardIcon.svg';
+import CelebrateIcon from '@/assets/celebrateIcon.svg?react';
+import ClipboardIcon from '@/assets/clipboardIcon.svg?react';
 import { useHistory } from 'react-router';
 import ROUTES from '@/routes/routes';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';

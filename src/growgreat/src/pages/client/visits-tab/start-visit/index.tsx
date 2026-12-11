@@ -7,7 +7,7 @@ import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { getInfants } from '@/store/infant/infant.selectors';
 import { getMothers } from '@/store/mother/mother.selectors';
 import { Typography, Dropdown, BannerWrapper, Button } from '@ecdlink/ui';
-import { useWindowSize } from '@reach/window-size';
+import { useWindowSize } from 'react-use';
 import ROUTES from '@/routes/routes';
 
 import { useAppDispatch } from '@/store';
@@ -23,7 +23,9 @@ interface DropdownOnChange extends StartVisitClient {}
 
 const HEADER_HEIGHT = 64;
 
-export const StartVisitFromVisitDashboard: React.FC = () => {
+export const StartVisitFromVisitDashboard: React.FC<
+  React.PropsWithChildren<unknown>
+> = () => {
   const [client, setClient] = useState<DropdownOnChange | undefined>(undefined);
 
   const appDispatch = useAppDispatch();

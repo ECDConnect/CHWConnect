@@ -39,7 +39,9 @@ const storyActivitiesTypes = [
   },
 ];
 
-const DynamicSelector: React.FC<DynamicSelectorProps> = ({
+const DynamicSelector: React.FC<
+  React.PropsWithChildren<DynamicSelectorProps>
+> = ({
   contentValue,
   languageId,
   title,
@@ -274,7 +276,7 @@ const DynamicSelector: React.FC<DynamicSelectorProps> = ({
                               (x) => x === item.id.toString()
                             )}
                             type="checkbox"
-                            className="focus:ring-primary text-primary h-4 w-4 rounded border-gray-300"
+                            className="text-primary focus:ring-primary h-4 w-4 rounded border-gray-300"
                             onChange={() => selectItem(item.id)}
                           />
                         </div>

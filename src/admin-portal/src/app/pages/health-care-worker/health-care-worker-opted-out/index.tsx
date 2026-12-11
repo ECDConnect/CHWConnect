@@ -16,7 +16,9 @@ import { NOTIFICATION, useNotifications } from '@ecdlink/core';
 import { HealthCareWorkerOptedOutRouteState } from './types';
 import { useEffect, useState } from 'react';
 
-export const HealthCareWorkerOptedOut: React.FC = () => {
+export const HealthCareWorkerOptedOut: React.FC<
+  React.PropsWithChildren<unknown>
+> = () => {
   const [date, setDate] = useState<Date>();
   const history = useHistory();
 

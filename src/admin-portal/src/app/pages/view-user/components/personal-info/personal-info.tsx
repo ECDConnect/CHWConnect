@@ -52,7 +52,9 @@ export interface PersonalInfoProps {
   userTypeToEdit: string;
 }
 
-export const PersonalInfo: React.FC<PersonalInfoProps> = ({
+export const PersonalInfo: React.FC<
+  React.PropsWithChildren<PersonalInfoProps>
+> = ({
   userData,
   isRegistered,
   component,
@@ -261,8 +263,16 @@ export const PersonalInfo: React.FC<PersonalInfoProps> = ({
         });
       })
       .catch((err) => {
+        const graphQlMessage =
+          err?.graphQLErrors?.[0]?.message ||
+          err?.networkError?.result?.errors?.[0]?.message ||
+          err?.message;
         setNotification({
-          title: 'Failed to update User',
+          title:
+            graphQlMessage &&
+            !graphQlMessage.includes('Response not successful')
+              ? graphQlMessage
+              : 'Failed to update User',
           variant: NOTIFICATION.ERROR,
         });
       });
@@ -295,8 +305,8 @@ export const PersonalInfo: React.FC<PersonalInfoProps> = ({
   };
 
   return (
-    <div className="border-l-primary border-primary mb-6 rounded-2xl border-2  border-l-8 bg-white lg:min-w-0 lg:flex-1">
-      <div className="h-full py-6 px-4 sm:px-6 lg:px-8">
+    <div className="border-primary border-l-primary mb-6 rounded-2xl border-2  border-l-8 bg-white lg:min-w-0 lg:flex-1">
+      <div className="h-full px-4 py-6 sm:px-6 lg:px-8">
         {/* Start main area*/}
         <Typography type="h3" text="Personal information" color="textMid" />
         <Divider dividerType="dashed" className="my-4" />
@@ -321,7 +331,7 @@ export const PersonalInfo: React.FC<PersonalInfoProps> = ({
                             />
                             <div className=" mb-4 flex flex-row">
                               <Button
-                                className={'mt-3 mr-1 w-full rounded-md '}
+                                className={'mr-1 mt-3 w-full rounded-md '}
                                 type={'filled'}
                                 color={
                                   idType === idTypeEnum.idNumber
@@ -348,7 +358,7 @@ export const PersonalInfo: React.FC<PersonalInfoProps> = ({
                               </Button>
 
                               <Button
-                                className={'mt-3 mr-1 w-full rounded-md '}
+                                className={'mr-1 mt-3 w-full rounded-md '}
                                 type={'filled'}
                                 color={
                                   idType === idTypeEnum.idNumber
@@ -571,7 +581,7 @@ export const PersonalInfo: React.FC<PersonalInfoProps> = ({
                 setEditActive(!editActive);
               }}
               id="dropdownHoverButton"
-              className="bg-secondary focus:border-secondary w-1/ focus:outline-none focus:ring-secondary dark:bg-secondary dark:hover:bg-grey-300 dark:focus:ring-secondary inline-flex items-center rounded-lg py-2.5 px-12 text-center text-sm font-medium text-white hover:bg-gray-300 focus:ring-2"
+              className="w-1/ dark:hover:bg-grey-300 bg-secondary focus:border-secondary focus:ring-secondary dark:bg-secondary dark:focus:ring-secondary inline-flex items-center rounded-lg px-12 py-2.5 text-center text-sm font-medium text-white hover:bg-gray-300 focus:outline-none focus:ring-2"
               type="button"
             >
               {' '}
@@ -580,7 +590,7 @@ export const PersonalInfo: React.FC<PersonalInfoProps> = ({
           )}
       </div>
       <Dialog
-        className="absolute left-40 bottom-80 w-6/12"
+        className="absolute bottom-80 left-40 w-6/12"
         visible={handleClinicChange}
         position={DialogPosition.Middle}
       >

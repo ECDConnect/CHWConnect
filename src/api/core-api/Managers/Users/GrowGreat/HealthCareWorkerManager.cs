@@ -94,7 +94,10 @@ namespace EcdLink.Api.CoreApi.Managers.Users.CHWConnect
             List<Guid> subDistrictSearch = null,
             List<string> clinicNameSearch = null,
             List<string> visitSearch = null,
-            List<string> connectUsageSearch = null)
+            List<string> connectUsageSearch = null,
+            DateTime? insertedDateFrom = null,
+            DateTime? insertedDateTo = null,
+            bool? isActive = null)
         {
             // Check if team lead or admin
             var currentUser = _applicationUserManager.FindByIdAsync(_applicationUserId).Result;
@@ -104,8 +107,14 @@ namespace EcdLink.Api.CoreApi.Managers.Users.CHWConnect
             var sixMonthsAgo = DateTime.Now.AddMonths(-6).GetStartOfMonth().Date;
 
             // If only a team lead, filter to only CHWs at relevant clinics
+            // Eager-load User/Clinic/SubDistrict/District so the projection below doesn't
+            // trigger a lazy-loaded round trip per row (was causing N+1 queries).
             var healthCareWorkersQuery = _healthCareWorkerRepo.GetAll()
-                .Where(x => 
+                .Include(x => x.User)
+                .Include(x => x.Clinic)
+                    .ThenInclude(c => c.SubDistrict)
+                        .ThenInclude(sd => sd.District)
+                .Where(x =>
                     isUserAdmin || isSuperAdmin
                     || x.Clinic.TeamLeads.Where(y => y.IsActive).Any(y => y.TeamLead.UserId == _applicationUserId));
 
@@ -136,6 +145,23 @@ namespace EcdLink.Api.CoreApi.Managers.Users.CHWConnect
             if (clinicNameSearch != null && clinicNameSearch.Any())
             {
                 healthCareWorkersQuery = healthCareWorkersQuery.Where(x => clinicNameSearch.Contains(x.Clinic.Name));
+            }
+
+            // Date invited search
+            if (insertedDateFrom.HasValue)
+            {
+                healthCareWorkersQuery = healthCareWorkersQuery.Where(x => x.InsertedDate >= insertedDateFrom.Value);
+            }
+
+            if (insertedDateTo.HasValue)
+            {
+                healthCareWorkersQuery = healthCareWorkersQuery.Where(x => x.InsertedDate <= insertedDateTo.Value);
+            }
+
+            // Active/inactive status search
+            if (isActive.HasValue)
+            {
+                healthCareWorkersQuery = healthCareWorkersQuery.Where(x => x.User.IsActive == isActive.Value);
             }
 
             var healthCareWorkers = healthCareWorkersQuery.ToList();

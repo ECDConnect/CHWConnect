@@ -43,17 +43,77 @@ namespace EcdLink.Api.CoreApi.GraphApi.Queries.CHWConnect
                                                       List<string> clinicSearch = null,
                                                       List<string> visitSearch = null,
                                                       List<string> connectUsageSearch = null,
-                                                      List<string> subDistrictSearch = null)
+                                                      List<string> subDistrictSearch = null,
+                                                      bool? isActive = null)
         {
-            var uId = contextAccessor.HttpContext.GetUser().Id;
-            var teamLeadsQuery = repoFactory.CreateRepository<TeamLead>(userContext: uId).GetAll(pagingInput);
-            var hcwRepo = repoFactory.CreateGenericRepository<HealthCareWorker>(userContext: uId);
-            var visitRepo = repoFactory.CreateGenericRepository<Visit>(userContext: uId);
-            var shortenUrlRepo = repoFactory.CreateGenericRepository<ShortenUrlEntity>(userContext: uId);
-            var sixMonthsAgo = DateTime.Now.AddMonths(-6).GetStartOfMonth().Date;
+            var filteredTeamLeads = GetFilteredTeamLeads(
+                contextAccessor, repoFactory, cancellationToken, pagingInput,
+                search, provinceSearch, clinicSearch, connectUsageSearch, subDistrictSearch, isActive);
 
+            if (filteredTeamLeads == null || pagingInput?.PageSize == null)
+                return filteredTeamLeads;
+
+            return filteredTeamLeads.Skip(pagingInput.RowOffset).Take(pagingInput.PageSize.Value).ToList();
+        }
+
+        [Permission(PermissionGroups.TEAMLEAD, GraphActionEnum.View)]
+        public int GetCountTeamLeads(
+            [Service] IHttpContextAccessor contextAccessor,
+            IGenericRepositoryFactory repoFactory,
+            CancellationToken cancellationToken,
+            string search = null,
+            List<string> provinceSearch = null,
+            List<string> clinicSearch = null,
+            List<string> connectUsageSearch = null,
+            List<string> subDistrictSearch = null,
+            bool? isActive = null)
+        {
+            // Delegates to the exact same filter pipeline as GetAllTeamLeads (just without paging
+            // applied) so the reported total always matches what the paginated list can actually page through.
+            var filteredTeamLeads = GetFilteredTeamLeads(
+                contextAccessor, repoFactory, cancellationToken, null,
+                search, provinceSearch, clinicSearch, connectUsageSearch, subDistrictSearch, isActive);
+
+            return filteredTeamLeads?.Count ?? 0;
+        }
+
+        // Returns every TeamLead matching all filters, fully materialized and NOT paginated.
+        // Kept private and shared by GetAllTeamLeads/GetCountTeamLeads so pagination and the
+        // reported total count can never disagree about what "matches the filters" means.
+        private List<PortalUsersTLModel> GetFilteredTeamLeads(
+            IHttpContextAccessor contextAccessor,
+            IGenericRepositoryFactory repoFactory,
+            CancellationToken cancellationToken,
+            PagedQueryInput pagingInput,
+            string search,
+            List<string> provinceSearch,
+            List<string> clinicSearch,
+            List<string> connectUsageSearch,
+            List<string> subDistrictSearch,
+            bool? isActive)
+        {
             if (cancellationToken.IsCancellationRequested)
                 return null;
+
+            var uId = contextAccessor.HttpContext.GetUser().Id;
+
+            // Only carry over generic FilterBy entries here - PageNumber/PageSize must stay unset so
+            // the repo never applies its own DB-level Skip/Take. This method has to return the FULL
+            // filtered set: GetAllTeamLeads pages it and GetCountTeamLeads counts it, and both need to
+            // see the same data (paging inside GetAll() here previously ran BEFORE the search/isActive/
+            // connect-usage filters below, which would silently drop rows from a page).
+            var unpagedInput = pagingInput == null ? null : new PagedQueryInput { FilterBy = pagingInput.FilterBy };
+
+            // Eager-load User/Clinics/Clinic/SubDistrict/District so the projection below doesn't
+            // trigger a lazy-loaded round trip per row (was causing N+1 queries).
+            IQueryable<TeamLead> teamLeadsQuery = repoFactory.CreateRepository<TeamLead>(userContext: uId).GetAll(unpagedInput)
+                .Include(x => x.User)
+                .Include(x => x.Clinics)
+                    .ThenInclude(ct => ct.Clinic)
+                        .ThenInclude(c => c.SubDistrict)
+                            .ThenInclude(sd => sd.District);
+            var shortenUrlRepo = repoFactory.CreateGenericRepository<ShortenUrlEntity>(userContext: uId);
+            var sixMonthsAgo = DateTime.Now.AddMonths(-6).GetStartOfMonth().Date;
 
             if (!string.IsNullOrWhiteSpace(search))
                 teamLeadsQuery = teamLeadsQuery
@@ -61,6 +121,46 @@ namespace EcdLink.Api.CoreApi.GraphApi.Queries.CHWConnect
                     || EF.Functions.ILike(h.User.IdNumber, $"%{search}%")
                     || EF.Functions.ILike(h.User.PhoneNumber, $"%{search}%")
                     || EF.Functions.ILike(h.User.Email, $"%{search}%"));
+
+            if (isActive.HasValue)
+                teamLeadsQuery = teamLeadsQuery.Where(x => x.User.IsActive == isActive.Value);
+
+            var provinceGuids = (provinceSearch ?? new List<string>())
+                .Select(p => Guid.TryParse(p, out var g) ? (Guid?)g : null)
+                .Where(g => g.HasValue).Select(g => g.Value).ToList();
+            var subDistrictGuids = (subDistrictSearch ?? new List<string>())
+                .Select(p => Guid.TryParse(p, out var g) ? (Guid?)g : null)
+                .Where(g => g.HasValue).Select(g => g.Value).ToList();
+            var clinicNames = clinicSearch ?? new List<string>();
+            var hasConnectUsageFilter = connectUsageSearch != null && connectUsageSearch.Any();
+
+            // Province/clinic/sub-district match ANY selected value and combine with OR (matches
+            // existing UI semantics - selecting a province and a clinic returns team leads matching
+            // either, not both). Pushed to SQL as a UNION only when connect usage isn't also part of
+            // the filter mix: connect usage depends on invitation data that can't cheaply be computed
+            // in SQL, so that combination falls back to the in-memory path below instead.
+            if (!hasConnectUsageFilter && (provinceGuids.Any() || clinicNames.Any() || subDistrictGuids.Any()))
+            {
+                IQueryable<TeamLead> unionQuery = null;
+
+                if (provinceGuids.Any())
+                {
+                    var q = teamLeadsQuery.Where(x => x.Clinics.Any(c => c.IsActive && c.Clinic.SubDistrict != null && provinceGuids.Contains(c.Clinic.SubDistrict.District.ProvinceId)));
+                    unionQuery = unionQuery == null ? q : unionQuery.Union(q);
+                }
+                if (clinicNames.Any())
+                {
+                    var q = teamLeadsQuery.Where(x => x.Clinics.Any(c => c.IsActive && clinicNames.Contains(c.Clinic.Name)));
+                    unionQuery = unionQuery == null ? q : unionQuery.Union(q);
+                }
+                if (subDistrictGuids.Any())
+                {
+                    var q = teamLeadsQuery.Where(x => x.Clinics.Any(c => c.IsActive && c.Clinic.SubDistrictId.HasValue && subDistrictGuids.Contains(c.Clinic.SubDistrictId.Value)));
+                    unionQuery = unionQuery == null ? q : unionQuery.Union(q);
+                }
+
+                teamLeadsQuery = unionQuery;
+            }
 
             // Get ids and tokens
             var userIds = teamLeadsQuery.Select(x => (Guid)x.UserId).ToList();
@@ -91,114 +191,39 @@ namespace EcdLink.Api.CoreApi.GraphApi.Queries.CHWConnect
                 SubDistrictIds = item.Clinics.Where(x => x.IsActive && x.Clinic.SubDistrict != null).Select(x => (Guid)x.Clinic.SubDistrictId).Distinct().ToList()
             }).ToList();
 
+            if (!hasConnectUsageFilter)
+                return teamLeadModels;
 
+            // Connect usage combines with province/clinic/sub-district via OR too (see comment above),
+            // so once it's in play we replicate the full original in-memory union across all four
+            // categories - the SQL push-down above was skipped for exactly this case.
             List<PortalUsersTLModel> filteredUsers = new List<PortalUsersTLModel>();
 
-            if (connectUsageSearch != null && connectUsageSearch.Contains(Constants.PortalSettings.usage_invitation_active))
-            {
-                filteredUsers.AddRange(teamLeadModels.Where(x => connectUsageSearch.Contains(x.User.ConnectUsage)).ToList());
-            }
-            if (connectUsageSearch != null && connectUsageSearch.Contains(Constants.PortalSettings.usage_invitation_expired))
-            {
-                filteredUsers.AddRange(teamLeadModels.Where(x => connectUsageSearch.Contains(x.User.ConnectUsage)).ToList());
-            }
-            if (connectUsageSearch != null && connectUsageSearch.Contains(Constants.PortalSettings.usage_last_online_past_6_months))
-            {
+            if (connectUsageSearch.Contains(Constants.PortalSettings.usage_invitation_active))
+                filteredUsers.AddRange(teamLeadModels.Where(x => connectUsageSearch.Contains(x.User.ConnectUsage)));
+            if (connectUsageSearch.Contains(Constants.PortalSettings.usage_invitation_expired))
+                filteredUsers.AddRange(teamLeadModels.Where(x => connectUsageSearch.Contains(x.User.ConnectUsage)));
+            if (connectUsageSearch.Contains(Constants.PortalSettings.usage_last_online_past_6_months))
                 filteredUsers.AddRange(teamLeadModels.Where(x =>
                     x.IsRegistered
                     && x.User.IsActive
                     && x.User.LastSeen.Date >= sixMonthsAgo));
-            }
-            if (connectUsageSearch != null && connectUsageSearch.Contains(Constants.PortalSettings.usage_last_online_over_6_months))
-            {
+            if (connectUsageSearch.Contains(Constants.PortalSettings.usage_last_online_over_6_months))
                 filteredUsers.AddRange(teamLeadModels.Where(x =>
                     x.IsRegistered
                     && x.User.IsActive
                     && x.User.LastSeen.Date <= sixMonthsAgo));
-            }
-            if (connectUsageSearch != null && connectUsageSearch.Contains(Constants.PortalSettings.usage_removed))
-            {
-                filteredUsers.AddRange(teamLeadModels.Where(x => x.User.IsActive == false).ToList());
-            }
+            if (connectUsageSearch.Contains(Constants.PortalSettings.usage_removed))
+                filteredUsers.AddRange(teamLeadModels.Where(x => x.User.IsActive == false));
 
-            if (provinceSearch != null && provinceSearch.Any())
-            {
-                foreach (var item in teamLeadModels)
-                {
-                    foreach (var province in item.ProvinceIds)
-                    {
-                        if (provinceSearch.Contains(province.ToString()))
-                        {
-                            filteredUsers.Add(item);
-                        }
-                    }
-                }
-            }
-            if (clinicSearch != null && clinicSearch.Any())
-            {
-                foreach (var item in teamLeadModels)
-                {
-                    foreach (var name in item.ClinicNames)
-                    {
-                        if (clinicSearch.Contains(name))
-                        {
-                            filteredUsers.Add(item);
-                        }
-                    }
-                }
-            }
+            if (provinceGuids.Any())
+                filteredUsers.AddRange(teamLeadModels.Where(x => x.ProvinceIds.Any(p => provinceGuids.Contains(p))));
+            if (clinicNames.Any())
+                filteredUsers.AddRange(teamLeadModels.Where(x => x.ClinicNames.Any(n => clinicNames.Contains(n))));
+            if (subDistrictGuids.Any())
+                filteredUsers.AddRange(teamLeadModels.Where(x => x.SubDistrictIds.Any(s => subDistrictGuids.Contains(s))));
 
-            if (subDistrictSearch != null && subDistrictSearch.Any())
-            {
-                foreach (var item in teamLeadModels)
-                {
-                    foreach (var sub in item.SubDistrictIds)
-                    {
-                        if (subDistrictSearch.Contains(sub.ToString()))
-                        {
-                            filteredUsers.Add(item);
-                        }
-                    }
-                }
-            }
-
-            return connectUsageSearch.Any() || provinceSearch.Any() || clinicSearch.Any() || subDistrictSearch.Any() 
-                ? filteredUsers.DistinctBy(x => x.Id).ToList() 
-                : teamLeadModels;
-        }
-
-        [Permission(PermissionGroups.TEAMLEAD, GraphActionEnum.View)]
-        [UseFiltering]
-        public int GetCountTeamLeads(
-            [Service] IHttpContextAccessor contextAccessor,
-             IGenericRepositoryFactory repoFactory,
-             PagedQueryInput pagingInput = null,
-             string search = null,
-             string provinceSearch = null,
-             string clinicSearch = null)
-        {
-            var uId = contextAccessor.HttpContext.GetUser().Id;
-            var teamLeadRepo = repoFactory.CreateRepository<TeamLead>(userContext: uId).GetAll(pagingInput);
-
-            if (!string.IsNullOrWhiteSpace(search))
-            {
-                teamLeadRepo = teamLeadRepo
-                    .Where(h => EF.Functions.ILike(h.User.FullName, $"%{search}%")
-                    || EF.Functions.ILike(h.User.IdNumber, $"%{search}%")
-                    || EF.Functions.ILike(h.User.PhoneNumber, $"%{search}%")
-                    || EF.Functions.ILike(h.User.Email, $"%{search}%"));
-            }
-
-            if (!string.IsNullOrWhiteSpace(provinceSearch))
-            {
-                teamLeadRepo = teamLeadRepo.Where(h => h.Clinics.Any(c => EF.Functions.ILike(c.Clinic.SiteAddress.Province.Description, $"%{provinceSearch}%")));
-            }
-            if (!string.IsNullOrWhiteSpace(clinicSearch))
-            {
-                teamLeadRepo = teamLeadRepo.Where(h => h.Clinics.Any(c => EF.Functions.ILike(c.Clinic.Name, $"%{clinicSearch}%")));
-            }
-
-            return teamLeadRepo.Count();
+            return filteredUsers.DistinctBy(x => x.Id).ToList();
         }
 
 

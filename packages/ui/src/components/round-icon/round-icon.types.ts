@@ -3,7 +3,9 @@ import { Colours } from '../..';
 export type RoundIconProps = {
   icon?: string;
   imageUrl?: string;
-  svgIcon?: React.ComponentType<React.SVGProps<SVGSVGElement>>;
+  svgIcon?: React.ComponentType<
+    React.PropsWithChildren<React.SVGProps<SVGSVGElement>>
+  >;
   hexBackgroundColor?: string;
   backgroundColor?: Colours;
   iconColor?: Colours;

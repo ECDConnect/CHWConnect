@@ -5,7 +5,7 @@ import { Typography } from '../typography/typography';
 import * as styles from './alert.style';
 import { AlertProps } from './alert.types';
 
-export const Alert: React.FC<AlertProps> = ({
+export const Alert: React.FC<React.PropsWithChildren<AlertProps>> = ({
   type,
   title,
   titleColor,

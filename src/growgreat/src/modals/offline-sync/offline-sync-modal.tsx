@@ -23,7 +23,9 @@ export type OfflineSyncModalProps = {
   applyInitOfStoreSetup?: boolean;
 };
 
-const OfflineSyncModal: React.FC<OfflineSyncModalProps> = ({
+const OfflineSyncModal: React.FC<
+  React.PropsWithChildren<OfflineSyncModalProps>
+> = ({
   onSubmit,
   onCancel,
   isManual = false,

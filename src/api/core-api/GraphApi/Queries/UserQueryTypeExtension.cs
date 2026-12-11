@@ -40,7 +40,8 @@ namespace EcdLink.Api.CoreApi.GraphApi.Queries
             [Service] IGenericRepositoryFactory repoFactory,
             [Service] IHttpContextAccessor httpContextAccessor,
             PagedQueryInput pagingInput = null,
-            string search = null)
+            string search = null,
+            bool? isActive = null)
         {
             Guid tenantId = TenantExecutionContext.Tenant.Id;
 
@@ -58,6 +59,9 @@ namespace EcdLink.Api.CoreApi.GraphApi.Queries
             usersQuery = await AddAdministratorFilter(userManager, pagingInput, usersQuery);
             usersQuery = PaginationHelper.AddFiltering(pagingInput?.FilterBy, usersQuery);
             usersQuery = AddDefaultUserSearch(search, usersQuery);
+
+            if (isActive.HasValue)
+                usersQuery = usersQuery.Where(u => u.IsActive == isActive.Value);
 
             if (pagingInput is not null && pagingInput.PageSize is not null)
                 usersQuery = PaginationHelper.AddPaging(pagingInput.RowOffset, pagingInput.PageSize ?? 1, usersQuery);
@@ -100,7 +104,8 @@ namespace EcdLink.Api.CoreApi.GraphApi.Queries
             [Service] IGenericRepositoryFactory repoFactory,
             [Service] IHttpContextAccessor httpContextAccessor,
             PagedQueryInput pagingInput = null,
-            string search = null)
+            string search = null,
+            bool? isActive = null)
         {
             Guid tenantId = TenantExecutionContext.Tenant.Id;
 
@@ -118,6 +123,9 @@ namespace EcdLink.Api.CoreApi.GraphApi.Queries
             usersQuery = await AddAdministratorFilter(userManager, pagingInput, usersQuery);
             usersQuery = PaginationHelper.AddFiltering(pagingInput?.FilterBy, usersQuery);
             usersQuery = AddDefaultUserSearch(search, usersQuery);
+
+            if (isActive.HasValue)
+                usersQuery = usersQuery.Where(u => u.IsActive == isActive.Value);
 
             return usersQuery.Count();
         }

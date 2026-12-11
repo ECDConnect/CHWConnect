@@ -4,7 +4,6 @@ import {
   getDocumentTypes,
   getEducationLevels,
   getGenders,
-  getHolidays,
   getLanguages,
   getProvinces,
   getRaces,
@@ -21,7 +20,6 @@ const initialState: StaticDataState = {
   languages: undefined,
   races: undefined,
   educationLevels: undefined,
-  holidays: undefined,
   provinces: undefined,
   reasonForLeaving: undefined,
   documentTypes: undefined,
@@ -39,7 +37,6 @@ const staticDataSlice = createSlice({
       state.languages = initialState.languages;
       state.races = initialState.races;
       state.educationLevels = initialState.educationLevels;
-      state.holidays = initialState.holidays;
       state.provinces = initialState.provinces;
       state.reasonForLeaving = initialState.reasonForLeaving;
       state.documentTypes = initialState.documentTypes;
@@ -61,9 +58,6 @@ const staticDataSlice = createSlice({
     });
     builder.addCase(getEducationLevels.fulfilled, (state, action) => {
       state.educationLevels = action.payload;
-    });
-    builder.addCase(getHolidays.fulfilled, (state, action) => {
-      state.holidays = action.payload;
     });
     builder.addCase(getProvinces.fulfilled, (state, action) => {
       state.provinces = action.payload;

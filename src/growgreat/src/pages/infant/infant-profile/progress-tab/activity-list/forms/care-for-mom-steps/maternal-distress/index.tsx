@@ -1,5 +1,5 @@
 import { Alert } from '@ecdlink/ui';
-import { ReactComponent as PollyNeutral } from '@/assets/pollyNeutral.svg';
+import PollyNeutral from '@/assets/pollyNeutral.svg?react';
 import { Header, TipCard } from '@/pages/infant/infant-profile/components';
 import Pregnant from '@/assets/pregnant.svg';
 import { DynamicFormProps } from '../../dynamic-form';

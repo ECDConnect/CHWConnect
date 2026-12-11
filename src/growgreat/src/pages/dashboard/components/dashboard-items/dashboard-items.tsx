@@ -20,10 +20,9 @@ interface DashboardItemsProps extends ComponentBaseProps {
   notification?: Notification;
 }
 
-export const DashboardItems: React.FC<DashboardItemsProps> = ({
-  listItems,
-  notification,
-}) => {
+export const DashboardItems: React.FC<
+  React.PropsWithChildren<DashboardItemsProps>
+> = ({ listItems, notification }) => {
   const history = useHistory();
   const appDispatch = useAppDispatch();
   const { isOnline } = useOnlineStatus();

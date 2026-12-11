@@ -10,7 +10,9 @@ export interface AppErrorHandlerProps {
   buttonRoute?: string;
 }
 
-export const AppErrorHandler: React.FC<AppErrorHandlerProps> = (props) => {
+export const AppErrorHandler: React.FC<
+  React.PropsWithChildren<AppErrorHandlerProps>
+> = (props) => {
   const history = useHistory();
   const dialog = useDialog();
 

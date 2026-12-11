@@ -11,9 +11,9 @@ import {
 } from '@ecdlink/ui';
 import { Header, Label } from '@/pages/infant/infant-profile/components';
 import Infant from '@/assets/infant.svg';
-import { ReactComponent as Translation } from '@/assets/translation.svg';
+import Translation from '@/assets/translation.svg?react';
 import { DynamicFormProps } from '../../dynamic-form';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { replaceBraces, useDialog } from '@ecdlink/core';
 import { Translations } from './translations';
 import OnlineOnlyModal from '@/modals/offline-sync/online-only-modal';
@@ -77,15 +77,24 @@ export const DangerSignsStep = ({
     { name: noneOption },
   ];
 
+  const [optionList, setOptionList] = useState<
+    {
+      name: string;
+      id?: string;
+      disabled?: boolean;
+    }[]
+  >(options);
+
   const question = `Tick the danger signs {client} is experiencing:`;
 
   const onCheckboxChange = useCallback(
     (event: CheckboxChange) => {
       if (event.checked) {
-        if (
-          (event.value === noneOption && answers?.length) ||
-          answers?.includes(noneOption)
-        ) {
+        // Popup only when danger signs are already selected and user taps "None of the above"
+        const hasDangerSignsSelected = answers?.some(
+          (item) => item !== noneOption
+        );
+        if (event.value === noneOption && hasDangerSignsSelected) {
           return dialog({
             blocking: false,
             position: DialogPosition.Middle,
@@ -113,6 +122,11 @@ export const DangerSignsStep = ({
               );
             },
           });
+        }
+
+        // "None of the above" already selected — other options should be disabled
+        if (answers?.includes(noneOption)) {
+          return;
         }
 
         const currentAnswers = answers
@@ -154,6 +168,38 @@ export const DangerSignsStep = ({
     [answers, dialog, name, question, setEnableButton, setQuestions]
   );
 
+  const handleOnChangeSelectedOptions = useCallback(() => {
+    if (!answers?.includes(noneOption) && answers?.length) {
+      return setOptionList((prevState) =>
+        prevState.map((item) => {
+          if (item.name === noneOption) {
+            return { ...item, disabled: true };
+          }
+          return { ...item, disabled: false };
+        })
+      );
+    }
+
+    if (answers?.includes(noneOption)) {
+      return setOptionList((prevState) =>
+        prevState.map((item) => {
+          if (item.name !== noneOption) {
+            return { ...item, disabled: true };
+          }
+          return { ...item, disabled: false };
+        })
+      );
+    }
+
+    return setOptionList((prevState) =>
+      prevState.map((item) => ({ ...item, disabled: false }))
+    );
+  }, [answers]);
+
+  useEffect(() => {
+    handleOnChangeSelectedOptions();
+  }, [handleOnChangeSelectedOptions]);
+
   if (isTipPage && currentOption) {
     return (
       <Dialog
@@ -186,15 +232,20 @@ export const DangerSignsStep = ({
           text={replaceBraces(question, name)}
           color="black"
         />
-        {options.map((option, index) => (
+        {optionList.map((option, index) => (
           <div
-            className="bg-uiBg mt-2 flex items-center rounded-xl p-4"
+            className={`bg-uiBg mt-2 flex items-center rounded-xl p-4 ${
+              option.name !== noneOption && option.disabled
+                ? 'pointer-events-none relative opacity-50'
+                : ''
+            }`}
             key={option?.name}
           >
             <Checkbox
               checked={answers?.some((item) => item === option.name)}
               value={option.name}
               onCheckboxChange={onCheckboxChange}
+              disabled={option.name !== noneOption && !!option.disabled}
             />
             <Typography
               type="body"
@@ -203,7 +254,7 @@ export const DangerSignsStep = ({
               text={option?.name || ''}
               color="textMid"
             />
-            {options.length - 1 > index && (
+            {optionList.length - 1 > index && (
               <button
                 className="ml-auto"
                 onClick={() => {

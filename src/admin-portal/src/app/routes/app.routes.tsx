@@ -66,9 +66,8 @@ import { HealthCareWorkerOptedOut } from '../pages/health-care-worker/health-car
 import { TLLeagues } from '../pages/clinics/leagues/tl-leagues';
 import { useApolloClient } from '@apollo/client';
 import { GetTenantContext, TenantModel, TenantType } from '@ecdlink/graphql';
-import StatsReporting from '../pages/reports/stats-reporting';
 
-const PublicRoutes: React.FC = () => {
+const PublicRoutes: React.FC<React.PropsWithChildren<unknown>> = () => {
   return (
     <Switch>
       <Route exact path="/" component={Login} />
@@ -100,7 +99,7 @@ const PublicRoutes: React.FC = () => {
   );
 };
 
-const MainRoutes: React.FC = () => {
+const MainRoutes: React.FC<React.PropsWithChildren<unknown>> = () => {
   return (
     <Switch>
       <Route path="/" component={Shell}></Route>
@@ -108,7 +107,7 @@ const MainRoutes: React.FC = () => {
   );
 };
 
-const ReferralRoutes: React.FC = () => {
+const ReferralRoutes: React.FC<React.PropsWithChildren<unknown>> = () => {
   return (
     <Switch>
       <Route exact path={ROUTES.REFERRALS.ROOT} component={Referrals}></Route>
@@ -126,7 +125,7 @@ const ReferralRoutes: React.FC = () => {
   );
 };
 
-const TlMeetingsRoutes: React.FC = () => {
+const TlMeetingsRoutes: React.FC<React.PropsWithChildren<unknown>> = () => {
   return (
     <Switch>
       <Route path={ROUTES.TL_MEETINGS.MEETINGS} component={TLMeetings}></Route>
@@ -146,7 +145,7 @@ const TlMeetingsRoutes: React.FC = () => {
   );
 };
 
-const AuthRoutes: React.FC = () => {
+const AuthRoutes: React.FC<React.PropsWithChildren<unknown>> = () => {
   const apolloClient = useApolloClient();
 
   const data =
@@ -187,12 +186,11 @@ const AuthRoutes: React.FC = () => {
         path={ROUTES.HEALTH_CARE_WORKER.OPTED_OUT}
         component={HealthCareWorkerOptedOut}
       ></Route>
-      <Route path={ROUTES.STATS_REPORTING} component={StatsReporting}></Route>
     </Switch>
   );
 };
 
-const MessageRoutes: React.FC = () => {
+const MessageRoutes: React.FC<React.PropsWithChildren<unknown>> = () => {
   return (
     <Switch>
       <Route path={`/messaging/list-messages`} component={MessageList}></Route>
@@ -201,7 +199,7 @@ const MessageRoutes: React.FC = () => {
   );
 };
 
-const SettingsRoutes: React.FC = () => {
+const SettingsRoutes: React.FC<React.PropsWithChildren<unknown>> = () => {
   return (
     <Switch>
       <Route path={`/settings/theme`} component={Theme}></Route>
@@ -212,7 +210,7 @@ const SettingsRoutes: React.FC = () => {
   );
 };
 
-const ClinicsRoutes: React.FC = () => {
+const ClinicsRoutes: React.FC<React.PropsWithChildren<unknown>> = () => {
   return (
     <Switch>
       <Route
@@ -257,7 +255,7 @@ const ClinicsRoutes: React.FC = () => {
   );
 };
 
-const UserRoutes: React.FC = () => {
+const UserRoutes: React.FC<React.PropsWithChildren<unknown>> = () => {
   return (
     <Switch>
       <Route path={`/users/roles`} component={Roles}></Route>
@@ -277,7 +275,7 @@ const UserRoutes: React.FC = () => {
   );
 };
 
-const StaticDataRoutes: React.FC = () => {
+const StaticDataRoutes: React.FC<React.PropsWithChildren<unknown>> = () => {
   return (
     <Switch>
       <Route path={`/data/sex`} component={GenderView}></Route>

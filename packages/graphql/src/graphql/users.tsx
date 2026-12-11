@@ -5,8 +5,14 @@ export const UserList = gql`
     $pagingInput: PagedQueryInput
     $search: String
     $order: [ApplicationUserSortInput!]
+    $isActive: Boolean
   ) {
-    users(pagingInput: $pagingInput, search: $search, order: $order) {
+    users(
+      pagingInput: $pagingInput
+      search: $search
+      order: $order
+      isActive: $isActive
+    ) {
       id
       isActive
       userName
@@ -191,8 +197,12 @@ export const deleteMultipleUsers = gql`
 `;
 
 export const getUserCount = gql`
-  query countUsers($search: String, $pagingInput: PagedQueryInput) {
-    countUsers(search: $search, pagingInput: $pagingInput)
+  query countUsers(
+    $search: String
+    $pagingInput: PagedQueryInput
+    $isActive: Boolean
+  ) {
+    countUsers(search: $search, pagingInput: $pagingInput, isActive: $isActive)
   }
 `;
 
@@ -203,31 +213,47 @@ export const ReactivateMultipleUsers = gql`
 `;
 
 export const getHealthCareWorkerCount = gql`
-  query countHealthCareWorker(
+  query countHealthCareWorkers(
     $search: String
-    $clinicSearch: String
-    $provinceSearch: String
+    $clinicSearch: [String]
+    $provinceSearch: [UUID!]
+    $subDistrictSearch: [UUID!]
+    $visitSearch: [String]
+    $connectUsageSearch: [String]
+    $insertedDateFrom: DateTime
+    $insertedDateTo: DateTime
+    $isActive: Boolean
   ) {
     countHealthCareWorkers(
       search: $search
       clinicSearch: $clinicSearch
       provinceSearch: $provinceSearch
+      subDistrictSearch: $subDistrictSearch
+      visitSearch: $visitSearch
+      connectUsageSearch: $connectUsageSearch
+      insertedDateFrom: $insertedDateFrom
+      insertedDateTo: $insertedDateTo
+      isActive: $isActive
     )
   }
 `;
 
 export const getTeamLeadCount = gql`
-  query countTeamLead(
+  query countTeamLeads(
     $search: String
-    $clinicSearch: String
-    $provinceSearch: String
-    $pagingInput: PagedQueryInput
+    $clinicSearch: [String]
+    $provinceSearch: [String]
+    $subDistrictSearch: [String]
+    $connectUsageSearch: [String]
+    $isActive: Boolean
   ) {
     countTeamLeads(
       search: $search
       clinicSearch: $clinicSearch
       provinceSearch: $provinceSearch
-      pagingInput: $pagingInput
+      subDistrictSearch: $subDistrictSearch
+      connectUsageSearch: $connectUsageSearch
+      isActive: $isActive
     )
   }
 `;

@@ -9,9 +9,9 @@ import {
 } from '@ecdlink/ui';
 import { useMemo, useState } from 'react';
 import { DynamicFormProps } from '../../dynamic-form';
-import { ReactComponent as BottleIcon } from '@/assets/pillar/pillar1/bottle.svg';
-import { ReactComponent as MixedFoodIcon } from '@/assets/pillar/pillar1/mixedFoodSmall.svg';
-import { ReactComponent as MomIcon } from '@/assets/pillar/pillar1/momSmall.svg';
+import BottleIcon from '@/assets/pillar/pillar1/bottle.svg?react';
+import MixedFoodIcon from '@/assets/pillar/pillar1/mixedFoodSmall.svg?react';
+import MomIcon from '@/assets/pillar/pillar1/momSmall.svg?react';
 import { replaceBraces, useDialog } from '@ecdlink/core';
 
 export const nutritionQuestion =

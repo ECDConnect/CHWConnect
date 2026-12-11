@@ -27,7 +27,7 @@ interface Step1Props {
   selectedClinicId?: string;
 }
 
-export const Step1: React.FC<Step1Props> = ({
+export const Step1: React.FC<React.PropsWithChildren<Step1Props>> = ({
   healthCareWorkers,
   setOptOutHcws,
   optOutHcws,
@@ -104,14 +104,12 @@ export const Step1: React.FC<Step1Props> = ({
         />
       )}
       {optOutValue && !loadingHCWs && healthCareWorkers?.length > 0 && (
-        <div className="my-8 mr-2 flex w-full items-center gap-2">
+        <div className="relative my-8 mr-2 flex w-full items-center gap-2">
           <SearchDropDown<string>
-            displayMenuOverlay={true}
-            className={'mr-1 w-full'}
+            className={'w-full'}
             menuItemClassName={
-              'w-full left-4 overflow-y-scroll bg-adminPortalBg'
+              'absolute left-0 right-0 z-30 mt-1 max-h-72 overflow-y-auto border border-gray-200 shadow-lg'
             }
-            overlayTopOffset={'3'}
             options={healthCareWorkers}
             selectedOptions={optOutHcws}
             onChange={setOptOutHcws}
@@ -138,7 +136,7 @@ export const Step1: React.FC<Step1Props> = ({
         <Button
           type="filled"
           color="secondary"
-          className={'mt-1 mb-2 w-full'}
+          className={'mb-2 mt-1 w-full'}
           onClick={handleNextButton}
           disabled={disableButton}
         >

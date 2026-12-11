@@ -3,7 +3,7 @@ import * as styles from './icon-information-indicator.styles';
 import { IconInformationIndicatorProps } from './icon-information-indicator.types';
 
 export const IconInformationIndicator: React.FC<
-  IconInformationIndicatorProps
+  React.PropsWithChildren<IconInformationIndicatorProps>
 > = ({
   title,
   subTitle,

@@ -9,7 +9,7 @@ import {
 import { Alert, CheckboxChange, CheckboxGroup, Typography } from '@ecdlink/ui';
 import { toCamelCase, usePrevious } from '@ecdlink/core';
 import { Header } from '@/pages/infant/infant-profile/components';
-import { ReactComponent as Polly } from '@/assets/momImageSvg.svg';
+import Polly from '@/assets/momImageSvg.svg?react';
 
 import { activitiesColours } from '../../../activities-list';
 import { DynamicFormProps } from '../../dynamic-form';
@@ -82,7 +82,7 @@ export const ReferralsStep = ({
   const visitSection = 'Referrals';
 
   const onOptionSelected = useCallback(
-    (value, index) => {
+    (value: any, index: any) => {
       const currentQuestion = questions[index];
 
       const updatedAnswers = currentQuestion?.map((question) => {

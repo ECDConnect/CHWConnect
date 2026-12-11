@@ -15,7 +15,7 @@ import {
 import { noneOption, options } from './options';
 import { CheckboxGroup } from '@ecdlink/ui';
 import { DynamicFormProps } from '../../dynamic-form';
-import { ReactComponent as Translation } from '@/assets/translation.svg';
+import Translation from '@/assets/translation.svg?react';
 import { Translations } from './translations';
 import OnlineOnlyModal from '@/modals/offline-sync/online-only-modal';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
@@ -81,10 +81,11 @@ export const DangerSignsStep = ({
   const onCheckboxChange = useCallback(
     (event: CheckboxChange) => {
       if (event.checked) {
-        if (
-          (event.value === noneOption && answers?.length) ||
-          answers?.includes(noneOption)
-        ) {
+        // Popup only when danger signs are already selected and user taps "None of the above"
+        const hasDangerSignsSelected = answers?.some(
+          (item) => item !== noneOption
+        );
+        if (event.value === noneOption && hasDangerSignsSelected) {
           return dialog({
             blocking: false,
             position: DialogPosition.Middle,
@@ -112,6 +113,11 @@ export const DangerSignsStep = ({
               );
             },
           });
+        }
+
+        // "None of the above" already selected — other options should be disabled
+        if (answers?.includes(noneOption)) {
+          return;
         }
 
         const currentAnswers = answers
@@ -222,7 +228,9 @@ export const DangerSignsStep = ({
             checked={answers?.some((option) => option === item.title)}
             value={item.title}
             onChange={onCheckboxChange}
-            disabled={answers?.includes(noneOption) ? item?.disabled : false}
+            // Keep "None of the above" clickable when danger signs are selected so the popup can show.
+            // Disable all other options when "None of the above" is selected.
+            disabled={item.title !== noneOption && !!item.disabled}
             {...(options.length - 1 > index && {
               extraChildren: (
                 <button

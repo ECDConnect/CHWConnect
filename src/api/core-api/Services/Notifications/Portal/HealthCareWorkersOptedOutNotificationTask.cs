@@ -74,19 +74,19 @@ namespace EcdLink.Api.CoreApi.Services.Notifications.Portal
                 new TagsReplacements()
                 {
                     FindValue = "Month",
-                    ReplacementValue = DateTime.Now.Month.ToString()
+                    ReplacementValue = lastMonthStart.Month.ToString()
                 },
                 new TagsReplacements()
                 {
                     FindValue = "Year",
-                    ReplacementValue = DateTime.Now.Year.ToString()
+                    ReplacementValue = lastMonthStart.Year.ToString()
                 },
             };
 
             var groupingId = Guid.NewGuid();
             foreach (var user in adminUsers)
             {
-                await _notificationService.SendNotificationAsync(null, TemplateTypeConstants.HealthCareWorkersOptedOut, DateTime.Now.Date, user, "", MessageStatusConstants.Red, replacements, new DateTime(DateTime.Now.Year, DateTime.Now.Month + 1, 1),
+                await _notificationService.SendNotificationAsync(null, TemplateTypeConstants.HealthCareWorkersOptedOut, DateTime.Now.Date, user, "", MessageStatusConstants.Amber, replacements, new DateTime(DateTime.Now.Year, DateTime.Now.Month + 1, 1),
                     groupingId: groupingId,
                     relatedEntities: chwsOptedOut);
             }

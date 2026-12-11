@@ -119,7 +119,7 @@ export default function NavigationTable({
     const checkboxCell = (
       <input
         type="checkbox"
-        className="form-checkbox text-primary border-gray-30 focus:border-secondary focus:outline h-5 w-5 rounded "
+        className="form-checkbox text-primary border-gray-30 focus:border-secondary h-5 w-5 rounded focus:outline "
         checked={selectedRows.includes(row.id)}
         onChange={(event) => handleRowSelect(event, row)}
       />
@@ -153,11 +153,9 @@ export default function NavigationTable({
     } else if (column.type === 'messageStatus') {
       rowValue =
         display_value === 'Scheduled' ? (
-          <div className="text-primary text-sm font-medium font-bold">
-            {display_value}
-          </div>
+          <div className="text-primary text-sm font-bold">{display_value}</div>
         ) : (
-          <div className="text-successMain text-sm font-medium font-bold">
+          <div className="text-successMain text-sm font-bold">
             {display_value}
           </div>
         );

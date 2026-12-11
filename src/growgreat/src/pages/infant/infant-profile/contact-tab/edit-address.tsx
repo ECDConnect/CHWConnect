@@ -45,7 +45,9 @@ const getInfo = (address: Address[] | undefined, type: string) =>
     item?.types.find((currentType) => currentType.includes(type))
   )?.short_name;
 
-const ChildContactAddressView: React.FC<InfantAddressProps> = () => {
+const ChildContactAddressView: React.FC<
+  React.PropsWithChildren<InfantAddressProps>
+> = () => {
   const location = useLocation();
   const history = useHistory();
   const appDispatch = useAppDispatch();
@@ -199,7 +201,7 @@ const ChildContactAddressView: React.FC<InfantAddressProps> = () => {
           height={window.screen.height - COMPONENT_HEIGHT}
           onChange={setAddress}
         />
-        <div className="min-h-64 absolute bottom-0 z-50 w-full flex-1 rounded-t-2xl bg-white px-5">
+        <div className="absolute bottom-0 z-50 min-h-64 w-full flex-1 rounded-t-2xl bg-white px-5">
           <Typography
             type="h2"
             color={'textDark'}

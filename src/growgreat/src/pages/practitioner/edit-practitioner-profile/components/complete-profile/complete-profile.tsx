@@ -1,6 +1,8 @@
 import { NotificationHeaderCard } from '@/pages/dashboard/components/notification-header-card/notification-header-card';
 
-export const CompleteProfile: React.FC = () => {
+export const CompleteProfile: React.FC<
+  React.PropsWithChildren<unknown>
+> = () => {
   return (
     <div className="px-4">
       <NotificationHeaderCard

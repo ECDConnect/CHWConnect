@@ -1,4 +1,4 @@
-import { useWindowSize } from '@reach/window-size';
+import { useWindowSize } from 'react-use';
 import {
   BannerWrapper,
   Button,
@@ -33,7 +33,7 @@ import { infantActions, infantThunkActions } from '@/store/infant';
 const HEADER_HEIGHT = 122;
 
 export const ChildContactNumber: React.FC<
-  MotherContactInformationProps
+  React.PropsWithChildren<MotherContactInformationProps>
 > = () => {
   const location = useLocation();
   const history = useHistory();

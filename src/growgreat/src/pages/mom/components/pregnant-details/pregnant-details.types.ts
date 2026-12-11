@@ -6,10 +6,17 @@ export interface EditPregnantDetailsProps
   name?: string;
   surname?: string;
   age?: string;
+  id?: string;
   setContactInformation?: any;
   setAddress?: any;
   setIsAlreadyClient?: any;
   isAlreadyClient?: boolean;
+  existingDetails?: {
+    name?: string;
+    surname?: string;
+    age?: string;
+    id?: string;
+  };
 }
 
 export const yesNoOptions = [

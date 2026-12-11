@@ -7,7 +7,9 @@ export interface UserHierarchyProps {
   userId?: string;
 }
 
-const UserHierarchy: React.FC<UserHierarchyProps> = ({ userId }) => {
+const UserHierarchy: React.FC<React.PropsWithChildren<UserHierarchyProps>> = ({
+  userId,
+}) => {
   const { data } = useQuery(GetAllUserHierarchyEntity, {
     fetchPolicy: 'cache-and-network',
     variables: {
@@ -16,9 +18,9 @@ const UserHierarchy: React.FC<UserHierarchyProps> = ({ userId }) => {
   });
 
   return (
-    <nav className="flex-1 min-h-0 overflow-y-auto" aria-label="Directory">
+    <nav className="min-h-0 flex-1 overflow-y-auto" aria-label="Directory">
       <div className="relative">
-        <div className="z-10 sticky top-0 border-t border-b border-gray-200 bg-gray-50 px-6 py-1 text-sm font-medium text-gray-500">
+        <div className="sticky top-0 z-10 border-b border-t border-gray-200 bg-gray-50 px-6 py-1 text-sm font-medium text-gray-500">
           <h3>User Connections</h3>
         </div>
         {/* eslint-disable-next-line jsx-a11y/no-redundant-roles */}
@@ -29,7 +31,7 @@ const UserHierarchy: React.FC<UserHierarchyProps> = ({ userId }) => {
               (x: UserHierarchyEntityDto) => x.userId !== userId
             ).map((hierarchy: UserHierarchyEntityDto) => (
               <li key={hierarchy.id}>
-                <div className="relative px-6 py-5 flex items-center space-x-3 hover:bg-gray-50 focus-within:ring-2 focus-within:ring-inset focus-within:ring-pink-500">
+                <div className="relative flex items-center space-x-3 px-6 py-5 focus-within:ring-2 focus-within:ring-inset focus-within:ring-pink-500 hover:bg-gray-50">
                   <div className="flex-shrink-0">
                     <UserAvatar
                       size={'md'}
@@ -38,14 +40,14 @@ const UserHierarchy: React.FC<UserHierarchyProps> = ({ userId }) => {
                       displayBorder
                     />
                   </div>
-                  <div className="flex-1 min-w-0">
+                  <div className="min-w-0 flex-1">
                     <div className="focus:outline-none">
                       {/* Extend touch target to entire panel */}
                       <span className="absolute inset-0" aria-hidden="true" />
                       <p className="text-sm font-medium text-gray-900">
                         {hierarchy.user.firstName} {hierarchy.user.surname}
                       </p>
-                      <p className="text-sm text-gray-500 truncate">
+                      <p className="truncate text-sm text-gray-500">
                         {hierarchy.userType}
                       </p>
                     </div>

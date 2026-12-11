@@ -16,10 +16,9 @@ export interface MenuListItemProps extends ComponentBaseProps {
   onClickItem?: (item: any) => void;
 }
 
-export const MenuListItem: React.FC<MenuListItemProps> = ({
-  item,
-  onClickItem,
-}) => {
+export const MenuListItem: React.FC<
+  React.PropsWithChildren<MenuListItemProps>
+> = ({ item, onClickItem }) => {
   const getBackground = useMemo(() => {
     if (item.hexBackgroundColor) return undefined;
     return item.backgroundColor ? `bg-${item.backgroundColor}` : 'bg-uiBg';

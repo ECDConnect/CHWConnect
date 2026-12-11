@@ -4,7 +4,9 @@ import React from 'react';
 interface HeaderProps {
   customIcon?: string; // image URL
   icon?: string; // icon name (e.g. Heroicon)
-  svgIcon?: React.ComponentType<React.SVGProps<SVGSVGElement>>; // React SVG component
+  svgIcon?: React.ComponentType<
+    React.PropsWithChildren<React.SVGProps<SVGSVGElement>>
+  >; // React SVG component
   title: string;
   subTitle?: string;
   description?: string;
@@ -70,7 +72,7 @@ export const Header = ({
         )}
         <div className="flex">
           {tag && (
-            <p className="bg-successMain text-14 w-fit rounded-2xl py-1 px-2 font-semibold text-white">
+            <p className="bg-successMain text-14 w-fit rounded-2xl px-2 py-1 font-semibold text-white">
               {tag}
             </p>
           )}

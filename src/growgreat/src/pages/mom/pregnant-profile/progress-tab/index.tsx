@@ -10,7 +10,7 @@ import { useAppDispatch } from '@/store';
 import { useThunkFetchCall } from '@/hooks/useThunkFetchCall';
 import { VisitActions } from '@/store/visit/visit.actions';
 import { Button, LoadingSpinner } from '@ecdlink/ui';
-import { useWindowSize } from '@reach/window-size';
+import { useWindowSize } from 'react-use';
 import { useWalkthrough } from '@/context/walkthroughHookContext';
 import { visitThunkActions } from '@/store/visit';
 import {
@@ -70,12 +70,7 @@ export const ProgressTab = () => {
     setIsPrint(true);
   };
 
-  useLayoutEffect(() => {
-    if (isWalkthroughSession) {
-      window.sessionStorage.clear();
-      return;
-    }
-  }, [appDispatch, isWalkthroughSession]);
+  // Do not clear sessionStorage — that wiped unrelated app state during tours.
 
   useLayoutEffect(() => {
     history.push(location.pathname, {

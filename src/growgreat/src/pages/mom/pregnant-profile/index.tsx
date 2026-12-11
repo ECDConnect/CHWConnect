@@ -46,11 +46,11 @@ import {
   usePrevious,
 } from '@ecdlink/core';
 import { SuccessCard } from '@/components/success-card/success-card';
-import { ReactComponent as AwardIcon } from '@/assets/awardIcon.svg';
+import AwardIcon from '@/assets/awardIcon.svg?react';
 import { progressSteps } from './progress-tab/walkthrough/steps';
 import { ReferralsTab } from './referrals-tab';
 import { referralsSteps } from './referrals-tab/walkthrough/steps';
-import { ReactComponent as PollyNeutral } from '@/assets/pollyNeutral.svg';
+import PollyNeutral from '@/assets/pollyNeutral.svg?react';
 import {
   documentActions,
   documentSelectors,
@@ -59,7 +59,7 @@ import {
 import { Header } from './components';
 import Pregnant from '@/assets/pregnant.svg';
 import { add, format } from 'date-fns';
-import { useWindowSize } from '@reach/window-size';
+import { useWindowSize } from 'react-use';
 import { PregnantMaternalCaseRecord } from '../components/pregnant-maternal-record/pregnant-maternal-record';
 import { useStaticData } from '@/hooks/useStaticData';
 import { FileTypeEnum, WorkflowStatusEnum } from '@ecdlink/graphql';
@@ -80,10 +80,13 @@ import {
   ClientTabTypes,
 } from '@/pages/client/clients-tab/filters';
 import { HcwTabIndex } from '@/pages/client/client-dashboard/class-dashboard.types';
+import { DUMMY_MOTHER_FIRST_NAME } from './walkthrough/profile-dummy';
 
 const HEADER_HEIGHT = 148;
 
-export const PregnantProfile: React.FC = () => {
+export const PregnantProfile: React.FC<
+  React.PropsWithChildren<unknown>
+> = () => {
   const [isInfoPage, setIsInfoPage] = useState(false);
   const [isAddMaternalCaseRecord, setIsAddMaternalCaseRecord] = useState(false);
 
@@ -600,7 +603,7 @@ export const PregnantProfile: React.FC = () => {
         <TabList
           id={getStringFromClassNameOrId(visitSteps[0].target)}
           tabClassName="min-w-0 w-24"
-          className="bg-uiBg border-uiLight fixed z-20 w-full border-b"
+          className="border-uiLight bg-uiBg fixed z-20 w-full border-b"
           tabItems={tabItems}
           setSelectedIndex={state?.activeTabIndex ?? 0}
           tabSelected={(tab) =>
@@ -666,7 +669,9 @@ export const PregnantProfile: React.FC = () => {
             ...item,
             content: replaceBraces(
               String(item?.content),
-              mother?.user?.firstName || ''
+              walkthroughState?.isTourActive
+                ? DUMMY_MOTHER_FIRST_NAME
+                : mother?.user?.firstName || ''
             ),
           }))}
           run={walkthroughState?.isTourActive}

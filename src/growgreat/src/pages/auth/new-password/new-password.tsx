@@ -24,7 +24,7 @@ import { authActions, authThunkActions } from '@store/auth';
 import { useAppDispatch } from '@store';
 import AuthService from '@services/AuthService/AuthService';
 
-export const NewPassword: React.FC = () => {
+export const NewPassword: React.FC<React.PropsWithChildren<unknown>> = () => {
   const dispatch = useAppDispatch();
   const history = useHistory();
   const { search } = useLocation();

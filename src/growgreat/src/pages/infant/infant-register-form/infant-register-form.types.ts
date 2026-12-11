@@ -14,6 +14,7 @@ export interface MultipleChildrenProps {
   genderId?: string;
   firstName?: string;
   roadToHealthBook?: string;
+  notRoadToHealthBook?: boolean;
   userId?: string;
   weightAtBirth?: number;
   lengthAtBirth?: number;

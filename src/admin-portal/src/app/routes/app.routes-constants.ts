@@ -58,7 +58,6 @@ const ROUTES = {
   HEALTH_CARE_WORKER: addPrefix('/health-care-worker', {
     OPTED_OUT: '/opted-out',
   }),
-  STATS_REPORTING: '/stats-reporting',
 };
 
 export default ROUTES;

@@ -159,7 +159,7 @@ export default function TeamLeadForgotPassword() {
               </div>
               {displayError && (
                 <Alert
-                  className={'mt-5 mb-3'}
+                  className={'mb-3 mt-5'}
                   message={'Reset password link notsent!. Please try again'}
                   type={'error'}
                 />
@@ -285,10 +285,10 @@ export default function TeamLeadForgotPassword() {
                 </Button>
               </div>
               <Dialog
-                className={'mb-16 px-4'}
+                className={'px-4 sm:mx-auto sm:max-w-sm'}
                 stretch={true}
                 visible={displayCallHelp}
-                position={DialogPosition.Bottom}
+                position={DialogPosition.Middle}
               >
                 <ActionModal
                   icon={'InformationCircleIcon'}

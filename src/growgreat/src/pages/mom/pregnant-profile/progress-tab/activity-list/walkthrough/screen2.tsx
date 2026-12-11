@@ -8,7 +8,7 @@ import {
   Typography,
 } from '@ecdlink/ui';
 import { activitiesList, activitiesTypes } from '../activities-list';
-import { useWindowSize } from '@reach/window-size';
+import { useWindowSize } from 'react-use';
 import { Step } from '.';
 
 export const Screen2 = ({ currentStep, className, onClick }: Step) => {
@@ -105,7 +105,7 @@ export const Screen2 = ({ currentStep, className, onClick }: Step) => {
           weight="bold"
           text="Tap a button below to get started."
           color="textDark"
-          className="mt-6 mb-4"
+          className="mb-4 mt-6"
         />
         {isFollowUp ? (
           <div id="step8">

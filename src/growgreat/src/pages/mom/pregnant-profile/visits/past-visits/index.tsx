@@ -21,7 +21,7 @@ import {
   isVisitComplete,
 } from '@/helpers/visit-helpers';
 
-export const PastVisits: React.FC = () => {
+export const PastVisits: React.FC<React.PropsWithChildren<unknown>> = () => {
   const { isOnline } = useOnlineStatus();
 
   const history = useHistory();

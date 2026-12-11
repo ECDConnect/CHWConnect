@@ -11,13 +11,13 @@ import {
   Typography,
   UserAlertListDataItem,
 } from '@ecdlink/ui';
-import { ReactComponent as Badge } from '@ecdlink/ui/src/assets/badge/badge_neutral.svg';
+import Badge from '@ecdlink/ui/src/assets/badge/badge_neutral.svg?react';
 import { useCallback, useEffect, useMemo } from 'react';
 
 import { useHistory, useLocation } from 'react-router';
 import ROUTES from '@/routes/routes';
 import { CommunityRouteState } from '../community.types';
-import { useWindowSize } from '@reach/window-size';
+import { useWindowSize } from 'react-use';
 import { useAppDispatch } from '@/store';
 import { communitySelectors, communityThunkActions } from '@/store/community';
 import { useSelector } from 'react-redux';
@@ -47,12 +47,15 @@ import {
   communityWalkthroughSteps,
 } from '../walkthrough/steps';
 import { useWalkthroughContext } from '@/context/walkthrougContext';
-import { CommunityWalkthrough } from '../walkthrough';
+import { dummyClinic, dummyLeague } from '../walkthrough/community-dummy';
+import { useCommunityTourAdvance } from '../walkthrough';
 
-export const TeamTab: React.FC<TeamTabProps> = ({ forceReload }) => {
+export const TeamTab: React.FC<React.PropsWithChildren<TeamTabProps>> = ({
+  forceReload,
+}) => {
   const hcw = useSelector(healthCareWorkerSelectors.getHealthCareWorker);
-  const clinicDetails = useSelector(communitySelectors.getClinicSelector);
-  const league = useSelector(communitySelectors.getLeagueSelector);
+  const realClinicDetails = useSelector(communitySelectors.getClinicSelector);
+  const realLeague = useSelector(communitySelectors.getLeagueSelector);
 
   const history = useHistory();
 
@@ -82,9 +85,18 @@ export const TeamTab: React.FC<TeamTabProps> = ({ forceReload }) => {
   const { state } = useLocation<TeamTabState>();
 
   const {
-    setState,
-    state: { run: isWalkthrough, stepIndex },
+    state: { run: isWalkthrough, stepIndex, tourActive },
   } = useWalkthroughContext();
+  const advanceTour = useCommunityTourAdvance();
+
+  // Use dummy data whenever the tour is preparing (tourActive) or running (run)
+  const useWalkthroughData = isWalkthrough || tourActive;
+  const clinicDetails = useWalkthroughData
+    ? (dummyClinic as unknown as typeof realClinicDetails)
+    : realClinicDetails;
+  const league = useWalkthroughData
+    ? (dummyLeague as unknown as typeof realLeague)
+    : realLeague;
 
   const {
     isLoading: isLoadingClinic,
@@ -156,31 +168,40 @@ export const TeamTab: React.FC<TeamTabProps> = ({ forceReload }) => {
   }, [forceReload]);
 
   const leaders: UserAlertListDataItem[] =
-    clinicDetails?.teamLeads?.map((leader) => ({
-      title: `${leader.firstName ?? ''} ${leader.surname ?? ''}`,
-      titleStyle: 'text-textDark',
-      profileDataUrl: '',
-      profileText: `${leader.firstName.charAt(0)}${leader.surname.charAt(0)}`,
-      avatarColor: 'var(--primaryAccent2)',
-      alertSeverity: 'none',
-      hideAlertSeverity: true,
-      onActionClick: () =>
-        history.push(
-          ROUTES.COMMUNITY.TEAM.MEMBERS.LEADER_PROFILE.replace(
-            ':leaderId',
-            leader.id
-          ),
-          { isFromTeamTab: true } as TeamTabState
-        ),
-    })) ?? [];
+    clinicDetails?.teamLeads?.map((leader) => {
+      const firstName = leader.firstName ?? '';
+      const surname = leader.surname ?? '';
+      return {
+        title: `${firstName} ${surname}`.trim() || 'Team leader',
+        titleStyle: 'text-textDark',
+        profileDataUrl: '',
+        profileText: `${firstName.charAt(0)}${surname.charAt(0)}` || 'TL',
+        avatarColor: 'var(--primaryAccent2)',
+        alertSeverity: 'none',
+        hideAlertSeverity: true,
+        onActionClick: () => {
+          if (useWalkthroughData) {
+            return;
+          }
+          history.push(
+            ROUTES.COMMUNITY.TEAM.MEMBERS.LEADER_PROFILE.replace(
+              ':leaderId',
+              leader.id
+            ),
+            { isFromTeamTab: true } as TeamTabState
+          );
+        },
+      };
+    }) ?? [];
 
   const leagueCard: MenuListDataItem = useMemo(
     () => ({
       title: `in the league ${isTop25PercentInTheLeague ? '🥳' : ''}`,
       titleStyle: 'text-textDark',
       onActionClick: () => {
-        if (isWalkthrough) {
-          setState({ run: true, stepIndex: COMMUNITY_WALKTHROUGH_STEPS.TWO });
+        if (useWalkthroughData) {
+          // Pause Joyride, go to league tab; resume when step-1 target mounts
+          advanceTour(COMMUNITY_WALKTHROUGH_STEPS.TWO);
         }
 
         history.push(ROUTES.COMMUNITY.ROOT, {
@@ -204,17 +225,17 @@ export const TeamTab: React.FC<TeamTabProps> = ({ forceReload }) => {
       backgroundColor: leaguePointsColours.backgroundColour,
     }),
     [
+      advanceTour,
       clinicDetails?.points?.leagueRanking,
       history,
       isTop25PercentInTheLeague,
-      isWalkthrough,
+      useWalkthroughData,
       leaguePointsColours.backgroundColour,
       leaguePointsColours.mainColour,
-      setState,
     ]
   );
 
-  if (isLoading && !isWalkthrough) {
+  if (isLoading && !useWalkthroughData) {
     return (
       <LoadingSpinner
         className="mt-6"
@@ -232,13 +253,12 @@ export const TeamTab: React.FC<TeamTabProps> = ({ forceReload }) => {
   return (
     <div
       className={`${
-        (stepIndex === 0 || stepIndex === 2) && isWalkthrough
+        (stepIndex === 0 || stepIndex === 2) && useWalkthroughData
           ? 'overflow-hidden'
           : 'overflow-auto'
       } p-4 pt-6`}
       style={{ height: height - headerHeight }}
     >
-      <CommunityWalkthrough />
       <div className="flex h-full flex-col">
         <Typography type="h2" text={clinicDetails?.name} />
         <Typography type="h4" color="textMid" text={quarterDescription} />
@@ -268,52 +288,58 @@ export const TeamTab: React.FC<TeamTabProps> = ({ forceReload }) => {
               type="h3"
               text="League position & points"
             />
-            <StackedList
+            {/* Explicit wrappers so Joyride can spotlight a real box (not a zero-size edge case) */}
+            <div
               id={getStringFromClassNameOrId(
                 communityWalkthroughSteps[COMMUNITY_WALKTHROUGH_STEPS.ONE]
                   .target
               )}
-              isFullHeight={false}
-              type={'MenuList' as StackedListType}
-              listItems={[leagueCard]}
-            />
-            <ScoreCard
+            >
+              <StackedList
+                isFullHeight={false}
+                type={'MenuList' as StackedListType}
+                listItems={[leagueCard]}
+              />
+            </div>
+            <div
               id={getStringFromClassNameOrId(
                 communityWalkthroughSteps[COMMUNITY_WALKTHROUGH_STEPS.THREE]
                   .target
               )}
               className="mt-2"
-              mainText={String(clinicDetails?.points?.pointsTotal ?? 0)}
-              hint="points"
-              currentPoints={clinicDetails?.points?.pointsTotal ?? 0}
-              maxPoints={clinicDetails?.points?.maxPointsTotal ?? 0}
-              barBgColour="uiLight"
-              barColour={tierColor}
-              bgColour="uiBg"
-              barSize="medium"
-              barDivides={[
-                { widthPercentage: bronzePercentage },
-                { widthPercentage: silverPercentage },
-                { widthPercentage: goldPercentage },
-              ]}
-              barStatusChip={{
-                backgroundColour: 'primary',
-                borderColour: 'primary',
-                textColour: 'white',
-                text: tierName,
-              }}
-              textColour="black"
-              onClick={() => {
-                if (isWalkthrough) {
-                  setState({
-                    run: true,
-                    stepIndex: COMMUNITY_WALKTHROUGH_STEPS.FOUR,
-                  });
-                }
+            >
+              <ScoreCard
+                className="mt-0"
+                mainText={String(clinicDetails?.points?.pointsTotal ?? 0)}
+                hint="points"
+                currentPoints={clinicDetails?.points?.pointsTotal ?? 0}
+                maxPoints={clinicDetails?.points?.maxPointsTotal ?? 0}
+                barBgColour="uiLight"
+                barColour={tierColor}
+                bgColour="uiBg"
+                barSize="medium"
+                barDivides={[
+                  { widthPercentage: bronzePercentage },
+                  { widthPercentage: silverPercentage },
+                  { widthPercentage: goldPercentage },
+                ]}
+                barStatusChip={{
+                  backgroundColour: 'primary',
+                  borderColour: 'primary',
+                  textColour: 'white',
+                  text: tierName,
+                }}
+                textColour="black"
+                onClick={() => {
+                  if (useWalkthroughData) {
+                    // Pause Joyride, open points page; resume when step-3 target mounts
+                    advanceTour(COMMUNITY_WALKTHROUGH_STEPS.FOUR);
+                  }
 
-                history.push(ROUTES.COMMUNITY.TEAM.POINTS.ROOT);
-              }}
-            />
+                  history.push(ROUTES.COMMUNITY.TEAM.POINTS.ROOT);
+                }}
+              />
+            </div>
           </div>
         )}
         <div

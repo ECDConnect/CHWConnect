@@ -1,5 +1,5 @@
 import { Alert, DialogPosition, Dialog } from '@ecdlink/ui';
-import { ReactComponent as PollyNeutral } from '@/assets/pollyNeutral.svg';
+import PollyNeutral from '@/assets/pollyNeutral.svg?react';
 import { Header } from '@/pages/infant/infant-profile/components';
 import { useEffect } from 'react';
 import Pregnant from '@/assets/pregnant.svg';

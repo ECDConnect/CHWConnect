@@ -15,7 +15,9 @@ export const activities: {
   hexColor?: string;
   iconHexBgColor: string;
   iconUrl?: string;
-  svgIcon?: React.ComponentType<React.SVGProps<SVGSVGElement>>;
+  svgIcon?: React.ComponentType<
+    React.PropsWithChildren<React.SVGProps<SVGSVGElement>>
+  >;
 }[] = [
   {
     id: ActivityId.ChildFoldersOpened,

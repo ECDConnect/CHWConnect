@@ -14,11 +14,9 @@ interface ImageWithFallbackProps
 
 const imageTestCache = new Map<string, string>(); // 👈 memoized results
 
-export const ImageWithFallback: React.FC<ImageWithFallbackProps> = ({
-  fallbackType = ImageFallbackType.DEFAULT,
-  src,
-  ...imgProps
-}) => {
+export const ImageWithFallback: React.FC<
+  React.PropsWithChildren<ImageWithFallbackProps>
+> = ({ fallbackType = ImageFallbackType.DEFAULT, src, ...imgProps }) => {
   const [imageSrc, setImageSrc] = useState<string>();
 
   const FALLBACK_MAP = {

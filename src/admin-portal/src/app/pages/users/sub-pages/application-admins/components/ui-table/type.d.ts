@@ -19,6 +19,18 @@ export interface UiTableProps {
   noBulkSelection?: boolean;
   showDeactivateButton?: boolean;
   refetchData?: () => void;
+  /**
+   * Total rows matching the current filters on the server, when `rows` is only the current
+   * fetched page rather than the full result set. Omit to keep the table's default client-side
+   * paging (it slices whatever `rows` holds itself).
+   */
+  totalRows?: number;
+  /** The page number `rows` currently holds. Only relevant alongside `totalRows`. */
+  currentPage?: number;
+  /** Rows per server page. Only relevant alongside `totalRows`. Defaults to 20. */
+  pageSize?: number;
+  /** Called with the requested page number when the user clicks Previous/Next. */
+  onPageChange?: (page: number) => void;
 }
 
 interface Iprop {

@@ -1,10 +1,12 @@
+/* @import must come first: the Tailwind CLI silently drops a misplaced one. */
+@import url('https://fonts.googleapis.com/css?family=Quicksand:400,700&display=swap');
+
 /* You can add global styles to this file, and also import other style files */
 @tailwind base;
 /* Simple reusable components provided by tailwind */
 @tailwind components;
 /* utility classes generated based on our tailwind.config.js */
 @tailwind utilities;
-@import url('https://fonts.googleapis.com/css?family=Quicksand:400,700&display=swap');
 
 div.darkBackground {
   background-color: #F47C24;
@@ -35,7 +37,7 @@ body,
   position: fixed;
   overflow: hidden;
   width: 100%;
-  font-family: 'Quicksand', 'sans-serif' !important;
+  font-family: 'Quicksand', sans-serif !important;
 }
 
 .dashboard-container {
@@ -144,6 +146,45 @@ td.truncate {
 [type='password'],
 select {
   border-color: transparent;
+}
+
+/* react-datepicker's multi-month view lays month containers out with
+   float, which can wrap onto a new line inside a narrow/absolutely-
+   positioned filter popover. A 2-column grid keeps both months side by
+   side regardless of available width (unlike flexbox, which wraps them
+   once the row can't fit both) and, for team-leads/health-care-worker,
+   automatically drops their Cancel/Apply `children` container (the 3rd
+   grid item, rendered as `.react-datepicker__children-container`) onto
+   its own row below the months instead of beside them. */
+.react-datepicker.application-users-date-range-picker,
+.react-datepicker.application-admins-date-range-picker,
+.react-datepicker.team-leads-date-range-picker,
+.react-datepicker.health-care-worker-date-range-picker,
+.react-datepicker.referrals-date-range-picker,
+.react-datepicker.documents-date-range-picker,
+.react-datepicker.messaging-list-date-range-picker,
+.react-datepicker.content-list-date-range-picker {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+}
+
+.react-datepicker.team-leads-date-range-picker
+  .react-datepicker__children-container,
+.react-datepicker.health-care-worker-date-range-picker
+  .react-datepicker__children-container,
+.react-datepicker.referrals-date-range-picker
+  .react-datepicker__children-container,
+.react-datepicker.documents-date-range-picker
+  .react-datepicker__children-container,
+.react-datepicker.messaging-list-date-range-picker
+  .react-datepicker__children-container,
+.react-datepicker.content-list-date-range-picker
+  .react-datepicker__children-container {
+  grid-column: 2;
+  grid-row: 2;
+  width: 100%;
+  margin: 0.4rem 0 0;
+  padding: 0;
 }
 
 thead{

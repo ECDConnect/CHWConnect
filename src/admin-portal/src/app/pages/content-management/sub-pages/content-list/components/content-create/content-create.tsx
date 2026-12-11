@@ -149,12 +149,12 @@ export default function ContentCreate({
                 color="uiMid"
                 text="Cancel"
                 textColor="white"
-                className="bg-uiMid hover:bg-primary focus:outline-none mr-2 inline-flex items-center rounded-md border border-transparent px-4 py-2.5 text-sm font-medium text-white shadow-sm focus:ring-2 focus:ring-offset-2"
+                className="hover:bg-primary mr-2 inline-flex items-center rounded-md border border-transparent px-4 py-2.5 text-sm font-medium text-white shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2"
                 disabled={loading}
               />
               <Button
                 buttonType="submit"
-                className="bg-primary hover:bg-uiMid focus:outline-none inline-flex items-center rounded-md border border-transparent px-4 py-2.5 text-sm font-medium text-white shadow-sm focus:ring-2 focus:ring-offset-2"
+                className="bg-primary hover:bg-uiMid inline-flex items-center rounded-md border border-transparent px-4 py-2.5 text-sm font-medium text-white shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2"
                 type="filled"
                 color="primary"
                 text="Save"
@@ -165,7 +165,7 @@ export default function ContentCreate({
             </div>
           </div>
 
-          <div className="pt-4 pb-8">
+          <div className="pb-8 pt-4">
             <DynamicForm
               template={template}
               handleform={handleform}

@@ -3,9 +3,11 @@ import { Irow, ItableStyle } from 'react-tailwind-table';
 export const getStyles = ({
   rows,
   rowsPerPage,
+  hideFooter,
 }: {
   rows: Irow;
   rowsPerPage: number;
+  hideFooter?: boolean;
 }) =>
   ({
     base_bg_color: 'white',
@@ -28,11 +30,11 @@ export const getStyles = ({
     },
     footer: {
       main: `${
-        rows?.length < rowsPerPage ? 'hidden' : ''
+        hideFooter || rows?.length < rowsPerPage ? 'hidden' : ''
       } mt-8 mx-5 table-footer`,
       statistics: {
         main: `${
-          rows?.length < rowsPerPage ? 'hidden' : ''
+          hideFooter || rows?.length < rowsPerPage ? 'hidden' : ''
         } text-gray-600 table-stats md:w-auto md:flex-row`,
         bold_numbers: `text-gray-900 font-bold`,
       },

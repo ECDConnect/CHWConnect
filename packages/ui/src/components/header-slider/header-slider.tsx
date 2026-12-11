@@ -7,7 +7,7 @@ import StatusChip from '../status-chip/status-chip';
 import * as styles from './header-slider.styles';
 import { HeaderSlide } from './models/HeaderSlide';
 import { Carousel, CarouselProps } from 'react-responsive-carousel';
-import { useWindowSize } from '@reach/window-size';
+import { useWindowSize } from 'react-use';
 import { classNames } from '../../utils';
 import 'react-responsive-carousel/lib/styles/carousel.min.css';
 
@@ -22,7 +22,9 @@ export interface HeaderSliderProps extends ComponentBaseProps {
 
 const MARGIN = 32;
 
-export const HeaderSlider: React.FC<HeaderSliderProps> = ({
+export const HeaderSlider: React.FC<
+  React.PropsWithChildren<HeaderSliderProps>
+> = ({
   slides,
   infiniteLoop,
   autoPlay,

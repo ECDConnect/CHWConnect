@@ -1,53 +1,28 @@
 import { Button, CheckboxGroup, RoundIcon, Typography } from '@ecdlink/ui';
-import { useWindowSize } from '@reach/window-size';
+import { useWindowSize } from 'react-use';
 import Clipboard from '@/assets/clipboardIcon.svg';
 import { useState } from 'react';
 import { getStringFromClassNameOrId } from '@ecdlink/core';
 import { format } from 'date-fns';
 import { useWalkthroughContext } from '@/context/walkthrougContext';
 import { referralsSteps } from './steps';
+import {
+  DUMMY_MOTHER_FIRST_NAME,
+  dummyMotherReferralsData,
+} from '../../walkthrough/profile-dummy';
 
 const HEADER_HEIGHT = 64;
 
-export const ReferralsDummy: React.FC = () => {
+export const ReferralsDummy: React.FC<
+  React.PropsWithChildren<unknown>
+> = () => {
   const { height } = useWindowSize();
   const [showSelected, setShowSelected] = useState(false);
   const [showBackReferrals, setShowBackReferrals] = useState(false);
 
   const { setState, state } = useWalkthroughContext();
 
-  const walkthroughData = {
-    sections: [
-      {
-        label: 'Clinic referrals:',
-        value: 'clinicReferrals',
-      },
-    ],
-    questions: {
-      clinicReferrals: [
-        {
-          id: '01',
-          comment: 'Missed clinic visit',
-          isCompleted: false,
-          insertedDate: new Date(),
-        },
-        {
-          id: '02',
-          comment: 'Immunisations and Vitamin A not up to date',
-          isCompleted: false,
-          insertedDate: new Date(),
-        },
-      ],
-    },
-    completedReferrals: [
-      {
-        id: '01',
-        comment: 'MUAC is less than 22cm',
-        isCompleted: false,
-        insertedDate: new Date(),
-      },
-    ],
-  };
+  const walkthroughData = dummyMotherReferralsData;
 
   const nextWalkthroughStep = () => {
     if (state.tourActive) {
@@ -76,7 +51,7 @@ export const ReferralsDummy: React.FC = () => {
                   align="left"
                   weight="bold"
                   color="textDark"
-                  text={`Referrals for Lethabo `}
+                  text={`Referrals for ${DUMMY_MOTHER_FIRST_NAME} `}
                 />
                 <Typography
                   className="col-span-2 row-span-2"
@@ -203,7 +178,6 @@ export const ReferralsDummy: React.FC = () => {
                         'dd MMM yyyy'
                       )}`}
                       color="textMid"
-                      className="text-sm"
                     />
                   </div>
 

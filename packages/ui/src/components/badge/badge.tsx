@@ -4,7 +4,7 @@ interface BadgeProps extends ComponentBaseProps {
   color?: Colours;
 }
 
-export const Badge: React.FC<BadgeProps> = ({
+export const Badge: React.FC<React.PropsWithChildren<BadgeProps>> = ({
   children,
   className,
   color = 'errorMain',

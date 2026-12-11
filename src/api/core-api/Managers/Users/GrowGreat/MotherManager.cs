@@ -228,54 +228,6 @@ namespace EcdLink.Api.CoreApi.Managers.Users.CHWConnect
             return _motherRepo.Update(entityToUpdate);
         }
 
-        public async Task<List<Guid?>> ArchiveMotherProfilesWithoutMaternalRecord(Guid hcwUserId)
-        {
-
-            var cutoffDate = DateTime.Today.AddDays(-60);
-
-            // Step 1: Get all active mothers for this HCW older than cutoff
-            var motherIds = await _motherRepo.GetAll()
-                .Where(x => x.HealthCareWorker.UserId == hcwUserId
-                            && x.IsActive
-                            && x.InsertedDate < cutoffDate)
-                .Select(x => x.UserId)
-                .ToListAsync();
-
-            if (!motherIds.Any())
-                return null;
-
-            // Step 2: Get mother IDs that *have* maternal records
-            var mothersWithRecords = await _documentRepo.GetAll()
-                .Where(x => x.CreatedUserId == hcwUserId
-                            && motherIds.Contains(x.UserId)
-                            && x.Name == Constants.GGSettings.maternal_record_name)
-                .Select(x => x.UserId)
-                .ToListAsync();
-
-            // Step 3: Filter mothers without records
-            var mothersWithoutRecords = motherIds
-                .Where(id => !mothersWithRecords.Contains(id))
-                .ToList();
-
-            if (!mothersWithoutRecords.Any())
-                return null;
-
-            // Step 4: Update mothers in a batch (tracked entities)
-            var motherEntities = await _motherRepo.GetAll()
-                .Where(m => mothersWithoutRecords.Contains(m.UserId))
-                .ToListAsync();
-
-            foreach (var mother in motherEntities)
-            {
-                mother.IsActive = false;
-                mother.UpdatedBy = _applicationUserId.ToStringOrNull();
-                _motherRepo.Update(mother);
-            }
-
-            return mothersWithoutRecords;
-        }
-
-
         public Mother UpdateContactDetails(Guid id, MotherModel input) {
             var entityToUpdate = _motherRepo.GetAll().Where(x => x.User.Id == id).FirstOrDefault();
 

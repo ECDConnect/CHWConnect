@@ -69,7 +69,6 @@ namespace ECDLink.AutomatedJobs
                     );
                     return service;
                 });
-
             }
         }
     }

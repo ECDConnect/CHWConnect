@@ -1,7 +1,9 @@
 import { Typography } from '@ecdlink/ui';
-import { ReactComponent as PollySad } from '@/assets/pollySad.svg';
+import PollySad from '@/assets/pollySad.svg?react';
 
-export const NoCommunityFound: React.FC = () => {
+export const NoCommunityFound: React.FC<
+  React.PropsWithChildren<unknown>
+> = () => {
   return (
     <div className="flex flex-col items-center justify-center p-4 pt-6 text-center">
       <PollySad className="mb-4 h-24 w-24" />

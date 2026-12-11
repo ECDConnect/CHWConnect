@@ -48,7 +48,7 @@ namespace EcdLink.Api.CoreApi.GraphApi.Mutations
 
             if (input is null)
             {
-                throw new QueryException("Invalid User input.");
+                throw new GraphQLException("Invalid User input.");
             }
 
             if (input?.IsAdmin ?? false)
@@ -57,20 +57,21 @@ namespace EcdLink.Api.CoreApi.GraphApi.Mutations
 
                 if (!currentUserIsAdmin)
                 {
-                    throw new QueryException("You may not create an admin user.");
+                    throw new GraphQLException("You may not create an admin user.");
                 }
             }
             
-            // Check for existing user.
-            var newUsername = input?.IdNumber ?? input.Email ?? Guid.NewGuid().ToString();
-            var existingUser = await userManager.FindByNameAsync(newUsername);
-            existingUser ??= await userManager.FindByIdAsync(input.Id);
-
-            if (existingUser is not null)
-                throw new QueryException("User already exists.");
-
             // Create new user.
             var id = string.IsNullOrEmpty(input.Id) ? Guid.NewGuid() : Guid.Parse(input.Id);
+            var newUsername = FirstNonEmpty(input?.IdNumber, input?.Email) ?? Guid.NewGuid().ToString();
+
+            // Reject reuse of an existing user id, username, or ID/passport number.
+            var existingById = await userManager.FindByIdAsync(id.ToString());
+            if (existingById is not null)
+                throw new GraphQLException("User already exists.");
+
+            await EnsureUserIdentityIsUniqueAsync(userManager, id, input?.IdNumber, newUsername);
+
             var newUser = new ApplicationUser
             {
                 Id = id,
@@ -102,13 +103,13 @@ namespace EcdLink.Api.CoreApi.GraphApi.Mutations
             } catch (Exception ex)
             {
                 _logger.LogError("Could not add user: {0}\nException:{1}", userCreatedResult?.Errors?.FirstOrDefault()?.Description, ex?.InnerException?.Message ?? ex.Message);
-                throw new QueryException("Could not add user.");
+                throw new GraphQLException("Could not add user.");
             }
 
             if (!(userCreatedResult?.Succeeded ?? false))
             {
                 _logger.LogError("Could not add user: {0}", userCreatedResult?.Errors?.FirstOrDefault()?.Description);
-                throw new QueryException("Could not add user.");
+                throw new GraphQLException("Could not add user.");
             }
 
             // If requested, and allowed, add the admin role to the new user
@@ -122,7 +123,7 @@ namespace EcdLink.Api.CoreApi.GraphApi.Mutations
                     {
                         _logger.LogError(adminRoleResult?.Errors?.FirstOrDefault()?.Description ??
                             "Could not add user to admin role.");
-                        throw new QueryException();
+                        throw new GraphQLException();
                     }
 
                 }
@@ -135,7 +136,7 @@ namespace EcdLink.Api.CoreApi.GraphApi.Mutations
                 if (!passwordCreatedResult.Succeeded)
                 {
                     _logger.LogError(passwordCreatedResult.Errors.First().Description);
-                    throw new QueryException("Could not set user password.");
+                    throw new GraphQLException("Could not set user password.");
                 }
             }
 
@@ -162,17 +163,17 @@ namespace EcdLink.Api.CoreApi.GraphApi.Mutations
             var currentUserId = httpContextAccessor.HttpContext.GetUser()?.Id;
 
             if (input is null)
-                throw new QueryException("Input cannot be null.");
+                throw new GraphQLException("Input cannot be null.");
 
             if (user is null || currentUserId is null)
-                throw new QueryException("User not found.");
+                throw new GraphQLException("User not found.");
             
             Guid tenantId = TenantExecutionContext.Tenant.Id;
 
             // Cross tenant, but allow admin user which has no tenant... 
             if (user.TenantId != tenantId && user.TenantId != null)
             {
-                throw new QueryException("Cross tenant access denied.");
+                throw new GraphQLException("Cross tenant access denied.");
             }
 
             input.Id = id;
@@ -212,11 +213,66 @@ namespace EcdLink.Api.CoreApi.GraphApi.Mutations
                 user.WhatsAppNumber = UserHelper.NormalizePhoneNumber(normalizedWhatsAppNumber);
             }
 
-            if (input.IdNumber is not null 
-                && input.IdNumber != user.IdNumber)
+            // Mothers/infants may have a null UserName. Only Health Care Workers require a non-empty username.
+            var isHealthCareWorker = repoFactory
+                .CreateRepository<HealthCareWorker>(userContext: currentUserId)
+                .GetByUserId(user.Id) != null;
+
+            var idNumberChanged = input.IdNumber is not null
+                && !string.Equals(input.IdNumber, user.IdNumber, StringComparison.OrdinalIgnoreCase);
+            var candidateUserName = FirstNonEmpty(input?.UserName, idNumberChanged ? input.IdNumber : null);
+            var userNameChanged = candidateUserName is not null
+                && !string.Equals(candidateUserName, user.UserName, StringComparison.OrdinalIgnoreCase);
+
+            if (idNumberChanged || userNameChanged)
             {
-                user.IdNumber = input.IdNumber;
-                user.UserName = input.UserName;
+                if (isHealthCareWorker)
+                {
+                    // HCWs must always keep a non-empty username (aligned with ID/passport when that changes).
+                    var newUserName = candidateUserName ?? FirstNonEmpty(input?.IdNumber, user.IdNumber, user.UserName);
+                    if (string.IsNullOrWhiteSpace(newUserName))
+                    {
+                        throw new GraphQLException("Username cannot be empty for a health care worker.");
+                    }
+
+                    await EnsureUserIdentityIsUniqueAsync(
+                        userManager,
+                        user.Id,
+                        idNumberChanged ? input.IdNumber : null,
+                        newUserName);
+
+                    if (idNumberChanged)
+                    {
+                        user.IdNumber = input.IdNumber;
+                    }
+
+                    user.UserName = newUserName.Trim();
+                }
+                else
+                {
+                    // Non-HCW users: IdNumber may change independently; UserName is optional.
+                    if (idNumberChanged)
+                    {
+                        await EnsureUserIdentityIsUniqueAsync(
+                            userManager,
+                            user.Id,
+                            input.IdNumber,
+                            null);
+
+                        user.IdNumber = input.IdNumber;
+                    }
+
+                    if (userNameChanged)
+                    {
+                        await EnsureUserIdentityIsUniqueAsync(
+                            userManager,
+                            user.Id,
+                            null,
+                            candidateUserName);
+
+                        user.UserName = candidateUserName;
+                    }
+                }
             }
 
             if (input.IsSouthAfricanCitizen is not null 
@@ -359,7 +415,7 @@ namespace EcdLink.Api.CoreApi.GraphApi.Mutations
 
             if (!updateResult.Succeeded)
             {
-                throw new QueryException(updateResult.Errors.First().Description);
+                throw new GraphQLException(updateResult.Errors.First().Description);
             }
 
             // Send the verification after the new number is saved, otherwise it sends the sms to the old number
@@ -386,6 +442,81 @@ namespace EcdLink.Api.CoreApi.GraphApi.Mutations
         private static string replaceIfNotNullOrWhiteSpace(string original, string @new)
         {
             return string.IsNullOrWhiteSpace(@new) ? original : @new;
+        }
+
+        private static string FirstNonEmpty(params string[] values)
+        {
+            if (values is null)
+            {
+                return null;
+            }
+
+            foreach (var value in values)
+            {
+                if (!string.IsNullOrWhiteSpace(value))
+                {
+                    return value.Trim();
+                }
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// Ensures no other user already owns the given ID/passport number or username.
+        /// Checks both fields independently so an ID number cannot be reused even when
+        /// the other account uses a different username (e.g. email-based admin accounts).
+        /// </summary>
+        private static async Task EnsureUserIdentityIsUniqueAsync(
+            ApplicationUserManager userManager,
+            Guid currentUserId,
+            string idNumber,
+            string userName)
+        {
+            if (!string.IsNullOrWhiteSpace(userName))
+            {
+                var existingByUserName = await userManager.FindByNameAsync(userName.Trim());
+                if (existingByUserName is not null && existingByUserName.Id != currentUserId)
+                {
+                    throw new GraphQLException(GetUserNameCollisionMessage(userName, idNumber));
+                }
+            }
+
+            if (!string.IsNullOrWhiteSpace(idNumber))
+            {
+                var normalizedIdNumber = idNumber.Trim().ToLowerInvariant();
+                var idNumberInUse = userManager.Users.Any(u =>
+                    u.Id != currentUserId
+                    && u.IdNumber != null
+                    && u.IdNumber.ToLower() == normalizedIdNumber);
+
+                if (idNumberInUse)
+                {
+                    throw new GraphQLException("A user already exists with this ID number or passport number.");
+                }
+            }
+        }
+
+        /// <summary>
+        /// Maps a username collision to a user-facing message.
+        /// Usernames are typically an ID/passport (CHW/team lead) or an email (admin).
+        /// </summary>
+        private static string GetUserNameCollisionMessage(string userName, string idNumber)
+        {
+            var trimmedUserName = userName.Trim();
+
+            if (!string.IsNullOrWhiteSpace(idNumber)
+                && string.Equals(trimmedUserName, idNumber.Trim(), StringComparison.OrdinalIgnoreCase))
+            {
+                return "A user already exists with this ID number or passport number.";
+            }
+
+            if (trimmedUserName.Contains('@'))
+            {
+                return "A user already exists with this email.";
+            }
+
+            return "A user already exists with these details.";
         }
 
         [Permission(PermissionGroups.USER, GraphActionEnum.Delete)]
@@ -415,7 +546,7 @@ namespace EcdLink.Api.CoreApi.GraphApi.Mutations
 
                 if (!isSuperAdmin && !isAlsoAdmin)
                 {
-                    throw new QueryException("You may not disable an administrator.");
+                    throw new GraphQLException("You may not disable an administrator.");
                 }
             }
 
@@ -579,13 +710,13 @@ namespace EcdLink.Api.CoreApi.GraphApi.Mutations
             var isAdmin = await userManager.IsInRoleAsync(user, Roles.ADMINISTRATOR);
             if (isAdmin && !currentUserIsAdmin)
             {
-                throw new QueryException("You are not authorized to reset an administrator's password.");
+                throw new GraphQLException("You are not authorized to reset an administrator's password.");
             }
 
             // Caller must be the user themselves, an admin, or have hierarchy authority
             if (user.Id != currentUserId && !currentUserIsAdmin)
             {
-                throw new QueryException("You are not authorized to reset this user's password.");
+                throw new GraphQLException("You are not authorized to reset this user's password.");
             }
 
             var passwordToken = await userManager.GeneratePasswordResetTokenAsync(user);

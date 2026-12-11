@@ -14,6 +14,7 @@ import {
   GetSubDistrictsAndStats,
   deleteMultipleUsers,
   sentInviteToMultipleUsers,
+  getTeamLeadCount,
 } from '@ecdlink/graphql';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ContentLoader } from '../../../../components/content-loader/content-loader';
@@ -28,9 +29,8 @@ import {
 import debounce from 'lodash.debounce';
 import { useHistory, useLocation } from 'react-router';
 import { ConenctUsage, TeamLeadsRouteState } from './team-leads.types';
-import { format } from 'date-fns';
+import { endOfDay, format, startOfDay } from 'date-fns';
 import { Status } from '../application-admins/applications-admins.types';
-import { filterByValue } from '../../../../utils/string-utils/string-utils';
 import TeamLeadPanelCreate from './components/team-lead-panel-create/team-lead-panel-create';
 import ROUTES from '../../../../routes/app.routes-constants';
 import { UsersRouteRedirectTypeEnum } from '../../../view-user/view-user.types';
@@ -63,6 +63,8 @@ export default function TeamLeads() {
   const [tableData, setTableData] = useState<any[]>([]);
   const { hasPermission } = useUser();
   const [searchValue, setSearchValue] = useState('');
+  const [selectedPage, setSelectedPage] = useState<number>(1);
+  const pageSize = 20;
   const panel = usePanel();
   const [selectedTeamLeads, setSelectedTeamLeads] = useState<Irow[]>([]);
   const [handleAddUser, setHandleAddUser] = useState(false);
@@ -103,16 +105,34 @@ export default function TeamLeads() {
     SearchDropDownOption<string>[]
   >([sortByClientStatusOptions[0]]);
 
-  const [filterDateAdded, setFilterDateAdded] = useState(false);
+  const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
   const [startDate, setStartDate] = useState(null);
   const [endDate, setEndDate] = useState(null);
+  const [pendingStartDate, setPendingStartDate] = useState(null);
+  const [pendingEndDate, setPendingEndDate] = useState(null);
 
   const location = useLocation();
 
   const onChange = (dates) => {
     const [start, end] = dates;
-    setStartDate(start);
-    setEndDate(end);
+    setPendingStartDate(start);
+    setPendingEndDate(end);
+  };
+
+  const openDatePicker = () => {
+    setPendingStartDate(startDate);
+    setPendingEndDate(endDate);
+    setIsDatePickerOpen(true);
+  };
+
+  const applyDateFilter = () => {
+    setStartDate(pendingStartDate);
+    setEndDate(pendingEndDate);
+    setIsDatePickerOpen(false);
+  };
+
+  const cancelDateFilter = () => {
+    setIsDatePickerOpen(false);
   };
 
   const [connectUsageFilter, setConnectUsageFilter] = useState<
@@ -144,17 +164,41 @@ export default function TeamLeads() {
     });
   };
 
+  const isActiveFilter = useMemo(() => {
+    if (statusFilter?.length === 1) {
+      return statusFilter[0]?.value === Status?.ACTIVE;
+    }
+    return null;
+  }, [statusFilter]);
+
   const queryVariables = useMemo(
     () => ({
-      search: '',
+      search: searchValue,
       clinicSearch: filteredClinics,
       provinceSearch: filteredProvinces,
       subDistrictSearch: filteredSubDistricts,
       visitSearch: [],
       connectUsageSearch: filteredConnectUsage,
+      isActive: isActiveFilter,
       pagingInput: {
-        pageNumber: 1,
-        pageSize: null,
+        pageNumber: selectedPage,
+        pageSize,
+        ...(startDate && endDate
+          ? {
+              filterBy: [
+                {
+                  fieldName: 'InsertedDate',
+                  filterType: 'GREATER_THAN_OR_EQUAL',
+                  value: startOfDay(startDate).toISOString(),
+                },
+                {
+                  fieldName: 'InsertedDate',
+                  filterType: 'LESS_THAN_OR_EQUAL',
+                  value: endOfDay(endDate).toISOString(),
+                },
+              ],
+            }
+          : {}),
       },
       order: [
         {
@@ -163,10 +207,15 @@ export default function TeamLeads() {
       ],
     }),
     [
+      searchValue,
       filteredClinics,
       filteredConnectUsage,
       filteredProvinces,
       filteredSubDistricts,
+      startDate,
+      endDate,
+      isActiveFilter,
+      selectedPage,
     ]
   );
 
@@ -175,6 +224,35 @@ export default function TeamLeads() {
     fetchPolicy: 'network-only',
   });
 
+  const { data: countData } = useQuery(getTeamLeadCount, {
+    variables: {
+      search: searchValue,
+      clinicSearch: filteredClinics,
+      provinceSearch: filteredProvinces,
+      subDistrictSearch: filteredSubDistricts,
+      connectUsageSearch: filteredConnectUsage,
+      isActive: isActiveFilter,
+    },
+    fetchPolicy: 'network-only',
+  });
+  const totalRows: number = countData?.countTeamLeads ?? 0;
+
+  // Reset to page 1 whenever a filter (anything other than the page itself) changes, so the
+  // user doesn't land on a now out-of-range page with stale/empty results.
+  useEffect(() => {
+    setSelectedPage(1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    searchValue,
+    filteredClinics,
+    filteredConnectUsage,
+    filteredProvinces,
+    filteredSubDistricts,
+    startDate,
+    endDate,
+    isActiveFilter,
+  ]);
+
   useEffect(() => {
     history.replace({
       pathname: location.pathname,
@@ -182,9 +260,13 @@ export default function TeamLeads() {
     });
   }, [history, location.pathname, queryVariables]);
 
-  const search = debounce((e: React.ChangeEvent<HTMLInputElement>) => {
-    setSearchValue(e.target.value || '');
-  }, 150);
+  const search = useMemo(
+    () =>
+      debounce((e: React.ChangeEvent<HTMLInputElement>) => {
+        setSearchValue(e.target.value || '');
+      }, 400),
+    []
+  );
 
   const { data: clinicData, loading: loadingClinics } = useQuery(
     GetAllPortalClinics,
@@ -220,6 +302,9 @@ export default function TeamLeads() {
     setSubDistrictsFiltered([]);
     setStartDate('');
     setEndDate('');
+    setPendingStartDate(null);
+    setPendingEndDate(null);
+    setIsDatePickerOpen(false);
   };
 
   useEffect(() => {
@@ -293,64 +378,9 @@ export default function TeamLeads() {
         _url: undefined,
       }));
 
-      const filteredByDateData = copyItems?.filter((d) => {
-        return (
-          new Date(d?.insertedDate).getTime() >=
-            new Date(startDate)?.getTime() &&
-          new Date(d?.insertedDate).getTime() <= new Date(endDate)?.getTime()
-        );
-      });
-
-      if (startDate && endDate) {
-        if (statusFilter?.length === 1) {
-          if (statusFilter.some((e) => e.value === Status?.ACTIVE)) {
-            const filterByStatusActive = filteredByDateData?.filter(
-              (item) => item?.isActive
-            );
-            setTableData(filterByStatusActive);
-            return;
-          } else {
-            const filterByStatusInactive = filteredByDateData?.filter(
-              (item) => !item?.isActive
-            );
-            setTableData(filterByStatusInactive);
-            return;
-          }
-        }
-        setTableData(filteredByDateData);
-        return;
-      }
-
-      if (statusFilter) {
-        if (statusFilter?.length === 1) {
-          if (statusFilter.some((e) => e.value === Status?.ACTIVE)) {
-            const filterByStatusActive = copyItems?.filter(
-              (item) => item?.isActive
-            );
-            setTableData(filterByStatusActive);
-            return;
-          } else {
-            const filterByStatusInactive = copyItems?.filter(
-              (item) => !item?.isActive
-            );
-            setTableData(filterByStatusInactive);
-            return;
-          }
-        }
-      }
       setTableData(copyItems);
     }
-  }, [data, endDate, startDate, statusFilter]);
-
-  const handleSetDateFilter = useCallback(() => {
-    setFilterDateAdded(!filterDateAdded);
-  }, [filterDateAdded]);
-
-  useEffect(() => {
-    if (endDate) {
-      handleSetDateFilter();
-    }
-  }, [endDate]);
+  }, [data]);
 
   const displayPanel = () => {
     panel({
@@ -374,30 +404,28 @@ export default function TeamLeads() {
   const tableRef = useRef<TableRefMethods>(null);
 
   const rows: Irow[] =
-    (!!searchValue ? filterByValue(tableData, searchValue) : tableData)?.map(
-      (item) => ({
-        ...item,
-        key: item?.id,
-        displayColumnIdPassportEmail:
-          item?.user?.userName ?? item?.idNumber ?? item?.user?.email ?? '-',
-        fullName: `${item?.user?.firstName} ${item?.user?.surname}`,
-        connectUsageComponent: item?.user?.connectUsage
-          ? columnColor(item.user.connectUsage)
-          : '-',
-        insertedDateFormatted: item?.insertedDate
-          ? format(new Date(item?.insertedDate), 'dd/MM/yyyy')
-          : '-',
-        isActiveComponent: (
-          <p
-            className={
-              item?.user?.isActive ? 'text-successMain' : 'text-errorMain'
-            }
-          >
-            {item?.user?.isActive ? 'Active' : 'Inactive'}
-          </p>
-        ),
-      })
-    ) ?? [];
+    tableData?.map((item) => ({
+      ...item,
+      key: item?.id,
+      displayColumnIdPassportEmail:
+        item?.user?.userName ?? item?.idNumber ?? item?.user?.email ?? '-',
+      fullName: `${item?.user?.firstName} ${item?.user?.surname}`,
+      connectUsageComponent: item?.user?.connectUsage
+        ? columnColor(item.user.connectUsage)
+        : '-',
+      insertedDateFormatted: item?.insertedDate
+        ? format(new Date(item?.insertedDate), 'dd/MM/yyyy')
+        : '-',
+      isActiveComponent: (
+        <p
+          className={
+            item?.user?.isActive ? 'text-successMain' : 'text-errorMain'
+          }
+        >
+          {item?.user?.isActive ? 'Active' : 'Inactive'}
+        </p>
+      ),
+    })) ?? [];
 
   const columns: Icolumn[] = [
     {
@@ -620,6 +648,10 @@ export default function TeamLeads() {
             rows={rows}
             columns={columns}
             watchMode
+            totalRows={totalRows}
+            currentPage={selectedPage}
+            rowsPerPage={pageSize}
+            onChangePage={(page) => setSelectedPage(Math.max(page, 1))}
             onClearFilters={clearFilters}
             onChangeSelectedRows={setSelectedTeamLeads}
             onClickRow={viewSelectedRow}
@@ -690,12 +722,40 @@ export default function TeamLeads() {
                 showChevronIcon: true,
                 chevronIconColour: !!startDate ? 'white' : 'primary',
                 hideCalendarIcon: true,
-                selected: startDate,
+                selected: pendingStartDate,
                 onChange,
-                startDate,
-                endDate,
+                startDate: pendingStartDate,
+                endDate: pendingEndDate,
                 selectsRange: true,
-                shouldCloseOnSelect: true,
+                open: isDatePickerOpen,
+                onInputClick: openDatePicker,
+                onClickOutside: cancelDateFilter,
+                shouldCloseOnSelect: false,
+                monthsShown: 2,
+                calendarClassName: 'team-leads-date-range-picker',
+                children: (
+                  <>
+                    <div className="w-full"></div>
+                    {/* Add this first div to align buttons correctly */}
+                    <div className="flex w-full justify-end gap-2 p-2">
+                      <button
+                        onClick={cancelDateFilter}
+                        type="button"
+                        className="text-textMid inline-flex items-center rounded-md border border-transparent px-4 py-2 text-sm font-medium outline-none hover:bg-gray-100"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        onClick={applyDateFilter}
+                        disabled={!pendingStartDate || !pendingEndDate}
+                        type="button"
+                        className="bg-secondary hover:bg-uiMid inline-flex items-center rounded-md border border-transparent px-4 py-2 text-sm font-medium text-white outline-none disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        Apply
+                      </button>
+                    </div>
+                  </>
+                ),
               },
               {
                 type: 'search-dropdown',

@@ -151,6 +151,6 @@ export const offlineBadgeLarge =
 export const offlineBadgeSmall =
   'absolute z-50 top-54 left-1/2 transform -translate-x-1/2';
 
-export const backgroundWrapperOfflineBadge = (renderBorder: boolean) => {
-  return renderBorder ? offlineBadgeSmall : offlineBadgeLarge;
+export const backgroundWrapperOfflineBadge = (size: BannerHeaderSizes) => {
+  return size === 'large' ? offlineBadgeLarge : offlineBadgeSmall;
 };

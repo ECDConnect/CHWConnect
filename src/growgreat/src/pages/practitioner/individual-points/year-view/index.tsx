@@ -24,7 +24,7 @@ import { LeaderProfileRouteState } from '@/pages/community/team-tab/team/members
 import { useThunkFetchCall } from '@/hooks/useThunkFetchCall';
 import { CommunityActions } from '@/store/community/community.actions';
 import { PointsShare } from '../components/points-share';
-import { ReactComponent as CelebrateIcon } from '@/assets/celebrateIcon.svg';
+import CelebrateIcon from '@/assets/celebrateIcon.svg?react';
 import OnlineOnlyModal from '@/modals/offline-sync/online-only-modal';
 
 export const IndividualPointsYearView = () => {

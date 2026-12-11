@@ -3,7 +3,7 @@ import { useSelector } from 'react-redux';
 import { useEffect, useMemo } from 'react';
 import { useAppDispatch } from '@/store';
 import { Divider, RoundIcon, Typography } from '@ecdlink/ui';
-import { useWindowSize } from '@reach/window-size';
+import { useWindowSize } from 'react-use';
 import { ConnectItem } from '@ecdlink/graphql';
 import { communitySelectors, communityThunkActions } from '@/store/community';
 import { ExternalLinkIcon } from '@heroicons/react/solid';
@@ -20,7 +20,7 @@ interface ConnectGroup {
   children: ConnectChild[];
 }
 
-export const Connect: React.FC = () => {
+export const Connect: React.FC<React.PropsWithChildren<unknown>> = () => {
   const { isOnline } = useOnlineStatus();
   const dispatch = useAppDispatch();
   const { height } = useWindowSize();
@@ -126,7 +126,7 @@ export const Connect: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => openLink(child.link)}
-                        className="focus:outline-none inline-flex items-center justify-center"
+                        className="inline-flex items-center justify-center focus:outline-none"
                       >
                         <ExternalLinkIcon className="text-primary h-6 w-6" />
                       </button>

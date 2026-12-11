@@ -81,7 +81,9 @@ export enum ThemeStoryTypes {
   storyActivity = 'Story Activity',
 }
 
-const ThemeContentSelector: React.FC<DynamicSelectorProps> = ({
+const ThemeContentSelector: React.FC<
+  React.PropsWithChildren<DynamicSelectorProps>
+> = ({
   contentValue,
   languageId,
   title,

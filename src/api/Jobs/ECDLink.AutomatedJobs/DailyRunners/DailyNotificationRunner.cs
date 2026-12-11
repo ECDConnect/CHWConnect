@@ -3,7 +3,6 @@ using ECDLink.Core.Services.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using System;
-using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -20,17 +19,27 @@ public class DailyNotificationRunner : CronJobService
     {
         var notificationTasks = GetServices<INotificationTask>();
 
-        var runningTasks = new List<Task>();
+        // Run sequentially: all INotificationTask instances share the same scoped
+        // AuthenticationDbContext, which is not thread-safe. Parallel Task.WhenAll
+        // causes ObjectDisposedException / NpgsqlOperationInProgressException.
         foreach (var notificationTask in notificationTasks)
         {
-            _logger.Log(LogLevel.Information, $"Running notification task: {notificationTask.GetType().Name}");
-
-            if (notificationTask.ShouldRunToday())
+            if (!notificationTask.ShouldRunToday())
             {
-                var task = notificationTask.SendNotifications();
-                runningTasks.Add(task);
+                continue;
             }
-        }        
-        await Task.WhenAll(runningTasks);
+
+            var taskName = notificationTask.GetType().Name;
+            _logger.Log(LogLevel.Information, "Running notification task: {TaskName}", taskName);
+
+            try
+            {
+                await notificationTask.SendNotifications();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Notification task failed: {TaskName}", taskName);
+            }
+        }
     }
 }

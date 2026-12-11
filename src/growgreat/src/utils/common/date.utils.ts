@@ -1,4 +1,3 @@
-import { HolidayDto } from '@ecdlink/core';
 import {
   addDays,
   getDayOfYear,
@@ -6,23 +5,7 @@ import {
   intervalToDuration,
   isBefore,
   isSameDay,
-  isWeekend,
-  parseISO,
 } from 'date-fns';
-
-export const isWorkingDay = (date: Date, holidays: HolidayDto[]) => {
-  const holidaysAsDaysOfYears = holidays.map((x) =>
-    getDayOfYear(parseISO(x.day))
-  );
-
-  const dateDayOfYear = getDayOfYear(date);
-
-  if (isWeekend(date)) return false;
-
-  if (holidaysAsDaysOfYears.includes(dateDayOfYear)) return false;
-
-  return true;
-};
 
 export const getDatesForRange = (
   startDate: number | Date,

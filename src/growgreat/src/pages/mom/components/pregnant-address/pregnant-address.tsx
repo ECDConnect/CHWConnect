@@ -28,25 +28,28 @@ const getInfo = (address: Address[] | undefined, type: string) =>
     item?.types.find((currentType) => currentType.includes(type))
   )?.short_name;
 
-const PregnantAddressView: React.FC<PregnantAddressProps> = ({
-  onSubmit,
-  details,
-}) => {
+const PregnantAddressView: React.FC<
+  React.PropsWithChildren<PregnantAddressProps>
+> = ({ onSubmit, details, address: existingAddress, addressLine1 }) => {
+  const restoredAddress = existingAddress || addressLine1 || '';
   const {
     getValues: getPregnantAddressFormValues,
-    // formState: pregnantAddressFormState,
     setValue: setPregnantAddressFormValue,
     register: pregnantAddressFormRegister,
-    // reset: resetPregnantAddressFormValue,
     control: momContactInformationControl,
+    trigger,
   } = useForm<PregnantAddressModel>({
     resolver: yupResolver(pregnantAddressModelSchema),
     mode: 'onBlur',
-    // defaultValues: playgroup,
+    defaultValues: {
+      address: restoredAddress,
+    },
     reValidateMode: 'onChange',
   });
   const { isValid } = useFormState({ control: momContactInformationControl });
-  const [isMapTab, setIsMapTab] = useState<boolean | undefined>();
+  const [isMapTab, setIsMapTab] = useState<boolean | undefined>(
+    restoredAddress ? false : undefined
+  );
   const [isMapView, setIsMapView] = useState(false);
   const [address, setAddress] = useState<Address[]>();
   const [formattedAddress, setFormattedAddress] = useState('');
@@ -74,6 +77,15 @@ const PregnantAddressView: React.FC<PregnantAddressProps> = ({
 
   useEffect(() => getAddress(), [getAddress]);
 
+  useEffect(() => {
+    if (restoredAddress) {
+      setPregnantAddressFormValue('address', restoredAddress, {
+        shouldValidate: true,
+      });
+      trigger();
+    }
+  }, [restoredAddress, setPregnantAddressFormValue, trigger]);
+
   if (isMapView && isOnline) {
     return (
       <div
@@ -84,7 +96,7 @@ const PregnantAddressView: React.FC<PregnantAddressProps> = ({
           height={window.screen.height - COMPONENT_HEIGHT}
           onChange={setAddress}
         />
-        <div className="min-h-64 absolute bottom-0 z-50 w-full flex-1 rounded-t-2xl bg-white px-5">
+        <div className="absolute bottom-0 z-50 min-h-64 w-full flex-1 rounded-t-2xl bg-white px-5">
           <Typography
             type="h2"
             color={'textDark'}

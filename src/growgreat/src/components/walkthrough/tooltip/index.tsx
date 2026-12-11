@@ -6,10 +6,10 @@ import {
   classNames,
 } from '@ecdlink/ui';
 import { TooltipRenderProps } from 'react-joyride';
-import { ReactComponent as Polly } from '@/assets/momImageSvg.svg';
-import { ReactComponent as PollyImpressed } from '@/assets/pollyImpressed.svg';
-import { ReactComponent as PollyTime } from '@/assets/pollyTime.svg';
-import { ReactComponent as PollyNeutral } from '@/assets/pollyNeutral.svg';
+import Polly from '@/assets/momImageSvg.svg?react';
+import PollyImpressed from '@/assets/pollyImpressed.svg?react';
+import PollyTime from '@/assets/pollyTime.svg?react';
+import PollyNeutral from '@/assets/pollyNeutral.svg?react';
 
 type TooltipProps = TooltipRenderProps & {
   className?: string;
@@ -39,7 +39,8 @@ export function Tooltip({
   return (
     <div
       {...tooltipProps}
-      className={classNames(className, !isLastStep ? 'ml-5' : 'mr-1')}
+      // Allow callers to override default side margins (e.g. clients search step)
+      className={classNames(className ?? (!isLastStep ? 'ml-5' : 'mr-1'))}
     >
       <Card className="mt-auto rounded-2xl p-6">
         {step.content && (

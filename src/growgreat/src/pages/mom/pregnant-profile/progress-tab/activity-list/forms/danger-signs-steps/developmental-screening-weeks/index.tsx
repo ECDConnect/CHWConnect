@@ -17,10 +17,10 @@ import P2 from '@/assets/pillar/p2.svg';
 import { DynamicFormProps } from '../../dynamic-form';
 import { useCallback, useMemo, useState } from 'react';
 import { activitiesColours } from '../../../activities-list';
-import { ReactComponent as BrainIcon } from '@/assets/pillar/pillar2/brain.svg';
-import { ReactComponent as EarIcon } from '@/assets/pillar/pillar2/ear.svg';
-import { ReactComponent as EyeIcon } from '@/assets/pillar/pillar2/eye.svg';
-import { ReactComponent as ArmIcon } from '@/assets/pillar/pillar2/arm.svg';
+import BrainIcon from '@/assets/pillar/pillar2/brain.svg?react';
+import EarIcon from '@/assets/pillar/pillar2/ear.svg?react';
+import EyeIcon from '@/assets/pillar/pillar2/eye.svg?react';
+import ArmIcon from '@/assets/pillar/pillar2/arm.svg?react';
 import { MoreInformation } from '../../components/more-information';
 import { replaceBraces } from '@ecdlink/core';
 import { differenceInWeeks } from 'date-fns';
@@ -116,7 +116,7 @@ export const DevelopmentalScreeningWeeksStep = ({
   }, [previousNotes, previousVisit?.visitDataStatus]);
 
   const onOptionSelected = useCallback(
-    (value, index) => {
+    (value: any, index: any) => {
       const currentQuestion = questions[index];
 
       const updatedQuestions = questions.map((question) => {
@@ -154,7 +154,7 @@ export const DevelopmentalScreeningWeeksStep = ({
 
   const renderNote = useCallback((date: Date, note: string) => {
     return (
-      <div className="bg-uiBg rounded-15 flex flex-col gap-2 p-4">
+      <div className="rounded-15 bg-uiBg flex flex-col gap-2 p-4">
         <Typography
           type="h3"
           text={`Notes from ${date.toLocaleDateString('en-ZA', {

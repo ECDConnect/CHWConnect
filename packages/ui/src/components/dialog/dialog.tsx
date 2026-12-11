@@ -16,7 +16,7 @@ interface DialogProps extends ComponentBaseProps {
   zIndex?: number;
 }
 
-export const Dialog: React.FC<DialogProps> = ({
+export const Dialog: React.FC<React.PropsWithChildren<DialogProps>> = ({
   visible,
   children,
   position,

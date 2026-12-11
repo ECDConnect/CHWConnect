@@ -8,5 +8,6 @@ query getPointsForHealthCareWorker($startDate: DateTime!, $endDate: DateTime) {
           activityName
           todoDescription
           maxMonthlyPoints
+          completionPercentage
         }
       }

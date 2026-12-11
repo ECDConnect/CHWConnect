@@ -47,10 +47,6 @@ namespace EcdLink.Api.CoreApi.GraphApi.Queries.CHWConnect
             var motherRepo = repoFactory.CreateGenericRepository<Mother>(userContext: uId);
             var hcwId = uId;
 
-            // first validate if the linked mothers should not be archive because of maternal case records missing after 60 days from when client was registered.
-            _ = await motherManager.ArchiveMotherProfilesWithoutMaternalRecord(uId);
-
-            // Now we can return all active mothers to the FE
             var allMothers = await motherRepo.GetAll().Where(x => x.HealthCareWorker.UserId == hcwId && x.IsActive).ToListAsync();
             List<MotherViewModel> mothers = new List<MotherViewModel>();
 

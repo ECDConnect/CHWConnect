@@ -8,7 +8,7 @@ import { getMotherById } from '@/store/mother/mother.selectors';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import ROUTES from '@/routes/routes';
 
-export const StartVisit: React.FC = () => {
+export const StartVisit: React.FC<React.PropsWithChildren<unknown>> = () => {
   const { isOnline } = useOnlineStatus();
 
   const history = useHistory();

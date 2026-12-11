@@ -20,26 +20,31 @@ export const getUser = createAsyncThunk<
     user: { user: userCache },
   } = getState();
 
-  if (!userCache) {
-    try {
-      let user: UserDto | undefined;
+  // Only reuse offline cache when it belongs to the currently authenticated user.
+  // Otherwise a previous CHW's profile is returned after a different user logs in.
+  const cacheBelongsToAuthUser =
+    !!userCache && !!userAuth?.id && userCache.id === userAuth.id;
 
-      if (userAuth?.auth_token) {
-        user = await new UserService(userAuth?.auth_token).getUserById();
-      } else {
-        return rejectWithValue('no access token, profile check required');
-      }
-
-      if (!user) {
-        return rejectWithValue('Error getting User');
-      }
-
-      return user;
-    } catch (err) {
-      return rejectWithValue(err);
-    }
-  } else {
+  if (cacheBelongsToAuthUser) {
     return userCache as UserDto;
+  }
+
+  try {
+    let user: UserDto | undefined;
+
+    if (userAuth?.auth_token) {
+      user = await new UserService(userAuth?.auth_token).getUserById();
+    } else {
+      return rejectWithValue('no access token, profile check required');
+    }
+
+    if (!user) {
+      return rejectWithValue('Error getting User');
+    }
+
+    return user;
+  } catch (err) {
+    return rejectWithValue(err);
   }
 });
 
@@ -51,31 +56,36 @@ export const getUserConsents = createAsyncThunk<
 >('getUserConsents', async (_, { getState, rejectWithValue }) => {
   const {
     auth: { userAuth },
-    user: { userConsent: userConsentCache },
+    user: { user: userCache, userConsent: userConsentCache },
   } = getState();
 
-  if (!userConsentCache) {
-    try {
-      let userConsent: UserConsentDto[] | undefined;
+  const cacheBelongsToAuthUser =
+    !!userConsentCache &&
+    !!userAuth?.id &&
+    (!userCache?.id || userCache.id === userAuth.id);
 
-      if (userAuth?.auth_token) {
-        userConsent = await new UserService(
-          userAuth?.auth_token
-        ).getUserConsents(userAuth.id);
-      } else {
-        return rejectWithValue('no access token, profile check required');
-      }
-
-      if (!userConsent) {
-        return rejectWithValue('Error getting User Consent');
-      }
-
-      return userConsent;
-    } catch (err) {
-      return rejectWithValue(err);
-    }
-  } else {
+  if (cacheBelongsToAuthUser) {
     return userConsentCache;
+  }
+
+  try {
+    let userConsent: UserConsentDto[] | undefined;
+
+    if (userAuth?.auth_token) {
+      userConsent = await new UserService(userAuth?.auth_token).getUserConsents(
+        userAuth.id
+      );
+    } else {
+      return rejectWithValue('no access token, profile check required');
+    }
+
+    if (!userConsent) {
+      return rejectWithValue('Error getting User Consent');
+    }
+
+    return userConsent;
+  } catch (err) {
+    return rejectWithValue(err);
   }
 });
 

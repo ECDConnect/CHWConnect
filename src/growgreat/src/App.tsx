@@ -1,5 +1,5 @@
 import ReactGA from 'react-ga';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import TagManager from 'react-gtm-module';
 import { IonReactRouter } from '@ionic/react-router';
@@ -28,39 +28,43 @@ import InitialNotificationSetup from '@/initial-notifications-setup';
 import { authSelectors } from '@/store/auth';
 import { settingSelectors } from '@/store/settings';
 import { LoginModal } from '@/pages/auth/login-modal/login-modal';
-import { stopReportingRuntimeErrors } from 'react-error-overlay';
 
-if (process.env.NODE_ENV === 'development') {
-  stopReportingRuntimeErrors();
+/**
+ * The only child of IonRouterOutlet. It must be the same element on every
+ * render: Ionic 7 caches the outlet's path-less child per view and only picks
+ * up a new element when the pathname changes. Choosing Public/Auth routes in
+ * App (a different element per auth state) left the stale PublicRoutes
+ * rendered after login; its catch-all redirect sent /dashboard back to /login
+ * and the screen stayed blank (EC-4685). Reading the auth state here keeps the
+ * cached element current.
+ */
+function AppRoutes() {
+  const user = useSelector(authSelectors.getAuthUser);
+
+  if (user && user.isTempUser !== true) {
+    return (
+      <InitialStoreSetup>
+        <SnackbarProvider>
+          <DialogServiceProvider>
+            <InitialNotificationSetup>
+              <AuthRoutes />
+            </InitialNotificationSetup>
+          </DialogServiceProvider>
+        </SnackbarProvider>
+      </InitialStoreSetup>
+    );
+  }
+  return <PublicRoutes />;
 }
 
 function App() {
   const dialog = useDialog();
   const [updateRegistration, setUpdateRegistration] =
     useState<ServiceWorkerRegistration | null>(null);
-  const user = useSelector(authSelectors.getAuthUser);
   const userExpired = useSelector(authSelectors.getUserExpired);
   const wasUserExpired = usePrevious(userExpired);
   const { updateRequired } = useVersionCheck();
   const appSettings = useSelector(settingSelectors.getApplicationSettings);
-
-  // ---- Memoized routes ----
-  const routes = useMemo(() => {
-    if (user && user.isTempUser !== true) {
-      return (
-        <InitialStoreSetup>
-          <SnackbarProvider>
-            <DialogServiceProvider>
-              <InitialNotificationSetup>
-                <AuthRoutes />
-              </InitialNotificationSetup>
-            </DialogServiceProvider>
-          </SnackbarProvider>
-        </InitialStoreSetup>
-      );
-    }
-    return <PublicRoutes />;
-  }, [user]);
 
   // ---- Service worker update detection ----
   useEffect(() => {
@@ -112,11 +116,15 @@ function App() {
   return (
     <IonApp className="m-auto max-w-4xl bg-white">
       <IonReactRouter>
-        {process.env.NODE_ENV === 'production' ? (
-          <IonRouterOutlet>{routes}</IonRouterOutlet>
+        {import.meta.env.PROD ? (
+          <IonRouterOutlet>
+            <AppRoutes />
+          </IonRouterOutlet>
         ) : (
           <AppErrorHandler>
-            <IonRouterOutlet>{routes}</IonRouterOutlet>
+            <IonRouterOutlet>
+              <AppRoutes />
+            </IonRouterOutlet>
           </AppErrorHandler>
         )}
       </IonReactRouter>

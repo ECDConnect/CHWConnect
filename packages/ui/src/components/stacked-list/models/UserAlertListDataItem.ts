@@ -15,7 +15,9 @@ export interface UserAlertListDataItem<T = {}> extends ListItem {
   menuIconClassName?: string;
   icon?: string;
   iconColor?: Colours;
-  svgIcon?: React.ComponentType<React.SVGProps<SVGSVGElement>>;
+  svgIcon?: React.ComponentType<
+    React.PropsWithChildren<React.SVGProps<SVGSVGElement>>
+  >;
   extraData?: T;
   breaksSubtitleLine?: boolean;
   rightIcon?: string;

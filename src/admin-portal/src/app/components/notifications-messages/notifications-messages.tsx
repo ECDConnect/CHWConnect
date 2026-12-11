@@ -44,7 +44,9 @@ interface NotificationsMessagesProps {
   refetchNotification: () => void;
 }
 
-export const NotificationsMessages: React.FC<NotificationsMessagesProps> = ({
+export const NotificationsMessages: React.FC<
+  React.PropsWithChildren<NotificationsMessagesProps>
+> = ({
   title,
   date,
   subject,
@@ -113,16 +115,22 @@ export const NotificationsMessages: React.FC<NotificationsMessagesProps> = ({
     cTA as NotificationsCTAText
   );
 
+  // cTA for duplicate-mother/child-added and no-meeting-report-submitted-for-clinic notifications
+  // has its [[CHWFullName]]/[[TeamLeadName]] placeholder substituted server-side with the actual
+  // name, so it never matches the literal NotificationsCTAText enum value - fall back to checking
+  // for healthCareWorkerId/teamLeadId, which are only set on these notifications' action state.
   const isToShowDismissButton =
     !isTeamLead &&
-    [
-      NotificationsCTAText.DuplicateClientPregnantMom,
-      NotificationsCTAText.DuplicateClientChild,
-      NotificationsCTAText.AdminNextMonthTLMeetingTopic,
-      NotificationsCTAText.NoMeetingReportClinic,
-      NotificationsCTAText.CHWsOptedOut,
-      NotificationsCTAText.DownloadStatsReport,
-    ].includes(cTA as NotificationsCTAText);
+    (!!healthCareWorkerId ||
+      !!teamLeadId ||
+      [
+        NotificationsCTAText.DuplicateClientPregnantMom,
+        NotificationsCTAText.DuplicateClientChild,
+        NotificationsCTAText.AdminNextMonthTLMeetingTopic,
+        NotificationsCTAText.NoMeetingReportClinic,
+        NotificationsCTAText.CHWsOptedOut,
+        NotificationsCTAText.DownloadStatsReport,
+      ].includes(cTA as NotificationsCTAText));
 
   const handleIcon = (type: string) => {
     switch (type) {
@@ -228,6 +236,27 @@ export const NotificationsMessages: React.FC<NotificationsMessagesProps> = ({
 
   const handleNotificationClick = useCallback(
     (isToShowDismissButton: boolean) => {
+      // The action.url for duplicate-client notifications points at the CHW
+      // list page (/users/health-care-worker) rather than the CHW detail page,
+      // so it can't be used directly - route via goToTargetChw instead, which
+      // has the full state shape the detail page needs.
+      if (healthCareWorkerId) {
+        goToTargetChw();
+        if (!isToShowDismissButton && !dontMarkAsRead)
+          markAsRead({ variables: { notificationId: id } });
+        return;
+      }
+
+      // Same issue as above: the no-meeting-report-submitted-for-clinic action.url points at
+      // /clinics/view-clinics, but the CTA is meant to open the team lead's own profile - route
+      // via goToTargetTeamLead instead, which has the full state shape the detail page needs.
+      if (teamLeadId) {
+        goToTargetTeamLead();
+        if (!isToShowDismissButton && !dontMarkAsRead)
+          markAsRead({ variables: { notificationId: id } });
+        return;
+      }
+
       if (action) {
         try {
           const actionData = JSON.parse(action) as MessageActionConfig;
@@ -251,7 +280,19 @@ export const NotificationsMessages: React.FC<NotificationsMessagesProps> = ({
         });
       }
     },
-    [action, cTA, handleRedirectURL, id, markAsRead, readDate]
+    [
+      action,
+      cTA,
+      dontMarkAsRead,
+      goToTargetChw,
+      goToTargetTeamLead,
+      handleRedirectURL,
+      healthCareWorkerId,
+      id,
+      markAsRead,
+      readDate,
+      teamLeadId,
+    ]
   );
 
   // const handleNotificationClick = useCallback(() => {

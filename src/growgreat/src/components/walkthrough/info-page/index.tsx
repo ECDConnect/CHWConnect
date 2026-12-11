@@ -1,10 +1,10 @@
 import { ActionModal, Button, LoadingSpinner, Typography } from '@ecdlink/ui';
-import { ReactComponent as PollyNeutral } from '@/assets/pollyNeutral.svg';
+import PollyNeutral from '@/assets/pollyNeutral.svg?react';
 import { ReactElement, useCallback, useEffect, useMemo, useState } from 'react';
 import LanguageSelector, {
   LanguageSelectorProps,
 } from '@/components/language-selector/language-selector';
-import { useWindowSize } from '@reach/window-size';
+import { useWindowSize } from 'react-use';
 import { useAppDispatch } from '@/store';
 import { useThunkFetchCall } from '@/hooks/useThunkFetchCall';
 import {
@@ -144,7 +144,7 @@ export const WalkthroughInfoPage = ({
         {extraElement}
         <span className="mb-5" />
         <Button
-          className="mt-auto mb-4"
+          className="mb-4 mt-auto"
           type="filled"
           color="primary"
           textColor="white"

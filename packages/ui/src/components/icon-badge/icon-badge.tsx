@@ -9,7 +9,7 @@ interface IconBadgeProps extends ComponentBaseProps {
   badgeTextColor: Colours;
 }
 
-export const IconBadge: React.FC<IconBadgeProps> = ({
+export const IconBadge: React.FC<React.PropsWithChildren<IconBadgeProps>> = ({
   badgeText,
   icon,
   className,
@@ -26,7 +26,7 @@ export const IconBadge: React.FC<IconBadgeProps> = ({
       {renderIcon(icon, `w-6 h-6 text-${iconColor}`)}
       {badgeText && (
         <span
-          className={`absolute top-0 right-0 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-${badgeTextColor} transform translate-x-1/2 -translate-y-1/2 bg-${badgeColor} rounded-full`}
+          className={`absolute right-0 top-0 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-${badgeTextColor} -translate-y-1/2 translate-x-1/2 transform bg-${badgeColor} rounded-full`}
         >
           {badgeText}
         </span>

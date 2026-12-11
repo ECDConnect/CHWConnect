@@ -7,7 +7,7 @@ export interface UserRolesProps {
   onUserRoleChange: (values: RoleDto[]) => void;
 }
 
-const UserRoles: React.FC<UserRolesProps> = ({
+const UserRoles: React.FC<React.PropsWithChildren<UserRolesProps>> = ({
   roles,
   roleList,
   onUserRoleChange,
@@ -41,7 +41,7 @@ const UserRoles: React.FC<UserRolesProps> = ({
       <select
         value={selectedUserRole}
         onChange={handleUserRolesChange}
-        className="bg-uiBg focus:outline-none sm:text-md block w-full rounded-lg py-3 pl-10 pr-3 leading-5 text-gray-900 placeholder-gray-600 focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-white"
+        className="sm:text-md bg-uiBg block w-full rounded-lg py-3 pl-10 pr-3 leading-5 text-gray-900 placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-white"
       >
         <option value="">Select a role...</option>
         {roleList &&

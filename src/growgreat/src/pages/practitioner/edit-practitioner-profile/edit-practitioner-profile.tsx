@@ -23,7 +23,9 @@ import {
 import { notificationTagConfig } from '@/constants/notifications';
 import { UpdateHealthCareWorkerInputModelInput } from '@ecdlink/graphql';
 
-export const EditPractitionerProfile: React.FC = () => {
+export const EditPractitionerProfile: React.FC<
+  React.PropsWithChildren<unknown>
+> = () => {
   const appDispatch = useAppDispatch();
   const history = useHistory();
   const { theme } = useTheme();
@@ -130,6 +132,7 @@ export const EditPractitionerProfile: React.FC = () => {
           icon={'ExclamationCircleIcon'}
           iconColor={'alertMain'}
           iconBorderColor="alertBg"
+          title="Are you sure you want to leave?"
           importantText={'If you leave now your changes will not be saved.'}
           actionButtons={[
             {
@@ -170,11 +173,6 @@ export const EditPractitionerProfile: React.FC = () => {
         return history.goBack();
     }
   };
-
-  useEffect(() => {
-    console.log('EditPractitionerProfile (re)mounted');
-    return () => console.log('EditPractitionerProfile unmounted');
-  }, []);
 
   return (
     <BannerWrapper

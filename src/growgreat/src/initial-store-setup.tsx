@@ -10,7 +10,7 @@ import { useSelector } from 'react-redux';
 import Loader from '@/components/loader/loader';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { useAppDispatch, persistor } from '@/store';
-import { authActions } from '@/store/auth';
+import { authActions, authSelectors } from '@/store/auth';
 import { caregiverThunkActions } from '@/store/caregiver';
 import { motherThunkActions } from '@/store/mother';
 import { contentConsentThunkActions } from '@/store/content/consent';
@@ -27,6 +27,10 @@ import { communitySelectors, communityThunkActions } from '@/store/community';
 import { calendarThunkActions } from '@/store/calendar';
 import { subMonths } from 'date-fns';
 import { getNextFetchStartDate } from './utils/points/nextFetchDate.utils';
+import {
+  clearOfflineCredentials,
+  clearUserScopedStoreIfUserChanged,
+} from '@/utils/user/user-scoped-store.utils';
 
 type IntialStoreSetupContextValues = {
   initloading: boolean;
@@ -52,7 +56,9 @@ export default function InitialStoreSetup({
   const [staticDataLoading, setStaticDataLoading] = useState(false);
   const [otherLoading, setOtherLoading] = useState(false);
 
+  const authUser = useSelector(authSelectors.getAuthUser);
   const userData = useSelector(userSelectors.getUser);
+  const userId = userData?.id;
   const healthCareWorker = useSelector(
     healthCareWorkerSelectors.getHealthCareWorker
   );
@@ -73,10 +79,31 @@ export default function InitialStoreSetup({
   const run = (list: Promise<any>[]) => Promise.all(list);
 
   // -------------------------
-  // INITIAL USER-DEPENDENT LOAD
+  // USER SWITCH SAFETY NET
+  // Offline-first keeps the previous CHW data bag after logout. If a different
+  // user authenticates, wipe that bag before any loaders run against it.
+  // Same-user re-login leaves the bag intact (no extra network pull).
   // -------------------------
   useEffect(() => {
-    if (!userData) return;
+    if (!authUser?.id) return;
+    if (userData?.id && userData.id !== authUser.id) {
+      const switched = clearUserScopedStoreIfUserChanged(authUser.id);
+      if (switched) {
+        clearOfflineCredentials();
+      }
+    }
+  }, [authUser?.id, userData?.id]);
+
+  // -------------------------
+  // INITIAL USER-DEPENDENT LOAD
+  // -------------------------
+  // Keyed on the user id, not the user object. updateUser replaces state.user
+  // with a new object, so depending on the object made every profile edit
+  // (e.g. saving a profile photo) re-run this load, flip initloading and
+  // unmount `children` — tearing down the dialog provider and the open page
+  // mid-flow. The load only needs to happen once per signed-in user.
+  useEffect(() => {
+    if (!userId) return;
 
     setInitLoading(true);
 
@@ -86,7 +113,7 @@ export default function InitialStoreSetup({
       ).unwrap(),
       dispatch(caregiverThunkActions.getAllCaregiverClients({})),
     ]).finally(() => setInitLoading(false));
-  }, [dispatch, userData]);
+  }, [dispatch, userId]);
 
   // -------------------------
   // LOAD HCW-DEPENDENT DATA
@@ -174,8 +201,6 @@ export default function InitialStoreSetup({
 
     setStaticDataLoading(true);
 
-    const year = new Date().getFullYear();
-
     await run([
       dispatch(
         contentConsentThunkActions.getConsent({ locale: 'en-za' })
@@ -186,7 +211,6 @@ export default function InitialStoreSetup({
       dispatch(staticDataThunkActions.getRaces({})).unwrap(),
       dispatch(staticDataThunkActions.getLanguages({})).unwrap(),
       dispatch(staticDataThunkActions.getEducationLevels({})).unwrap(),
-      dispatch(staticDataThunkActions.getHolidays({ year })).unwrap(),
       dispatch(staticDataThunkActions.getProvinces({})).unwrap(),
       dispatch(staticDataThunkActions.getReasonsForLeaving({})).unwrap(),
       dispatch(staticDataThunkActions.getDocumentTypes({})).unwrap(),

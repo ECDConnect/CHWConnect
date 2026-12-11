@@ -8,13 +8,9 @@ interface RemoveChildPromptProps extends ComponentBaseProps {
   onClose?: () => void;
 }
 
-export const RemoveChildPrompt: React.FC<RemoveChildPromptProps> = ({
-  child,
-  childUser,
-  onClose,
-  onProceed,
-  className,
-}) => {
+export const RemoveChildPrompt: React.FC<
+  React.PropsWithChildren<RemoveChildPromptProps>
+> = ({ child, childUser, onClose, onProceed, className }) => {
   return (
     <ActionModal
       icon={'XCircleIcon'}

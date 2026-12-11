@@ -8,7 +8,6 @@ import {
   VisitData,
   VisitVideos,
   Infographics,
-  DangerSign,
   DangerSignTranslation,
 } from '@ecdlink/graphql';
 import { HealthPromotion } from '@ecdlink/graphql';
@@ -131,26 +130,6 @@ class VisitService {
     }
 
     return response.data.data.infographics;
-  }
-
-  async getDangerSigns(section: string, locale: string): Promise<DangerSign[]> {
-    const apiInstance = api(Config.graphQlApi, this._accessToken);
-    const response = await apiInstance.post<{
-      data: { dangerSigns: DangerSign[] };
-      errors?: {};
-    }>(``, {
-      id: 'GetDangerSigns',
-      variables: {
-        section,
-        locale,
-      },
-    });
-
-    if (response.status !== 200 || response.data.errors) {
-      throw new Error('Get DangerSigns Failed - Server connection error');
-    }
-
-    return response.data.data.dangerSigns;
   }
 
   async GetDangerSignTranslations(

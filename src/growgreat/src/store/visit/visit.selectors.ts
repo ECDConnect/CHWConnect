@@ -1,6 +1,5 @@
 import {
   ClientSummaryByPriority,
-  DangerSign,
   HealthPromotion,
   Infographics,
   MoreInformation,
@@ -19,10 +18,6 @@ export const getHealthPromotionSelector = (
 export const getInfographicsSelector = (
   state: RootState
 ): Infographics[] | undefined => state.visits.infographics;
-
-export const getDangerSignsSelector = (
-  state: RootState
-): DangerSign[] | undefined => state.visits.dangerSigns;
 
 export const getMoreInformationSelector = (
   state: RootState

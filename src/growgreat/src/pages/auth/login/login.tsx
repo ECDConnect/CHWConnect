@@ -25,8 +25,13 @@ import { authActions, authThunkActions } from '@store/auth';
 import { useOnlineStatus } from '@hooks/useOnlineStatus';
 import ROUTES from '@routes/routes';
 import { LxpLoginReturnModel } from '@/store/auth/auth.selectors';
+import {
+  clearOfflineCredentials,
+  clearUserScopedStoreIfUserChanged,
+} from '@/utils/user/user-scoped-store.utils';
 
-const CryptoJS = require('crypto-js');
+import CryptoJS from 'crypto-js';
+
 enum LoginErrorEnum {
   None,
   DetailsIncorrect,
@@ -34,7 +39,7 @@ enum LoginErrorEnum {
   UserAlreadyLoggedIn,
 }
 
-export const Login: React.FC = () => {
+export const Login: React.FC<React.PropsWithChildren<unknown>> = () => {
   const { theme } = useTheme();
   const history = useHistory();
   const appDispatch = useAppDispatch();
@@ -182,13 +187,22 @@ export const Login: React.FC = () => {
         authThunkActions.login.fulfilled.match(resultAction) &&
         resultAction.payload
       ) {
+        // Offline-first: keep the previous user's data bag only when the same
+        // user re-logs in. A different user must not inherit that offline cache.
+        const switchedUser = clearUserScopedStoreIfUserChanged(
+          resultAction.payload.id
+        );
+        if (switchedUser) {
+          clearOfflineCredentials();
+        }
+
         // Save encrypted credentials for offline login
         const userIdHash = CryptoJS.AES.encrypt(
           resultAction.payload.id,
           'user id'
         ).toString();
         const userNameHash = CryptoJS.AES.encrypt(
-          loginRequest.username,
+          loginRequest.username!,
           'user name'
         ).toString();
         const userHash = CryptoJS.AES.encrypt(
@@ -349,7 +363,7 @@ export const Login: React.FC = () => {
         )}
         {!idFieldVisible && (
           <Button
-            className={'mt-3 mb-2'}
+            className={'mb-2 mt-3'}
             type="outlined"
             color="primary"
             background={'transparent'}
@@ -365,7 +379,7 @@ export const Login: React.FC = () => {
         )}
         {idFieldVisible && (
           <Button
-            className={'mt-3 mb-2'}
+            className={'mb-2 mt-3'}
             type="outlined"
             color="primary"
             size="small"
@@ -381,7 +395,7 @@ export const Login: React.FC = () => {
         )}
         <PasswordInput<LoginModel>
           label={'Password'}
-          className={'mt-1 mb-2'}
+          className={'mb-2 mt-1'}
           nameProp={'password'}
           sufficIconColor={'uiMidDark'}
           value={loginFormGetValues().password}
@@ -389,7 +403,7 @@ export const Login: React.FC = () => {
         />
 
         <Button
-          className={'mt-1 mb-3'}
+          className={'mb-3 mt-1'}
           type="outlined"
           color="primary"
           background={'transparent'}
@@ -407,7 +421,7 @@ export const Login: React.FC = () => {
 
         {!!displayError && (
           <Alert
-            className={'mt-5 mb-3'}
+            className={'mb-3 mt-5'}
             title={displayError}
             type={'error'}
             button={

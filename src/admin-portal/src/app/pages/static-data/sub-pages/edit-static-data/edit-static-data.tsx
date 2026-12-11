@@ -66,11 +66,9 @@ interface EditStaticDataProps {
   section?: any;
 }
 
-export const EditStaticData: React.FC<EditStaticDataProps> = ({
-  query,
-  onCancel,
-  section,
-}) => {
+export const EditStaticData: React.FC<
+  React.PropsWithChildren<EditStaticDataProps>
+> = ({ query, onCancel, section }) => {
   const handleCreateQuery = (query) => {
     switch (query) {
       case 'GetAllGender':
@@ -482,9 +480,9 @@ export const EditStaticData: React.FC<EditStaticDataProps> = ({
   return (
     <div className="w-full p-4">
       {formIsDirty && (
-        <div className="focus:outline-none focus:ring-primary absolute right-5 -top-20 z-10 mt-6 flex h-7 items-center rounded-md bg-white text-gray-400 hover:text-gray-500 focus:ring-2 focus:ring-offset-2">
+        <div className="focus:ring-primary absolute -top-20 right-5 z-10 mt-6 flex h-7 items-center rounded-md bg-white text-gray-400 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-offset-2">
           <button
-            className="focus:outline-none focus:ring-primary rounded-md bg-white text-gray-400 hover:text-gray-500 focus:ring-2 focus:ring-offset-2"
+            className="focus:ring-primary rounded-md bg-white text-gray-400 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-offset-2"
             onClick={() => setDisplayFormIsDirty(true)}
           >
             <span className="sr-only">Close panel</span>

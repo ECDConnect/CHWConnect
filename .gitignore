@@ -57,6 +57,7 @@ dlldata.c
 *.pidb
 *.svclog
 *.scc
+*.pem
 
 # Visual Studio profiler
 *.psess

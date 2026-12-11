@@ -16,10 +16,9 @@ export interface PasswordStrengthMeterProps {
   message?: string;
 }
 
-export const PasswordStrengthMeter: React.FC<PasswordStrengthMeterProps> = ({
-  type,
-  message,
-}) => {
+export const PasswordStrengthMeter: React.FC<
+  React.PropsWithChildren<PasswordStrengthMeterProps>
+> = ({ type, message }) => {
   return (
     <div className={'my-1 mt-2'}>
       <div className="flex flex-row justify-evenly">

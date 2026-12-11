@@ -47,7 +47,7 @@ export const Card = ({
       <Typography
         type="body"
         color="textMid"
-        className="text-xs font-bold"
+        className="font-bold"
         text={subTitle}
       />
     </div>

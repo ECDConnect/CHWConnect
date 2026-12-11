@@ -1,8 +1,5 @@
-import ROUTES from '@/routes/routes';
 import { ActionModal } from '@ecdlink/ui';
 import React, { ReactElement } from 'react';
-import { useHistory } from 'react-router';
-import { PractitionerAboutRouteState } from '../../practitioner-about.types';
 
 interface BackToCommunityDialogProps {
   avatar?: ReactElement;
@@ -11,13 +8,9 @@ interface BackToCommunityDialogProps {
   onClose: () => void;
 }
 
-export const BackToCommunityDialog: React.FC<BackToCommunityDialogProps> = ({
-  avatar,
-  hideTitle,
-  onClose,
-}) => {
-  const history = useHistory();
-
+export const BackToCommunityDialog: React.FC<
+  React.PropsWithChildren<BackToCommunityDialogProps>
+> = ({ avatar, hideTitle, onSubmit, onClose }) => {
   return (
     <ActionModal
       className="bg-white"
@@ -31,12 +24,7 @@ export const BackToCommunityDialog: React.FC<BackToCommunityDialogProps> = ({
           textColour: 'white',
           type: 'filled',
           leadingIcon: 'ArrowCircleLeftIcon',
-          onClick: () => {
-            history.push(ROUTES.COMMUNITY.ROOT, {
-              isFromCommunityWelcome: false,
-            } as PractitionerAboutRouteState);
-            onClose();
-          },
+          onClick: onSubmit,
         },
         {
           colour: 'primary',

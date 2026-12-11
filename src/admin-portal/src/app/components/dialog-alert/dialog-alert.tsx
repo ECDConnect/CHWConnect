@@ -13,7 +13,7 @@ export type AlertModalProps = {
   alertType?: AlertType;
 };
 
-const AlertModal: React.FC<AlertModalProps> = ({
+const AlertModal: React.FC<React.PropsWithChildren<AlertModalProps>> = ({
   title,
   message,
   btnText,
