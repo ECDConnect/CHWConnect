@@ -6,7 +6,7 @@ import React, {
   ReactNode,
   useState,
 } from 'react';
-import { CallBackProps, STATUS, status, valueof } from 'react-joyride';
+import { CallBackProps, STATUS, Status } from 'react-joyride';
 
 interface State {
   isTourActive: boolean;
@@ -88,9 +88,7 @@ export const useWalkthrough = () => {
   const handleCallback = (data: CallBackProps) => {
     const { status, index, action, type } = data;
 
-    if (
-      ([STATUS.FINISHED, STATUS.SKIPPED] as valueof<status>[]).includes(status)
-    ) {
+    if (([STATUS.FINISHED, STATUS.SKIPPED] as Status[]).includes(status)) {
       window.sessionStorage.setItem('isWalkthrough', 'false');
       walkthroughDispatch?.({ type: 'SET_TOUR_ACTIVE', payload: false });
       walkthroughDispatch?.({ type: 'SET_STEP', payload: 0 });
